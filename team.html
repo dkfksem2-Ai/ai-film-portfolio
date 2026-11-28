@@ -144,7 +144,8 @@ main{position:relative}
 .fcard{background:#000;color:var(--a-fg)}
 .fcard .stack-in{position:relative;min-height:100svh;background:#000}
 .f-media{position:absolute;inset:0;overflow:hidden;clip-path:inset(var(--ci,0%) var(--ci,0%) var(--ci,0%) var(--ci,0%) round var(--cr,0px));will-change:clip-path}
-.f-media > img,.f-media .swap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate3d(calc(var(--mx,0) * -14px),calc(var(--my,0) * -9px),0) scale(var(--fs,1.07));transition:opacity .9s var(--ease)}
+.f-media > img,.f-media > video,.f-media .swap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate3d(calc(var(--mx,0) * -14px),calc(var(--my,0) * -9px),0) scale(var(--fs,1.07));transition:opacity .9s var(--ease)}
+.f-media > .holo-ov{pointer-events:none;object-fit:cover}
 .f-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#000000f2 0%,#000000a6 26%,#00000026 55%,#00000059 100%)}
 .f-copy{position:relative;z-index:3;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--bar) + 24px) var(--pad) calc(var(--note) + clamp(28px,6vh,64px));pointer-events:none}
 .f-copy > *{pointer-events:auto}
@@ -258,7 +259,8 @@ main{position:relative}
 .rv-track{position:relative}
 .rv-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
 .rv-frame{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
-.rv-frame img{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%;will-change:transform,filter}
+.rv-frame img,.rv-frame video{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%;will-change:transform,filter;display:block}
+.rv-note{position:absolute;top:calc(var(--bar) + 16px);right:var(--pad);z-index:6;color:#bdb6a8;text-align:right;max-width:46ch}
 .rv-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000000d9 0%,#00000066 32%,transparent 58%),linear-gradient(180deg,#00000080 0%,transparent 22%);pointer-events:none}
 .rv-cap{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--note) + clamp(28px,6vh,64px));z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;pointer-events:none}
 .rv-cap .eyebrow{color:#bdb6a8;grid-column:1/-1}
@@ -299,6 +301,17 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 .pf-curtain::after{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:#22c55e;box-shadow:0 0 18px #22c55e;opacity:.8}
 
 
+.now{position:relative;z-index:27;background:var(--m-bg);color:var(--m-fg);padding:clamp(96px,14vh,160px) 0 clamp(80px,12vh,140px)}
+.now .mono{color:var(--m-muted)}
+.now h2{font-family:var(--f-display);font-weight:400;font-size:clamp(36px,5vw,88px);line-height:1.05;margin:10px 0 clamp(28px,5vh,56px)}
+.now-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,48px);padding-bottom:10px;border-bottom:1px solid var(--m-fg)}
+.now-head span:last-child{color:var(--m-accent)}
+.now ol li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,48px);padding:18px 0;border-bottom:1px solid #12121226;align-items:baseline}
+.now ol li b{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,1.9vw,30px);line-height:1.25}
+.now ol li span{color:#2b2a27;font-size:clamp(15px,1.1vw,18px)}
+.now ol li i{font-style:normal;font:400 12px/1 var(--f-mono);color:var(--m-accent);margin-right:10px}
+.now-pending{margin-top:28px;display:flex;gap:10px;align-items:center}
+.now-pending::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--m-accent);animation:holo-flick 2.4s infinite steps(1)}
 .credits{min-height:100svh}
 .credits .cr-bg{position:absolute;inset:0;z-index:0}
 .credits .cr-bg img{width:100%;height:100%;object-fit:cover;opacity:.22;filter:grayscale(.4);transform:scale(var(--cz,1.08))}
@@ -318,7 +331,9 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   .hero-ui .hint{flex-direction:column;gap:4px}
   .scroll-cue{display:none}
   .rv-cap{grid-template-columns:1fr}
-  .rv-frame img{object-fit:contain;object-position:50% 34%}
+  .rv-frame img,.rv-frame video{object-fit:contain;object-position:50% 34%}
+  .mine-card .f-media > video,.mine-card .f-media > img{object-position:64% 38%}
+  .endc .f-media > img,.endc .f-media > video,.endc .f-media > .holo-ov{object-fit:contain;object-position:50% 24%;transform:none}
   .rv-frame::after{background:linear-gradient(0deg,#000 0%,#000000b3 34%,transparent 60%)}
   .rv-count{text-align:left}
   .f-title{font-size:clamp(34px,10vw,52px)}
@@ -333,6 +348,9 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   .light .l-main img{max-height:46svh}
   .ar-track{--arh:36vh}
   .ar-head{flex-direction:column;gap:6px}
+  .now-head{display:none}
+  .now ol li{grid-template-columns:1fr;gap:6px}
+  .rv-note{display:none}
   .endc .holo{font-size:34px}
   .lens .tag{font-size:11px;padding:5px 8px}
   .note{font-size:12px;white-space:normal;text-align:center;line-height:1.25}
@@ -410,6 +428,7 @@ html:not(.js) .roll li,html:not(.js) .holo{opacity:1}
       <div class="rv-stage" id="rv-stage">
         <div id="rv-frames"></div>
         <div class="rv-ink" id="rv-ink"></div>
+        <p class="mono rv-note" id="rv-note"></p>
         <div class="rv-cap" aria-live="polite">
           <p class="mono eyebrow" id="t-rv-eyebrow"></p>
           <div><p class="mono" id="rv-time"></p><h2 id="h-reveal" class="scramble"></h2><p class="txt" id="rv-text"></p><p class="holo" id="rv-holo" hidden></p></div>
@@ -438,6 +457,16 @@ html:not(.js) .roll li,html:not(.js) .holo{opacity:1}
       <div class="ar-head"><h2 id="h-archive"></h2><span class="mono" id="ar-note"></span></div>
       <span class="ar-word" id="ar-word" aria-hidden="true">STORYBOARD · 기획 자료 · STORYBOARD · 기획 자료</span>
       <div class="ar-track" id="ar-track"></div>
+    </div>
+  </section>
+
+  <section class="now" data-sec="archive" aria-labelledby="h-now">
+    <div class="wrap">
+      <p class="mono" id="now-label"></p>
+      <h2 id="h-now"></h2>
+      <div class="now-head mono"><span>선생님 피드백</span><span>반영</span></div>
+      <ol id="now-rows"></ol>
+      <p class="mono now-pending" id="now-pending"></p>
     </div>
   </section>
 
@@ -576,33 +605,40 @@ html:not(.js) .roll li,html:not(.js) .holo{opacity:1}
      let on=-1; (V.chapters||[]).forEach(([c],i)=>{ if(t>=c-.3) on=i; }); $$('#t-chapters button').forEach((b,i)=>b.classList.toggle('on',i===on)); });
  }
 
- // ---------- 4. 엔딩 반전 ----------
- const R=D.reveal||{}, steps=R.steps||[];
- $('t-rv-eyebrow').textContent=R.eyebrow||'';
- $('rv-frames').innerHTML=steps.map((s,i)=>`<div class="rv-frame" data-i="${i}" style="z-index:${i+1}">${pic(s,s.label,'100vw',i===0)}</div>`).join('');
- $('rv-count').innerHTML=steps.map(()=>'<i></i>').join('');
- const track=$('rv-track'); track.style.height=(steps.length*100+40)+'svh';
- const frames=$$('.rv-frame'), counts=$$('#rv-count i');
+ // ---------- 4. 엔딩 반전: TV 노이즈 → GAME OVER → 렌즈 속 GAME OVER(영상) → 아래에서 밀려 올라오는 MR ----------
+ const R=D.reveal||{}, C=R.clip||null, steps=R.steps||[], marks=C?(C.marks||[]):[];
+ const caps=[...marks,...steps];
+ $('t-rv-eyebrow').textContent=R.eyebrow||''; if(C&&C.note) $('rv-note').textContent=C.note;
+ $('rv-frames').innerHTML=(C?`<div class="rv-frame" data-i="0" style="z-index:1"><video muted playsinline preload="auto" poster="${esc(C.poster)}.webp" src="${esc(C.mp4)}" aria-label="GAME OVER에서 렌즈 속 GAME OVER로 이어지는 장면"></video></div>`:'')+steps.map((st,i)=>`<div class="rv-frame" data-i="${i+1}" style="z-index:${i+2}">${pic(st,st.label,'100vw',!C&&i===0)}</div>`).join('');
+ $('rv-count').innerHTML=caps.map(()=>'<i></i>').join('');
+ const track=$('rv-track'); track.style.height=(Math.max(1,steps.length)*100+160)+'svh';
+ const frames=$$('.rv-frame'), counts=$$('#rv-count i'), rvVid=C?frames[0].querySelector('video'):null;
  let rvIdx=-1;
  const SCR='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
  const rch=c=>/[가-힣]/.test(c)?String.fromCharCode(0xAC00+((Math.random()*11172)|0)):/[A-Za-z0-9]/.test(c)?SCR[(Math.random()*SCR.length)|0]:c;
  const scramble=(el,text)=>{ if(mqReduce.matches){ el.textContent=text; return; } let f=0; const n=16; clearInterval(el._t);
    el._t=setInterval(()=>{ f++; el.textContent=[...text].map((c,i,a)=>c===' '||i<(f/n)*a.length?c:rch(c)).join(''); if(f>=n){clearInterval(el._t); el.textContent=text;} },34); };
- const setCap=i=>{ if(i===rvIdx) return; rvIdx=i; const s=steps[i]||{};
-   $('rv-time').textContent=(s.time||'')+(steps.length?`  ·  ${i+1} / ${steps.length}`:'');
-   const h=$('h-reveal'); h.classList.toggle('alarm',!!s.alarm); scramble(h,s.label||'');
-   $('rv-text').textContent=s.text||'';
-   const ho=$('rv-holo'); if(has(s.holo)){ ho.hidden=false; holoText(ho,s.holo); ho.classList.remove('on'); void ho.offsetWidth; ho.classList.add('on'); } else ho.hidden=true;
+ const setCap=i=>{ if(i===rvIdx) return; rvIdx=i; const st=caps[i]||{};
+   $('rv-time').textContent=(st.time||'')+(caps.length?`  ·  ${i+1} / ${caps.length}`:'');
+   const h=$('h-reveal'); h.classList.toggle('alarm',!!st.alarm); scramble(h,st.label||'');
+   $('rv-text').textContent=st.text||'';
+   const ho=$('rv-holo'); if(has(st.holo)){ ho.hidden=false; holoText(ho,st.holo); ho.classList.remove('on'); void ho.offsetWidth; ho.classList.add('on'); } else ho.hidden=true;
    counts.forEach((c,k)=>c.classList.toggle('on',k<=i)); };
  setCap(0);
- let rvProg=0;
+ let rvWipe=0;
+ const clipIdx=()=>{ if(!rvVid) return 0; let k=0; marks.forEach((m,i)=>{ if(rvVid.currentTime>=m.t-.02) k=i; }); return k; };
+ if(rvVid){
+   rvVid.addEventListener('timeupdate',()=>{ if(rvWipe<.5) setCap(clipIdx()); });
+   if(mqReduce.matches){ rvVid.addEventListener('loadedmetadata',()=>{ rvVid.currentTime=Math.max(0,(rvVid.duration||2)-.1); },{once:true}); }
+   else if('IntersectionObserver' in window){ new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting&&rvWipe<.1){ if(rvVid.ended||rvVid.paused){ rvVid.currentTime=0; const pr=rvVid.play(); if(pr&&pr.catch) pr.catch(()=>{}); } } else if(!e.isIntersecting){ rvVid.pause(); } }),{threshold:.6}).observe($('rv-stage')); }
+ }
  if(!mqReduce.matches && window.InkFluid && !mqTouch.matches)
-   InkFluid($('rv-ink'),{emit:'none',active:()=>rvProg>steps.length-1.5,densityDissipation:1.5,velocityDissipation:1.1,pointerInk:.55,sheen:.06,maxAlpha:.82,particles:40,splatRadius:.0017,curl:10,edge:[.04,.04,.06,.06]});
+   InkFluid($('rv-ink'),{emit:'none',active:()=>rvWipe>.5,densityDissipation:1.5,velocityDissipation:1.1,pointerInk:.55,sheen:.06,maxAlpha:.82,particles:40,splatRadius:.0017,curl:10,edge:[.04,.04,.06,.06]});
 
  // ---------- 5. 내 담당 (전체 화면 카드) ----------
  const mine=D.mine||[];
  $('t-mine').innerHTML=mine.map((m,i)=>`<section class="fcard mine-card" data-stack ${i===0?'data-sec="mine"':''} aria-label="${esc(m.title)}"><div class="stack-in">
-   <div class="f-media">${pic(m.bg,'','100vw')}</div><div class="f-shade"></div>${m.bg&&m.bg.label?`<span class="mono f-cap">${esc(m.bg.label)}</span>`:''}
+   <div class="f-media">${m.clip&&!mqReduce.matches?`<video class="mine-clip" muted playsinline preload="metadata" poster="${esc(m.clip.poster)}.webp" src="${esc(m.clip.mp4)}" aria-label="${esc(m.bg&&m.bg.label||'')}"></video>`:pic(m.bg,'','100vw')}</div><div class="f-shade"></div>${m.bg&&m.bg.label?`<span class="mono f-cap">${esc(m.bg.label)}</span>`:''}
    <div class="f-copy"><p class="mono"><span class="n">내 담당 ${String(i+1).padStart(2,'0')} / ${String(mine.length).padStart(2,'0')}</span><span>${esc(m.tag||'')}</span></p>
    <h2 class="f-title">${esc(m.title)}</h2><ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div></div></section>`).join('');
 
@@ -626,10 +662,11 @@ html:not(.js) .roll li,html:not(.js) .holo{opacity:1}
    if(s.kind==='sheet'||s.kind==='plan')
      return `<section class="fcard light" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><figure class="l-main">${pic(s.main,s.main.caption,'(max-width: 900px) 100vw, 58vw')}<figcaption class="mono" style="margin-top:8px">${esc(s.main.caption)}</figcaption></figure>
        <div class="l-side">${head(s,i,true)}<h3 class="f-title">${esc(s.title)}</h3><p class="f-text">${esc(s.text)}</p><div class="l-thumbs">${(s.side||[]).map(m=>fig(m,'(max-width: 900px) 50vw, 20vw')).join('')}</div></div></div></section>`;
-   if(s.kind==='endcard')
-     return `<section class="fcard endc" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.main,s.main.caption,'100vw')}</div><div class="f-shade" style="background:linear-gradient(0deg,#000000f5 0%,#000000b0 30%,#00000020 60%,transparent 100%)"></div><span class="mono f-cap">${esc(s.main.caption)}</span>
-       <div class="f-copy"><div class="f-row"><div>${head(s,i)}<p class="mono" style="margin-top:10px">${esc(s.title)}</p><h3 class="holo" data-holo='${esc(JSON.stringify(s.holo||[s.title]))}'></h3><p class="f-text">${esc(s.text)}</p></div>
-       <div class="insets">${(s.side||[]).map(m=>fig(m,'230px')).join('')}</div></div></div></div></section>`;
+   if(s.kind==='endcard'){ const H=s.holoClip, isSafari=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+     const ov=H?((mqReduce.matches||isSafari)?`<img class="holo-ov" src="${esc(H.still)}.webp" alt="화면 속으로 한 걸음" decoding="async"/>`:`<video class="holo-ov" muted playsinline preload="auto" src="${esc(H.webm)}" data-hold="${H.hold||2.5}" aria-label="화면 속으로 한 걸음"></video>`):'';
+     return `<section class="fcard endc" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.main,s.main.caption,'100vw')}${ov}</div><div class="f-shade" style="background:linear-gradient(0deg,#000000f5 0%,#000000b0 30%,#00000014 58%,transparent 100%)"></div><span class="mono f-cap">${esc(s.main.caption)}</span>
+       <div class="f-copy"><div class="f-row"><div>${head(s,i)}<h3 class="f-title" style="font-size:clamp(34px,4.6vw,80px)">${esc(s.title)}</h3><p class="f-text">${esc(s.text)}</p></div>
+       <div class="insets">${(s.side||[]).map(m=>fig(m,'230px')).join('')}</div></div></div></div></section>`; }
    return '';
  };
  $('t-process').innerHTML=P.map(card).join('');
@@ -639,6 +676,23 @@ html:not(.js) .roll li,html:not(.js) .holo{opacity:1}
    const show=n=>{ k=n; imgs.forEach((im,j)=>im.classList.toggle('on',j===n)); btns.forEach((b,j)=>b.classList.toggle('on',j===n)); cap.textContent=btns[n].getAttribute('aria-label'); };
    btns.forEach((b,j)=>{ b.addEventListener('click',()=>{ show(j); clearInterval(auto); }); b.addEventListener('mouseenter',()=>show(j)); });
    if(!mqReduce.matches && 'IntersectionObserver' in window) new IntersectionObserver(es=>{ clearInterval(auto); if(es[0].isIntersecting) auto=setInterval(()=>show((k+1)%imgs.length),2800); },{threshold:.6}).observe(sec); });
+
+ // 영상 카드: 화면에 들어오면 한 번 재생하고 마지막 장면(또는 정해 둔 시점)에서 멈춤
+ if('IntersectionObserver' in window && !mqReduce.matches){
+   const playOnce=(v,hold)=>{ if(hold){ v.addEventListener('timeupdate',()=>{ if(v.currentTime>=hold){ v.pause(); } }); }
+     const th=[0,.2,.4,.6,.7,.8,.85,.9,.95,1];
+     new IntersectionObserver(es=>es.forEach(e=>{ const full=e.intersectionRect.height>=Math.min(innerHeight,e.boundingClientRect.height)*.9;
+       if(e.isIntersecting&&full){ if(!v._played){ v._played=true; v.currentTime=0; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); } }
+       else if(e.intersectionRatio===0){ v.pause(); v._played=false; v.currentTime=0; } }),{threshold:th}).observe(v.closest('section')); };
+   $$('video.mine-clip').forEach(v=>playOnce(v,0));
+   $$('video.holo-ov').forEach(v=>playOnce(v,+v.dataset.hold||2.5));
+ }
+
+ // ---------- 기획 자료 (현재) ----------
+ const N=D.now||null, nowSec=document.querySelector('.now');
+ if(N&&has(N.rows)){ $('now-label').textContent=N.label||''; $('h-now').textContent=N.title||'';
+   $('now-rows').innerHTML=N.rows.map(([f,r],i)=>`<li><b><i>${String(i+1).padStart(2,'0')}</i>${esc(f)}</b><span>${esc(r)}</span></li>`).join('');
+   $('now-pending').textContent=N.pending||''; hide($('now-pending'),N.pending); } else nowSec.hidden=true;
 
  // ---------- 7. 기획 자료 ----------
  const A=D.archive||{};
@@ -691,14 +745,12 @@ html:not(.js) .roll li,html:not(.js) .holo{opacity:1}
      arTrack.style.transform=`translate3d(${(-ap*ex).toFixed(1)}px,0,0)`; arWord.style.setProperty('--aw',(-ap*vw*.6+vw*.05).toFixed(1));
      const cr=credits.getBoundingClientRect(); crBg.style.setProperty('--cz',(1.18-clamp(1-cr.top/vh,0,1.6)*.08).toFixed(4));
    }
-   // 반전
-   const tr=track.getBoundingClientRect(), span=Math.max(1,tr.height-vh);
-   rvProg=clamp(-tr.top/span,0,1)*(steps.length-1);
-   frames.forEach((f,k)=>{ const img=f.querySelector('img'); if(k===0){ if(img) img.style.transform=`scale(${(1+.06*(1-clamp(rvProg,0,1))).toFixed(4)})`; return; }
-     const t=ease(clamp(rvProg-(k-1),0,1)); f.style.clipPath=`inset(${((1-t)*100).toFixed(2)}% 0 0 0)`;
-     if(img) img.style.transform=`scale(${(1.14-.14*t).toFixed(4)})`;
-     const prev=frames[k-1].querySelector('img'); if(prev&&t>0&&t<1) prev.style.filter=`brightness(${(1-t*.55).toFixed(3)})`; else if(prev&&t>=1) prev.style.filter=''; });
-   setCap(Math.min(steps.length-1,Math.round(rvProg)));
+   // 반전: 영상 다음에 MR이 아래에서 밀려 올라온다
+   const tr=track.getBoundingClientRect(), span=Math.max(1,tr.height-vh), rp=clamp(-tr.top/span,0,1);
+   rvWipe=ease(clamp((rp-.3)/.6,0,1));
+   frames.forEach((f,k)=>{ const m=f.querySelector('img,video'); if(k===0){ if(m) m.style.transform=`scale(${(1+.05*rvWipe).toFixed(4)})`; m&&(m.style.filter=rvWipe>0&&rvWipe<1?`brightness(${(1-rvWipe*.55).toFixed(3)})`:''); return; }
+     f.style.clipPath=`inset(${((1-rvWipe)*100).toFixed(2)}% 0 0 0)`; if(m) m.style.transform=`scale(${(1.14-.14*rvWipe).toFixed(4)})`; });
+   if(rvWipe>=.5) setCap(marks.length+Math.min(steps.length-1,0)); else setCap(clipIdx());
    let cur=''; anchors.forEach(([id,a])=>{ if(a&&a.getBoundingClientRect().top<vh*.45) cur=id; });
    links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
  };

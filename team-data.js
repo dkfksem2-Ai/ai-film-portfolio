@@ -40,12 +40,19 @@ window.TEAM = {
     chapters: [[66, 'GAME OVER'], [68, '헤드셋을 올리면'], [70, '어깨 위의 손'], [76, '혼합현실'], [83, '제품'], [88, '엔딩 카드'], [92, '쿠키']]
   },
 
-  // ---------- 엔딩 반전 (아래에서 다음 장면이 밀려 올라옴) ----------
+  // ---------- 엔딩 반전 ----------
+  // clip: 최종본 1:05.6–1:07.6(지크 컷에서 편집한 TV 노이즈 → GAME OVER → 렌즈 속 GAME OVER)을 선명도 보정해 이어서 재생.
   reveal: {
-    eyebrow: '엔딩 반전 · 1:06–1:08',
+    eyebrow: '엔딩 반전 · 1:05–1:08',
+    clip: {
+      mp4: 'assets/team/gameover-lens.mp4', poster: 'assets/team/gameover-poster',
+      note: '최종본 1:05–1:07 · TV 노이즈 전환은 지크 컷에서 직접 편집 · 웹용 선명도 보정',
+      marks: [
+        { t: 0, time: '1:05', label: 'GAME OVER', text: 'TV 노이즈가 화면을 찢고, 공포 체험이 GAME OVER로 끝난다.', alarm: true },
+        { t: 1.2, time: '1:07', label: '렌즈 속 GAME OVER', text: '실패 화면이 아직 헤드셋 렌즈 안에 남아 있다.' }
+      ]
+    },
     steps: [
-      { img: 'assets/team/reveal-1-gameover', w: 1920, time: '1:06', label: 'GAME OVER', text: '그림자가 덮치는 순간, 공포 체험이 끝난다.', alarm: true },
-      { img: 'assets/team/reveal-2-lens', w: 1920, time: '1:07', label: '렌즈 속 GAME OVER', text: '실패 화면이 아직 헤드셋 렌즈 안에 남아 있다.' },
       { img: 'assets/team/reveal-3-mr', w: 1920, time: '1:08', label: '밝은 MR 체험관', text: '헤드셋을 올리면 같은 자리가 밝은 체험관이다.', light: true, holo: '같은 자리, 다른 세계' }
     ]
   },
@@ -54,7 +61,8 @@ window.TEAM = {
   mine: [
     {
       title: '엔딩 연출', tag: 'SC011–SC015 · 내 담당',
-      bg: { img: 'assets/team/frame-shoulder', w: 1920, label: '1:10 · 어깨 위의 손' },
+      bg: { img: 'assets/team/shoulder-look-last', w: 1920, label: '1:10 · 손이 얹히고, 도윤이 돌아본다' },
+      clip: { mp4: 'assets/team/shoulder-look.mp4', poster: 'assets/team/shoulder-look-first', end: 'assets/team/shoulder-look-last' },   // 손이 얹히고 도윤이 돌아보는 순간에서 멈춤
       points: [
         'GAME OVER → 렌즈 → 밝은 MR 체험관으로 이어지는 반전',
         '현실에서 한 번 더 놀라는 ‘어깨 위의 손’',
@@ -123,9 +131,9 @@ window.TEAM = {
     {
       kind: 'endcard', label: '최종 장면 · 1:23–1:29',
       title: '제품은 마지막에, 카피는 홀로그램으로',
-      holo: ['화면 속으로', '한 걸음'],
-      text: '인물 컷에서는 헤드셋을 간접적으로만 보이고, 제품 정면은 마지막에 공개했습니다. Quest 3의 세로 알약형 모듈 3개와 3S의 삼각형 센서 배열을 컷마다 확인했습니다.',
-      main: { img: 'assets/team/endcard', w: 1920, caption: '1:29 · 엔딩 카드' },
+      text: '인물 컷에서는 헤드셋을 간접적으로만 보이고, 제품 정면은 마지막에 공개했습니다. 엔딩 카피 ‘화면 속으로 한 걸음’은 직접 만든 홀로그램 타이포 소스를 그대로 얹었습니다. Quest 3의 세로 알약형 모듈 3개와 3S의 삼각형 센서 배열을 컷마다 확인했습니다.',
+      main: { img: 'assets/team/endcard-clean', w: 1920, caption: '1:27 · 엔딩 카드 배경' },
+      holoClip: { webm: 'assets/team/copy-holo.webm', still: 'assets/team/copy-holo-hold', hold: 2.5 },   // 홀로그램 타이포 v4(카피만, 알파) · 2.5초에서 멈춤
       side: [
         { img: 'assets/team/product-3s', w: 1920, caption: '1:23 · Quest 3S' },
         { img: 'assets/team/product-3', w: 1920, caption: '1:25 · Quest 3' }
@@ -135,8 +143,8 @@ window.TEAM = {
 
   // ---------- 기획 자료 (가로로 넘어가는 띠) ----------
   archive: {
-    title: '기획 자료',
-    note: '팀 기획안의 콘티와 디자인 자료입니다.',
+    title: '기획 자료 (과거)',
+    note: '11/17 팀 기획안 콘티와 캐릭터 · 가로로 넘어갑니다',
     items: [
       { img: 'assets/team/board-sc001', w: 1672, caption: '콘티 SC001' },
       { img: 'assets/team/board-sc002', w: 1672, caption: '콘티 SC002' },
@@ -151,6 +159,22 @@ window.TEAM = {
       { img: 'assets/team/board-sc009', w: 1671, caption: '콘티 SC009' },
       { img: 'assets/team/board-sc010', w: 1672, caption: '콘티 SC010 · GAME OVER' }
     ]
+  },
+
+  // ---------- 기획 자료 (현재): 선생님 피드백 이후 반영한 것 ----------
+  // 근거: 11/25 선생님 피드백 녹음 정리, 노션 합의 보드(11/25 구성 변경), 엔딩 파트 발표 자료(11/27). 5차 검토용 콘티는 아스트라가 노션 레퍼런스 이미지로 다시 작성 중(영상 캡처는 쓰지 않음).
+  now: {
+    title: '기획 자료 (현재)',
+    label: '선생님 피드백 · 11/25 이후',
+    rows: [
+      ['대사 압축', '게임 본편을 〈비상구〉 이야기로 다시 짜고, 대사는 “비상구 찾아보자. 난 이쪽만 볼게.”와 “서아야…” 두 줄로 줄임. 나머지는 행동과 소리로 전달'],
+      ['두 인물이 함께 나와야 하는 이유 · 헤드셋을 벗기 전 VR 안에서 먼저 재회', '둘이 비상구를 찾아 갈라졌다가, 비명을 들은 도윤이 달려가 모퉁이에서 서아와 재회하고 함께 출구로 향함'],
+      ['기괴함보다 긴장', '빌런을 정면으로 보여 주는 대신, CCTV 비상등이 깜빡일 때마다 다가오는 실루엣과 출구를 지날 때 서아의 그림자만 해바라기로 바뀌는 반전'],
+      ['광고 효과 · 2분이 안 되는 영상이 3분 이상처럼 느껴짐', '엔딩을 대사 중심 7컷에서 ‘놀람 한 번 → 제품 투샷과 카피 → 쿠키’로 줄이고, 카피는 ‘화면 속으로 한 걸음’'],
+      ['일부 AI 소스 재제작', '쓸 만한 컷만 남기고 나머지 장면을 지크에서 다시 생성·편집'],
+      ['뒤쪽 반전 장치는 좋음', '유지: GAME OVER → 렌즈 → 헤드셋을 올리면 밝은 MR 체험관, 마지막 쿠키에서 출구로 걸어 나가는 건 도윤 혼자']
+    ],
+    pending: '5차 검토용 콘티는 노션의 레퍼런스 이미지를 그대로 써서 아스트라가 다시 작성하고 있습니다. 받으면 이 자리에 넣습니다.'
   },
 
   // ---------- 만든 사람 ----------
