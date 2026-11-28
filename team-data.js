@@ -1,12 +1,12 @@
 /* 팀 프로젝트 페이지(team.html)에 들어갈 내용.
    이 파일만 고치면 됩니다. 비워 둔 칸('')이나 빈 목록([])은 화면에서 빠집니다.
-   글 안에서 줄을 바꾸려면 \n 을 쓰세요.
+   디자인: ops/META-8_design_system_v1.md v1.1(공포·MR·아카이브 세 모드, 세리프×그로테스크×모노, 렌즈 투시창).
    근거: 팀 기획안 수정반영(11/27), 엔딩 파트 발표 자료(11/27), 팀 역할 정리(미카), 최종본 D조_소환송_제출용v3.mp4(장면 시각·스틸). */
 window.TEAM = {
   // ---------- 기본 정보 ----------
   title: '비상구',
   subtitle: '해바라기 놀이학교',
-  badges: ['팀 프로젝트', 'D조 우정망가 · TEAM 소환송'],
+  label: 'D조 우정망가 · TEAM 소환송 · 팀 프로젝트',
   logline: '헤드셋을 벗기 전까지, 공포는 진짜였다.',
   summary: '폐쇄된 해바라기 놀이학교의 공포가 GAME OVER로 끝나면, 그곳은 밝은 MR 체험관이다. 기능을 설명하는 대신, 진짜처럼 느낀 공포로 Meta Quest 3·3S의 몰입감을 보여 주는 광고입니다.',
   facts: [
@@ -16,15 +16,32 @@ window.TEAM = {
     ['내 역할', '엔딩 연출 · 엔딩 편집·사운드 보완']
   ],
 
+  // ---------- 첫 화면 렌즈 (어두운 쪽 위로 마우스를 움직이면 렌즈 안쪽만 밝은 쪽이 보임) ----------
+  lens: {
+    dark: { img: 'assets/team/hero-horror', w: 1920, label: '1:17 · 게임 속 해바라기 놀이학교' },
+    lit: { img: 'assets/team/hero-mr', w: 1920, label: '1:16 · 현실의 MR 체험관' },
+    caption: '최종 광고 1:16–1:17 · 같은 장면 안에서 바뀌는 두 공간'
+  },
+
   // ---------- 최종 광고 ----------
-  // AI 고지와 최신 엔딩 카피가 들어간 최종본이고, 웹 공개가 확인됐을 때만 approved를 true로 바꾸세요.
+  // AI 고지와 최신 엔딩 카피가 들어간 최종본이고, 웹 공개가 확인됐을 때만 approved를 true로 두세요.
   // approved가 false이거나 주소가 비어 있으면 영상 칸은 화면에서 숨겨집니다(빈 플레이어를 보여 주지 않음).
-  // 11/27 17:4x 란드님 지시로 최종본(D조_소환송_제출용v3.mp4)을 웹용 1080p로 변환해 넣음.
   video: {
     approved: true,
-    youtube: '',        // YouTube 주소나 영상 ID
-    mp4: 'assets/team/bisanggu-final-1080p.mp4',   // 최종본 웹용(1920×1080, 1분 34초, 약 22MB · GitHub 웹 업로드 25MB 제한 이하)
-    poster: 'assets/team/poster.webp'
+    youtube: '',
+    mp4: 'assets/team/bisanggu-final-1080p.mp4',   // 최종본 웹용(1920×1080, 1분 34초, 약 22MB)
+    poster: 'assets/team/poster.webp',
+    duration: 94.2,
+    ending: [65, 94.2],                            // 내가 맡은 엔딩 구간(초)
+    chapters: [
+      [66, 'GAME OVER'],
+      [68, '헤드셋을 올리면'],
+      [70, '어깨 위의 손'],
+      [76, '혼합현실'],
+      [83, '제품'],
+      [88, '엔딩 카드'],
+      [92, '쿠키']
+    ]
   },
 
   // ---------- 엔딩 반전 (영상 아래) ----------
@@ -32,9 +49,9 @@ window.TEAM = {
     eyebrow: '엔딩 반전 · 1:06–1:08',
     title: '같은 자리, 다른 세계',
     steps: [
-      { img: 'assets/team/reveal-1-gameover', w: 1920, time: '1:06', label: 'GAME OVER', text: '그림자가 덮치는 순간, 공포 체험이 끝난다.' },
+      { img: 'assets/team/reveal-1-gameover', w: 1920, time: '1:06', label: 'GAME OVER', text: '그림자가 덮치는 순간, 공포 체험이 끝난다.', alarm: true },
       { img: 'assets/team/reveal-2-lens', w: 1920, time: '1:07', label: '렌즈 속 GAME OVER', text: '실패 화면이 아직 헤드셋 렌즈 안에 남아 있다.' },
-      { img: 'assets/team/reveal-3-mr', w: 1920, time: '1:08', label: '밝은 MR 체험관', text: '헤드셋을 올리면 같은 자리가 밝은 체험관이다.' }
+      { img: 'assets/team/reveal-3-mr', w: 1920, time: '1:08', label: '밝은 MR 체험관', text: '헤드셋을 올리면 같은 자리가 밝은 체험관이다.', light: true }
     ],
     text: '지금까지의 공포가 전부 Quest 안이었다는 것을 한 번의 동작으로 보여 줍니다. 이어서 현실에서 한 번 더 놀라고, Quest 3·3S 제품 투샷과 엔딩 카피 ‘화면 속으로 한 걸음’, 짧은 쿠키로 끝납니다.'
   },
@@ -53,7 +70,7 @@ window.TEAM = {
     },
     {
       title: '엔딩 편집 · 사운드 보완',
-      tag: '',
+      tag: '1:05–1:34',
       points: [
         '피드백(요지: “2분이 안 되는 영상이 3분 이상 본 것처럼 느껴진다”) 뒤 엔딩을 대사 중심 7컷에서 ‘놀람 한 번 → 제품 투샷과 카피 → 쿠키’로 다시 편집',
         '엔딩 카피 ‘화면 속으로 한 걸음’을 홀로그램 타이포로 만들어 합성',
@@ -63,18 +80,19 @@ window.TEAM = {
   ],
 
   // ---------- 제작 과정 ----------
-  // kind: 'compare'(밀어서 비교), 'pair'(기획 콘티와 최종 장면), 'row'(장면 나열), 'product'(제품 컷)
+  // kind: 'compare'(렌즈/밀어서 비교), 'pair'(기획 콘티와 최종 장면), 'row'(장면 나열), 'product'(제품 컷)
   process: [
     {
       kind: 'compare',
+      label: '기획 단계 이미지 · 11/17',
       title: '같은 자리에 두 세계를 겹쳤다',
       text: '공포 로비와 MR 체험관을 같은 구도로 맞췄습니다. 해바라기 바닥은 흰 원형 단상, 빨간 미끄럼틀은 흰 미끄럼틀, 안쪽 복도는 정문 자리에 두어, 헤드셋을 벗는 순간 같은 공간이 바뀌어 보이게 했습니다.',
       a: { img: 'assets/team/plan-lobby-horror', w: 1600, label: '공포 로비 · 팀 배경 디자인' },
-      b: { img: 'assets/team/plan-lobby-mr', w: 1600, label: 'MR 체험관 · 매치 시안' },
-      note: '기획 단계 이미지(11/17). 손잡이를 좌우로 밀어 비교하세요.'
+      b: { img: 'assets/team/plan-lobby-mr', w: 1600, label: 'MR 체험관 · 매치 시안' }
     },
     {
       kind: 'pair',
+      label: '기획 콘티 → 최종 장면',
       title: 'GAME OVER를 이음매로 삼았다',
       text: '기획 콘티에서는 GAME OVER 뒤 두 사람이 함께 헤드셋을 벗었습니다. 최종 영상에서는 렌즈 안에 GAME OVER가 남은 채 도윤의 헤드셋이 올라가도록 바꿔, 공포와 현실이 한 동작으로 이어지게 했습니다.',
       rows: [
@@ -90,16 +108,18 @@ window.TEAM = {
     },
     {
       kind: 'row',
+      label: '최종 장면 · 1:17–1:19',
       title: '걷는 동안 두 공간이 겹친다',
       text: '도윤이 걷는 동안 게임 속 놀이학교가 현실 공간 위에 겹쳐 보입니다. 기능을 설명하지 않고 혼합현실을 체감하게 하는 장면입니다.',
       items: [
-        { img: 'assets/team/mr-walk-1', w: 1920, caption: '1:16 · MR 체험관' },
         { img: 'assets/team/mr-walk-2', w: 1920, caption: '1:17 · 게임 속 놀이학교' },
+        { img: 'assets/team/mr-walk-1', w: 1920, caption: '1:18 · 다른 놀이 공간으로' },
         { img: 'assets/team/mr-walk-3', w: 1920, caption: '1:19 · 체험관 위에 놀이 공간이 겹친다' }
       ]
     },
     {
       kind: 'product',
+      label: '최종 장면 · 1:23–1:29',
       title: '제품은 마지막에, 카피는 홀로그램으로',
       text: '인물 컷에서는 헤드셋을 간접적으로만 보이고, 제품 정면은 마지막에 공개했습니다. Quest 3의 세로 알약형 모듈 3개와 3S의 삼각형 센서 배열을 컷마다 확인했고, 엔딩 카피는 홀로그램처럼 나타나고 사라지게 만들었습니다.',
       main: { img: 'assets/team/endcard', w: 1920, caption: '1:29 · 엔딩 카드 · 화면 속으로 한 걸음' },
@@ -110,7 +130,7 @@ window.TEAM = {
     }
   ],
 
-  // ---------- 팀 크레딧 ----------
+  // ---------- 만든 사람 ----------
   credits: [
     { name: '정재환', role: '조장 · 기획 · 엔딩', note: '엔딩 연출, 엔딩 편집·사운드 보완', me: true },
     { name: '박소망', role: '공포 파트 · 음악', note: '최종 영상 다듬기, 배경음악·효과음' },

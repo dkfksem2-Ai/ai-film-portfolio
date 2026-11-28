@@ -1,0 +1,75 @@
+/* v106 · 바로가기 '팀 프로젝트' 칸: 검은 기운
+   칸 안에서는 검은 연기가 천천히 일렁이고, 칸 바깥 종이 위로 어두운 기운이 숨 쉬듯 번진다.
+   마우스를 올리면 더 짙어진다. 움직임 줄이기 설정에서는 멈춘다. */
+.ab-nav .n-team { --c: #E9E4D8; color: #E9E4D8 !important; overflow: visible !important; animation: tm-breathe 6s ease-in-out infinite; }
+.ab-nav .n-team > i { background: radial-gradient(120% 100% at 50% 100%, #000 0%, #000000d9 55%, #000000a6 100%) !important; }
+.ab-nav .n-team b { position: relative; }
+.ab-nav .n-team small { opacity: .7; }
+.ab-nav .n-team .tm-aura { position: absolute; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; background: #15120F; }
+.ab-nav .n-team .tm-aura::before,
+.ab-nav .n-team .tm-aura::after { content: ""; position: absolute; inset: -45% -25%; will-change: transform; }
+.ab-nav .n-team .tm-aura::before {
+  background:
+    radial-gradient(34% 46% at 18% 82%, #000 0%, #0000 70%),
+    radial-gradient(28% 40% at 72% 92%, #000000f2 0%, #0000 70%),
+    radial-gradient(42% 34% at 48% 28%, #6b5f5470 0%, #0000 70%),
+    radial-gradient(24% 30% at 88% 38%, #7a6c5f5c 0%, #0000 72%),
+    radial-gradient(30% 26% at 30% 55%, #5a50465c 0%, #0000 70%);
+  filter: blur(9px);
+  animation: tm-drift-a 11s ease-in-out infinite alternate;
+}
+.ab-nav .n-team .tm-aura::after {
+  background:
+    radial-gradient(30% 38% at 32% 40%, #000000e6 0%, #0000 70%),
+    radial-gradient(36% 30% at 78% 66%, #625649 0%, #0000 70%),
+    radial-gradient(26% 34% at 58% 12%, #000000cc 0%, #0000 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, auto, auto, 320px 320px;
+  filter: blur(6px);
+  opacity: .9;
+  animation: tm-drift-b 8s ease-in-out infinite alternate;
+}
+@keyframes tm-drift-a { 0% { transform: translate3d(-7%, 5%, 0) scale(1); } 50% { transform: translate3d(4%, -6%, 0) scale(1.08); } 100% { transform: translate3d(9%, 2%, 0) scale(1.03); } }
+@keyframes tm-drift-b { 0% { transform: translate3d(6%, -3%, 0) rotate(0deg); } 100% { transform: translate3d(-8%, 6%, 0) rotate(6deg); } }
+/* 칸 바깥으로 새어 나오는 검은 연기 */
+.ab-nav .n-team .tm-halo { position: absolute; inset: -30px -18px -22px; z-index: -3; pointer-events: none; }
+.ab-nav .n-team .tm-halo::before, .ab-nav .n-team .tm-halo::after { content: ""; position: absolute; inset: 0; will-change: transform, opacity; }
+.ab-nav .n-team .tm-halo::before {
+  background:
+    radial-gradient(22% 30% at 16% 18%, #000000d9 0%, #0000 72%),
+    radial-gradient(18% 26% at 46% 6%, #000000bf 0%, #0000 72%),
+    radial-gradient(20% 28% at 78% 14%, #000000cc 0%, #0000 72%),
+    radial-gradient(16% 34% at 4% 62%, #000000a6 0%, #0000 72%),
+    radial-gradient(16% 34% at 97% 58%, #000000a6 0%, #0000 72%),
+    radial-gradient(40% 22% at 50% 96%, #000000b3 0%, #0000 75%);
+  filter: blur(11px);
+  animation: tm-rise 7s ease-in-out infinite;
+}
+.ab-nav .n-team .tm-halo::after {
+  background:
+    radial-gradient(14% 22% at 30% 10%, #000000b3 0%, #0000 72%),
+    radial-gradient(12% 20% at 64% 2%, #00000099 0%, #0000 72%),
+    radial-gradient(12% 24% at 90% 30%, #00000099 0%, #0000 72%);
+  filter: blur(8px);
+  animation: tm-rise 9s ease-in-out -4s infinite;
+}
+@keyframes tm-rise {
+  0%   { transform: translate3d(0, 6px, 0) scale(.96); opacity: .55; }
+  50%  { transform: translate3d(3px, -8px, 0) scale(1.05); opacity: 1; }
+  100% { transform: translate3d(0, 6px, 0) scale(.96); opacity: .55; }
+}
+.ab-nav .n-team:hover .tm-halo::before, .ab-nav .n-team:focus-visible .tm-halo::before { animation-duration: 3.5s; filter: blur(13px); }
+.ab-nav .n-team:hover .tm-halo::after, .ab-nav .n-team:focus-visible .tm-halo::after { animation-duration: 4.5s; }
+@media (max-width: 760px) { .ab-nav .n-team .tm-halo { inset: -22px -10px -16px; } }
+@keyframes tm-breathe {
+  0%, 100% { box-shadow: 0 0 22px -4px #00000099; }
+  50%      { box-shadow: 0 0 40px 2px #000000b3; }
+}
+.ab-nav .n-team:hover, .ab-nav .n-team:focus-visible { color: #F2EEE4 !important; animation-duration: 3s; }
+.ab-nav .n-team:hover .tm-aura::before, .ab-nav .n-team:focus-visible .tm-aura::before { animation-duration: 5s; }
+.ab-nav .n-team:hover .tm-aura::after, .ab-nav .n-team:focus-visible .tm-aura::after { animation-duration: 4s; }
+.ab-nav .n-team:hover b, .ab-nav .n-team:focus-visible b { text-shadow: 0 0 18px #000, 0 0 2px #000; }
+@media (prefers-reduced-motion: reduce) {
+  .ab-nav .n-team, .ab-nav .n-team .tm-aura::before, .ab-nav .n-team .tm-aura::after, .ab-nav .n-team .tm-halo::before, .ab-nav .n-team .tm-halo::after { animation: none !important; }
+  .ab-nav .n-team { box-shadow: 0 14px 36px -12px #000000cc, 0 0 24px -4px #00000080; }
+}
