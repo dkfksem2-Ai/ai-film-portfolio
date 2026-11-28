@@ -26,11 +26,11 @@
     if(ca>ia) s.y=ia/ca; else s.x=ca/ia;
     return (uv-.5)*s/zoom+.5;
   }
+  // 깊이 지도로 시차: 가까운 것은 많이, 먼 것은 적게 움직인다(고정점 반복으로 번짐을 줄임)
   vec2 par(sampler2D dep, vec2 uv){
-    float d=texture2D(dep,uv).r;
-    vec2 o=uPar*(d-.38);
-    float d2=texture2D(dep,uv+o).r;
-    return uv+uPar*(mix(d,d2,.6)-.38);
+    vec2 p=uv;
+    for(int i=0;i<5;i++){ float d=texture2D(dep,p).r; p=mix(p, uv+uPar*(d-.42), .72); }
+    return p;
   }
   float dust(vec2 px, float scale, float speed, float seed){
     vec2 g=px/scale; g.y+=uTime*speed; g.x+=sin(uTime*.13+seed)*.6;
@@ -43,7 +43,7 @@
 
   void main(){
     vec2 frag=vUv*uRes;
-    vec2 uv=cover(vUv,1.07);
+    vec2 uv=cover(vUv,1.13);
     vec2 uvD=par(uDD,uv), uvL=par(uDL,uv);
     vec3 albedo=texture2D(uDark,uvD).rgb;
     float dep=texture2D(uDD,uvD).r;
@@ -58,22 +58,35 @@
     vec2 q=(frag-m)/uBeamR;
     q.y*=1.18;
     float r2=dot(q,q);
-    float spot=exp(-r2*2.6)+.6*exp(-r2*11.);            // 넓은 빛 + 밝은 중심
+    float spot=exp(-r2*3.0)+.75*exp(-r2*12.);           // 넓은 빛 + 밝은 중심
     spot*=uOn*uFlick;
     vec3 L=normalize(vec3(-q*.55,1.));
     float diff=clamp(dot(n,L)*.85+.15,0.,1.);
     float atten=mix(.42,1.25,pow(dep,1.3));              // 가까운 것일수록 더 밝게
 
-    vec3 moon=vec3(.16,.19,.25);
-    vec3 warm=vec3(1.,.9,.74);
-    vec3 col=albedo*moon + albedo*warm*spot*atten*diff*1.65;
+    vec3 moon=vec3(.14,.165,.215);
+    vec3 warm=vec3(1.,.91,.76);
+    float lum=dot(albedo,vec3(.299,.587,.114));
+    float floorMask=smoothstep(.55,.9,dep);                      // 가까운 바닥
+    float spec=pow(lum,2.2)*floorMask*spot*.9;                   // 젖은 바닥 반사
+    vec3 col=albedo*moon + albedo*warm*spot*atten*diff*2.7 + warm*spec*.4;
 
-    // 빛줄기 안의 안개와 먼지
-    float fog=fbm(frag/260.+vec2(uTime*.035,-uTime*.02));
-    col+=warm*spot*.075*(.35+fog);
+    // 화면 오른쪽 아래(손전등을 든 손)에서 커서로 뻗는 빛줄기
+    vec2 O=vec2(uRes.x*.86,-uRes.y*.18);
+    vec2 OT=m-O; float len=max(length(OT),1.);
+    float t=clamp(dot(frag-O,OT)/(len*len),0.,1.25);
+    float dist=length(frag-(O+OT*t));
+    float rad=mix(uBeamR*.05,uBeamR*.95,clamp(t,0.,1.));
+    float fog=fbm(frag/240.+vec2(uTime*.04,-uTime*.025));
+    float shaft=smoothstep(rad,rad*.15,dist)*smoothstep(0.,.25,t)*(1.-smoothstep(1.,1.25,t));
+    shaft*=uOn*uFlick;
+    col+=warm*shaft*(.06+.14*fog);
+    col+=warm*spot*.06*(.3+fog);
+
+    // 빛 안에서만 보이는 먼지
     float dd=dust(frag,46.,.35,1.)+dust(frag,23.,.55,7.)*.7+dust(frag,13.,.8,13.)*.45;
-    col+=warm*dd*spot*.9;
-    col=col/(1.+col*.35);
+    col+=warm*dd*max(spot,shaft*.7)*.95;
+    col=col/(1.+col*.32);
 
     // 렌즈: 두 개의 타원 안쪽만 현실
     float lens=0.;
@@ -163,7 +176,7 @@
       const fl = t < 1.4 ? (t < .18 ? 0 : t < .26 ? .9 : t < .34 ? .1 : t < .5 ? 1 : t < .56 ? .25 : 1) : (Math.random() < .004 ? .55 : 1);
       gl.uniform2f(U.uRes, W, H); gl.uniform2f(U.uImg, imgSize[0], imgSize[1]);
       gl.uniform2f(U.uMouse, st.mx, st.my);
-      gl.uniform2f(U.uPar, (st.mx - .5) * -.034, (st.my - .5) * -.022);
+      gl.uniform2f(U.uPar, (st.mx - .5) * -.075, (st.my - .5) * -.045);
       gl.uniform2f(U.uLensC, st.lcx, st.lcy); gl.uniform1f(U.uLensR, st.lr);
       gl.uniform1f(U.uTime, t); gl.uniform1f(U.uOn, cfg.lightOn() ? st.on : 0); gl.uniform1f(U.uFlick, fl);
       gl.uniform1f(U.uBeamR, Math.max(260, Math.min(W, H) * .42) * (W > H ? 1 : 1.2));
