@@ -5,7 +5,7 @@
 <script>try{if(sessionStorage.getItem("pf-curtain-in")==="1")document.documentElement.classList.add("pf-cover")}catch(e){};document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>마지막 놀이시간 — 해바라기 유치원 · 팀 프로젝트 · 정재환</title>
-<meta name="description" content="D조 우정망가 · Meta Quest 3·3S 비공식 콘셉트 광고 〈마지막 놀이시간〉. 정재환은 엔딩 연출과 엔딩 편집·사운드 보완을 맡았습니다."/>
+<meta name="description" content="D조 우정망가 · Meta Quest 3·3S 비공식 콘셉트 광고 〈마지막 놀이시간〉. 정재환은 기획 스케줄·스토리보드·총괄 감독과 제품·엔딩·쿠키 기획을 맡았습니다."/>
 <meta name="theme-color" content="#0A0A09"/>
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=933"/>
 <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=933"/>
@@ -445,6 +445,108 @@ figcaption.lab{margin-top:10px;color:var(--faint)}
   .ecred .roll{position:relative;top:0}
 }
 
+/* ===== v8 · 헤드셋을 벗은 뒤 = 홀로그램(Quest 패스스루) 화면 ===== */
+:root{--holo:#7fd6ff;--holo2:#3d9dff;--holow:#eaf8ff}
+@property --hp{syntax:'<percentage>';inherits:true;initial-value:112%}
+.hg{position:relative;font-family:var(--ui);font-weight:600;margin:0;line-height:1.1;letter-spacing:-.025em;word-break:keep-all;text-wrap:balance;color:var(--holow);
+  text-shadow:0 0 1px #fff,0 0 14px rgba(95,195,255,.8),0 0 38px rgba(60,150,255,.38),-1.5px 0 0 rgba(255,95,215,.32),1.5px 0 0 rgba(95,230,255,.5);
+  -webkit-mask-image:repeating-linear-gradient(0deg,#000 0 2px,rgba(0,0,0,.58) 2px 3px),linear-gradient(90deg,#000 var(--hp),transparent calc(var(--hp) + 7%));
+  -webkit-mask-composite:source-in;mask-image:repeating-linear-gradient(0deg,#000 0 2px,rgba(0,0,0,.58) 2px 3px),linear-gradient(90deg,#000 var(--hp),transparent calc(var(--hp) + 7%));mask-composite:intersect;
+  animation:hg-shimmer 6s linear infinite}
+.hg.xl{font-size:clamp(60px,8.6vw,160px);line-height:1}
+.hg.l{font-size:clamp(46px,6vw,110px)}
+.hg.m{font-size:clamp(32px,3.6vw,60px)}
+.hg.s{font-size:clamp(22px,2vw,34px)}
+.hg::after{content:"";position:absolute;top:-12%;bottom:-12%;left:var(--hp);width:2px;background:linear-gradient(transparent,#c9f2ff 20%,#c9f2ff 80%,transparent);box-shadow:0 0 16px 3px rgba(110,205,255,.8);opacity:0;pointer-events:none}
+.hg.in-once{animation:hg-build 1.15s steps(16,end) both,hg-shimmer 6s linear 1.2s infinite}
+.hg.in-once::after{animation:hg-line 1.15s steps(16,end) both}
+@keyframes hg-build{0%{--hp:-8%;filter:blur(4px) brightness(1.9)}55%{filter:blur(.5px) brightness(1.35)}100%{--hp:112%;filter:none}}
+@keyframes hg-line{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
+@keyframes hg-shimmer{0%{opacity:1}47%{opacity:1;transform:none}48%{opacity:.78;transform:translateX(2px)}49%{opacity:1;transform:translateX(-1px)}50%{transform:none}81%{opacity:1}82%{opacity:.86}83%{opacity:1}100%{opacity:1}}
+
+/* 현실 구역(.zmr): 강조색이 빨강에서 패스스루 파랑으로 바뀐다 */
+.zmr .dot{background:var(--holo);box-shadow:0 0 10px var(--holo)}
+.zmr .k{background:linear-gradient(transparent 62%,rgba(90,190,255,.4) 62%)}
+.zmr.in .k,.kin.in.zmr .k{animation-name:k-pop-h}
+@keyframes k-pop-h{0%{transform:scale(1)}18%{transform:scale(1.6);color:#fff;text-shadow:0 0 14px var(--holo),2px 0 rgba(255,95,215,.5)}34%{transform:scale(.92)}52%{transform:scale(1.1)}100%{transform:scale(1)}}
+.zmr .stamp{color:var(--holo);border-color:var(--holo);transform:none;letter-spacing:.24em;box-shadow:0 0 14px rgba(95,195,255,.35),inset 0 0 10px rgba(95,195,255,.18)}
+.kin.in.zmr .stamp,.zmr .kin.in .stamp{animation:stamp-h .6s steps(6) .1s both}
+@keyframes stamp-h{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0)}}
+.zmr .burst{mix-blend-mode:screen;background:repeating-linear-gradient(0deg,rgba(110,205,255,.0) 0 3px,rgba(110,205,255,.22) 3px 4px)}
+.zmr .clip-bar i,.zmr .cast-prog i{background:var(--holo);box-shadow:0 0 8px var(--holo)}
+.zmr .f-list li::before,.zmr .roll .role,.zmr .chips span:first-child{color:var(--holo)}
+.zmr .chips span:first-child{border-color:var(--holo);background:rgba(90,190,255,.14)}
+.zmr .quote{border-left-color:var(--holo)}
+.zmr .thumbs button.on img{border-bottom-color:var(--holo)}
+.zmr .wcopy .no{-webkit-text-stroke:1px rgba(110,205,255,.8);font-family:var(--ui);font-weight:600}
+.zmr .why .lead::before,.zmr .why .lead::after,.why.zmr .lead::before,.why.zmr .lead::after{color:var(--holo)}
+.zmr .fig-img,.zmr .set .fig-img{box-shadow:0 0 0 1px rgba(110,205,255,.18)}
+.zmr .lab.go::after{color:var(--holo)}
+
+/* 현실로 돌아온 뒤의 화면 전체: HUD가 REC → MR 패스스루로 바뀐다 */
+body.mr .rec i{background:var(--holo);box-shadow:0 0 10px var(--holo);animation:none}
+body.mr .hud .c{border-color:rgba(110,205,255,.55)}
+body.mr .hud-nav a.on::before{background:var(--holo);box-shadow:0 0 8px var(--holo)}
+body.mr .grain{opacity:.035}
+body.mr .scan{opacity:.18;background:repeating-linear-gradient(0deg,rgba(60,140,220,.08) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+body.mr .hud-pct .meter i{background:var(--holo)}
+body.cr-zone .rec i{background:var(--red);box-shadow:0 0 10px var(--red);animation:rec 1.2s steps(1) infinite}
+.holo-veil{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
+
+/* 체험: 손전등으로 비추고, 클릭하면 현실로 */
+.exp .stack-in{background:#000}
+#expc{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+.exp .shade{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.25) 34%,transparent 60%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 30%)}
+.exp-copy{position:absolute;left:var(--pad);top:calc(var(--hud) + 72px);z-index:4;max-width:31em;pointer-events:none}
+.exp-copy .f-head{margin-bottom:14px}
+.exp-copy .hg{margin-bottom:16px}
+.exp-copy .txt{color:rgba(234,248,255,.78)}
+.exp-maps{position:absolute;left:var(--pad);bottom:calc(var(--hud) + 54px);z-index:5;display:flex;gap:1px;background:rgba(110,205,255,.25);border:1px solid rgba(110,205,255,.35)}
+.exp-maps button{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:13px 18px 15px;min-width:132px;background:rgba(4,12,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left;transition:background .25s}
+.exp-maps button:hover{background:rgba(10,30,48,.82)}
+.exp-maps button b{font:600 15px/1.2 var(--ui);color:rgba(234,248,255,.6)}
+.exp-maps button.on b{color:var(--holow)}
+.exp-maps button .lab{color:rgba(160,220,255,.75)}
+.exp-maps button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--holo);box-shadow:0 0 10px var(--holo)}
+.exp-card{position:absolute;right:calc(var(--hud) + 150px);bottom:calc(var(--hud) + 54px);z-index:5;width:min(380px,32vw);background:rgba(4,12,20,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(110,205,255,.38);box-shadow:0 0 30px rgba(60,150,255,.15),inset 0 0 22px rgba(60,150,255,.08);padding:18px 20px 20px}
+.exp-card .state{display:flex;gap:6px;margin-bottom:14px}
+.exp-card .state span{flex:1;text-align:center;font:600 12px/1 var(--ui);letter-spacing:.14em;padding:9px 0;border:1px solid rgba(110,205,255,.25);color:rgba(234,248,255,.45)}
+.exp-card .state span.on{color:#fff;border-color:var(--holo);background:rgba(90,190,255,.18);box-shadow:0 0 12px rgba(90,190,255,.35)}
+.exp-card .state span.v.on{border-color:var(--red);background:rgba(227,39,29,.18);box-shadow:0 0 12px rgba(227,39,29,.3)}
+.exp-card .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.exp-card .duo figure{margin:0}
+.exp-card .duo img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border:1px solid rgba(110,205,255,.2)}
+.exp-card .duo figcaption{font:600 10.5px/1.4 var(--ui);letter-spacing:.06em;color:rgba(200,235,255,.7);margin-top:6px}
+.exp-card ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.exp-card li{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;font:400 13.5px/1.4 var(--ui);color:rgba(234,248,255,.62)}
+.exp-card li i{font-style:normal;color:var(--holo);text-align:center}
+.exp-card li b{font-weight:600;color:var(--holow)}
+.exp-card li span:first-child{color:#e9b1a8}
+.exp-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--hud) + 22px);z-index:5;white-space:nowrap;color:rgba(200,235,255,.8)!important}
+.exp-hint span+span::before{content:"/";margin:0 12px;color:rgba(110,205,255,.5)}
+.exp-ring{position:absolute;z-index:4;width:64px;height:64px;margin:-32px 0 0 -32px;border:1px solid rgba(140,215,255,.9);border-radius:50%;box-shadow:0 0 18px rgba(90,190,255,.6),inset 0 0 12px rgba(90,190,255,.4);pointer-events:none;opacity:0;transform:scale(.4)}
+.exp-ring.go{animation:ring .7s ease-out}
+@keyframes ring{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}
+.exp.static #expc{display:none}
+.exp-static{position:absolute;inset:0;display:none}
+.exp.static .exp-static{display:block}
+.exp-static img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.exp-static img.r{opacity:0}.exp.static.is-real .exp-static img.r{opacity:1}
+@media (max-width: 900px){
+  .exp-copy{top:calc(var(--hud) + 56px);right:var(--pad)}
+  .exp-copy .txt{font-size:14px}
+  .exp-maps{left:var(--pad);right:var(--pad);bottom:calc(var(--hud) + 210px)}
+  .exp-maps button{flex:1;min-width:0;padding:9px 8px 11px}.exp-maps button b{font-size:12px}
+  .exp-card{left:var(--pad);right:var(--pad);width:auto;bottom:calc(var(--hud) + 44px);padding:12px 14px}
+  .exp-card .duo{display:none}.exp-card li{font-size:12px}
+  .exp-hint{bottom:calc(var(--hud) + 14px);font-size:10px}
+}
+@media (prefers-reduced-motion: reduce){.hg,.hg.in-once,.hg.in-once::after{animation:none!important}}
+.lift.pov-on .c-b .txt,.lift.pov-on .c-b .lab{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.7)}
+
+.mine-div .txt{max-width:34em;word-break:keep-all}
+.mine-div .f-media>img{filter:brightness(.38) saturate(.5) contrast(1.05)}
+
 
 /* 장막 전환(포트폴리오와 같은 값) */
 html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#0b0d10}
@@ -561,13 +663,19 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   <div id="t-lift"></div>
 
   <span class="anchor" id="mine"></span>
+  <section class="divider mine-div zmr" data-stack aria-labelledby="h-mine">
+    <div class="stack-in">
+      <div class="f-media" id="mine-media"></div><div class="f-shade"></div>
+      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>04 · 내 담당</span><span id="mine-span"></span></p><h2 class="hg xl" id="h-mine">내 담당</h2><p class="txt" id="mine-intro"></p></div>
+    </div>
+  </section>
   <div id="t-mine"></div>
 
   <span class="anchor" id="process"></span>
-  <section class="divider" data-stack aria-labelledby="h-process">
+  <section class="divider zmr" data-stack aria-labelledby="h-process">
     <div class="stack-in">
       <div class="f-media" id="proc-media"></div><div class="f-shade"></div>
-      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>05 · 제작 과정</span><span class="stamp" style="opacity:1">CASE FILE</span></p><h2 class="hh xl" id="h-process">제작 과정</h2><p class="txt">팀 기획안에서 최종 영상까지, 같은 자리에 두 세계를 겹친 기록입니다.</p></div>
+      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>05 · 제작 과정</span><span class="stamp" style="opacity:1">CASE FILE · MR</span></p><h2 class="hg xl" id="h-process">제작 과정</h2><p class="txt">팀 기획안에서 최종 영상까지, 같은 자리에 두 세계를 겹친 기록입니다.</p></div>
     </div>
   </section>
   <div id="t-sets"></div>
@@ -575,11 +683,11 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   <div id="t-process"></div>
 
   <span class="anchor" id="why"></span>
-  <section class="why kin" id="why-sec" aria-labelledby="h-why">
+  <section class="why kin zmr" id="why-sec" aria-labelledby="h-why">
     <div class="bg" id="why-bg"></div>
     <div class="wrap">
       <p class="lab f-head"><span><span class="dot"></span>06 · 기획 자료</span><span id="why-cap" style="color:var(--faint)"></span></p>
-      <h2 class="hh l" id="h-why"></h2>
+      <h2 class="hg l" id="h-why"></h2>
       <p class="lead" id="why-lead"></p>
       <div id="why-rows"></div>
       <p class="lab src">근거: 팀 기획안 수정반영(11/27) · 노션 페르소나 · 반납 안내 데스크 작업 기록(11/25)</p>
@@ -744,7 +852,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  if(O.intent) $('pane-c').innerHTML=`<p class="hh m">${esc(O.intent.line)}</p><ol>${(O.intent.goals||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`;
  const tabs=$$('[role=tab]');
  const selTab=t=>{ tabs.forEach(b=>{ const on=b===t; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; $(b.getAttribute('aria-controls')).hidden=!on; });
-   const pane=$(t.getAttribute('aria-controls')); $$('.hh',pane).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); };
+   const pane=$(t.getAttribute('aria-controls')); $$('.hh,.hg',pane).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); };
  tabs.forEach((b,i)=>{ b.addEventListener('click',()=>selTab(b)); b.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length]; n.focus(); selTab(n); } }); });
 
  // ---------- 02 본편 ----------
@@ -772,52 +880,55 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
      <div class="f-copy">
        <div class="c-a"><p class="lab f-head"><span><span class="dot"></span>장면 ${esc(LF.no)}</span><span>${esc(LF.time)}</span></p><h3 class="hh l">${esc(LF.title)}</h3><p class="txt">${esc(LF.text)}</p><p class="lab" style="margin-top:14px;color:var(--faint);text-transform:none;letter-spacing:.02em">${esc(LF.note)}</p></div>
-       <div class="c-b"><p class="lab f-head"><span><span class="dot"></span>1인칭 · POV</span><span>${esc(LF.pov.label)}</span></p><h3 class="hh l">${esc(LF.pov.title)}</h3><p class="txt">${esc(LF.pov.text)}</p><p class="lab pov-hint">${mqTouch.matches?'고개가 저절로 돌아갑니다':'마우스 · 고개 돌리기'}</p></div>
+       <div class="c-b"><p class="lab f-head"><span><span class="dot"></span>1인칭 · POV · MR</span><span>${esc(LF.pov.label)}</span></p><h3 class="hg l">${esc(LF.pov.title)}</h3><p class="txt">${esc(mqTouch.matches&&LF.pov.textTouch?LF.pov.textTouch:LF.pov.text)}</p><p class="lab pov-hint">${mqTouch.matches?'고개가 저절로 돌아갑니다':'마우스 · 고개 돌리기'}</p></div>
        <button type="button" class="lab replay">다시 보기 ↺</button></div>
      <div class="clip-bar"><i></i></div></div></section>`;
    const sec=document.querySelector('.lift'); liftSec=sec; const v=sec.querySelector('video'), bar=sec.querySelector('.clip-bar'), st=sec.querySelector('.st');
    let pov=null;
    const set=s=>{ st.textContent=s; sec.classList.toggle('hold',s!=='재생 중'); };
    const toPov=()=>{ set('헤드셋을 벗음'); bar.style.setProperty('--t',1);
-     if(!pov && motion && window.HorrorScene){ pov=HorrorScene($('pov'),{ host:sec, pov:true, cams:[{dark:LF.pov.img+'.webp',lit:LF.pov.img+'.webp',darkDepth:LF.pov.depth,litDepth:LF.pov.depth}], lensEnabled:()=>false, lightOn:()=>false });
+     const VV=LF.pov.virtual||{img:LF.pov.img,depth:LF.pov.depth};
+     if(!pov && motion && window.HorrorScene){ pov=HorrorScene($('pov'),{ host:sec, pov:true, holo:true, cams:[{dark:VV.img+'.webp',lit:LF.pov.img+'.webp',darkDepth:VV.depth,litDepth:LF.pov.depth}], lensEnabled:()=>false, lightOn:()=>false });
        if(!pov) sec.classList.add('no-gl'); else { liftPov=pov; pov.ready.catch(()=>sec.classList.add('no-gl')); } }
      if(!pov) sec.classList.add('no-gl');
-     sec.classList.add('pov-on'); $$('.c-b .hh',sec).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); };
+     if(pov){ pov.state.dis=0; pov.setReal(false,.5,.52); pov.ready.then(()=>setTimeout(()=>pov.setReal(true,.5,.52),450)); }
+     sec.classList.add('pov-on','zmr'); $$('.c-b .hg',sec).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); dispatchEvent(new Event('scroll')); };
    v.loop=false;
    v.addEventListener('timeupdate',()=>bar.style.setProperty('--t',(v.currentTime/(v.duration||1)).toFixed(4)));
    v.addEventListener('play',()=>set('재생 중')); v.addEventListener('ended',toPov);
-   const play=()=>{ sec.classList.remove('pov-on'); v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>toPov()); };
+   const play=()=>{ sec.classList.remove('pov-on','zmr'); v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>toPov()); };
    sec.querySelector('.replay').addEventListener('click',play);
    if(!motion){ toPov(); }
    else if('IntersectionObserver' in window){
      new IntersectionObserver(es=>es.forEach(e=>{ const full=e.intersectionRect.height>=Math.min(innerHeight,e.boundingClientRect.height)*.9;
        if(e.isIntersecting&&full){ if(!v._played){ v._played=true; play(); } }
-       else if(e.intersectionRatio===0){ v.pause(); v._played=false; sec.classList.remove('pov-on'); set('대기'); } }),{threshold:[0,.2,.4,.6,.8,.85,.9,.95,1]}).observe(sec);
+       else if(e.intersectionRatio===0){ v.pause(); v._played=false; sec.classList.remove('pov-on','zmr'); set('대기'); } }),{threshold:[0,.2,.4,.6,.8,.85,.9,.95,1]}).observe(sec);
    }
  }
 
  // ---------- 04 내 담당 ----------
  const mine=D.mine||[];
+ if(D.mineIntro){ const MI=D.mineIntro; if(MI.bg) $('mine-media').innerHTML=pic(MI.bg,'','100vw'); $('mine-intro').textContent=MI.text||''; $('mine-span').textContent=MI.span||''; }
  $('t-mine').innerHTML=mine.map((m,i)=>{
    const head=`<p class="lab f-head"><span><span class="dot"></span>04 · 내 담당 ${two(i+1)} / ${two(mine.length)}</span><span>${esc(m.tag||'')}</span></p>`;
    if(m.kind==='credits'){
      const C=D.credits||[];
-     return `<section class="ecred" data-stack aria-label="${esc(m.title)}"><div class="stack-in">
+     return `<section class="ecred zmr" data-stack aria-label="${esc(m.title)}"><div class="stack-in">
        <div class="f-media">${pic(m.bg,'','100vw')}</div>
-       <div class="screen">${head}<h2 class="hh l" style="margin-bottom:22px">${esc(m.title)}</h2>
+       <div class="screen">${head}<h2 class="hg l" style="margin-bottom:22px">${esc(m.title)}</h2>
          <div class="frame"><video muted playsinline preload="metadata" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="쿠키 장면"></video></div>
          <p class="lab">${esc(m.label||'')}</p></div>
        <div class="roll-box" aria-label="엔딩 크레딧"><div class="roll">
-         <div class="blk"><p class="hh m">${esc(TT.join(' '))}</p><span class="role">${esc(D.label||'')}</span></div>
+         <div class="blk"><p class="hg m">${esc(TT.join(' '))}</p><span class="role">${esc(D.label||'')}</span></div>
          <div class="blk"><span class="role">엔딩 편집 · 이 페이지</span>${(m.points||[]).map(p=>`<span class="pt">${esc(p)}</span>`).join('')}</div>
          ${C.map(p=>`<div class="blk"><span class="role">${esc((p.roles||[]).join(' · '))}</span><span class="nm">${esc(p.name)}</span></div>`).join('')}
          <div class="blk"><span class="role">TEAM 소환송 · D조 우정망가</span><span class="pt">${esc(D.notice||'')}</span></div>
        </div></div></div></section>`;
    }
-   return `<section class="mclip" data-stack aria-label="${esc(m.title)}"><div class="stack-in">
+   return `<section class="mclip zmr" data-stack aria-label="${esc(m.title)}"><div class="stack-in">
      <div class="f-media"><video muted playsinline preload="metadata" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="${esc(m.title)}"></video></div><div class="f-shade"></div>
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
-     <div class="f-copy">${head}<h2 class="hh l" style="margin-bottom:20px">${esc(m.title)}</h2><ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+     <div class="f-copy">${head}<h2 class="hg l" style="margin-bottom:20px">${esc(m.title)}</h2><ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
        <p class="lab" style="margin-top:16px;color:var(--faint);text-transform:none;letter-spacing:.02em">${esc(m.label||'')}</p><button type="button" class="lab replay">다시 보기 ↺</button></div>
      <div class="clip-bar"><i></i></div></div></section>`;
  }).join('');
@@ -838,23 +949,35 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  const P=D.process||[], NN=two(P.length+2);
  const ph=(label,i)=>`<p class="lab f-head"><span class="stamp">CASE 05-${two(i)}</span><span>${esc(label||'')}</span></p>`;
  const S=D.sets;
- if(S) $('t-sets').innerHTML=`<section class="pc kin" data-stack aria-label="${esc(S.title)}"><div class="stack-in">
+ if(S) $('t-sets').innerHTML=`<section class="pc kin zmr" data-stack aria-label="${esc(S.title)}"><div class="stack-in">
    <div class="f-media">${pic(S.bg,'','100vw')}</div><div class="burst"></div>
-   <div class="pc-copy shake">${ph(S.label,1)}<h3 class="hh m">${esc(S.title)}</h3><p class="txt">${keyify(S.text,S.keys)}</p>${has(S.source)?`<p class="lab src">${esc(S.source)}</p>`:''}</div>
+   <div class="pc-copy shake">${ph(S.label,1)}<h3 class="hg m">${esc(S.title)}</h3><p class="txt">${keyify(S.text,S.keys)}</p>${has(S.source)?`<p class="lab src">${esc(S.source)}</p>`:''}</div>
    <div class="sets shake">${(S.pairs||[]).map(p=>`<div class="set">${fig(p.game,'(max-width: 900px) 45vw, 22vw','g')}<span class="lab arrow">헤드셋을 벗으면</span>${fig(p.real,'(max-width: 900px) 45vw, 22vw','r')}</div>`).join('')}</div></div></section>`;
  const card=(s,i)=>{ const n=i+3;
    if(s.kind==='plan')
-     return `<section class="pc kin" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.bg,'','100vw')}</div><div class="burst"></div>
-       <div class="pc-copy shake">${ph(s.label,n)}<h3 class="hh m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p>${(s.side||[]).length?`<div class="pc-side">${s.side.map(m=>fig(m,'(max-width: 900px) 45vw, 14vw')).join('')}</div>`:''}</div>
+     return `<section class="pc kin zmr" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.bg,'','100vw')}</div><div class="burst"></div>
+       <div class="pc-copy shake">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p>${(s.side||[]).length?`<div class="pc-side">${s.side.map(m=>fig(m,'(max-width: 900px) 45vw, 14vw')).join('')}</div>`:''}</div>
        <figure class="pc-main"><div class="fig-img">${pic(s.main,s.main.caption,'(max-width: 900px) 100vw, 60vw')}</div><figcaption class="lab">${esc(s.main.caption)}</figcaption></figure></div></section>`;
    if(s.kind==='strip'){ const it=s.items||[];
-     return `<section class="fx strip kin" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media swap">${it.map((m,k)=>`<img class="${k===0?'on':''}" src="${esc(m.img)}.webp" alt="${esc(m.caption)}" loading="lazy" decoding="async"/>`).join('')}</div><div class="f-shade"></div><div class="burst"></div>
-       <div class="f-copy shake">${ph(s.label,n)}<h3 class="hh m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p>
+     return `<section class="fx strip kin zmr" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media swap">${it.map((m,k)=>`<img class="${k===0?'on':''}" src="${esc(m.img)}.webp" alt="${esc(m.caption)}" loading="lazy" decoding="async"/>`).join('')}</div><div class="f-shade"></div><div class="burst"></div>
+       <div class="f-copy shake">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p>
        <div class="thumbs">${it.map((m,k)=>`<button type="button" class="${k===0?'on':''}" data-k="${k}" aria-label="${esc(m.caption)}">${pic(m,'','160px')}<span class="lab">${esc((m.caption||'').split(' · ')[0])}</span></button>`).join('')}</div></div></div></section>`; }
+   if(s.kind==='exp'){ const M=s.maps||[], m0=M[0]||{};
+     return `<section class="exp zmr kin" data-stack aria-label="${esc(s.title)}"><div class="stack-in">
+       <canvas id="expc" role="img" aria-label="손전등으로 비추고 클릭하면 같은 자리의 현실 체험관으로 바뀌는 체험 화면"></canvas>
+       <div class="exp-static">${M.length?`<img class="g" src="${esc(m0.game.img)}.webp" alt="${esc(m0.game.label)}" loading="lazy"/><img class="r" src="${esc(m0.real.img)}.webp" alt="${esc(m0.real.label)}" loading="lazy"/>`:''}</div>
+       <div class="shade"></div><span class="exp-ring"></span>
+       <div class="exp-copy">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${esc(mqTouch.matches&&s.textTouch?s.textTouch:s.text)}</p></div>
+       <div class="exp-maps" role="group" aria-label="맵 고르기">${M.map((m,k)=>`<button type="button" class="${k===0?'on':''}" data-k="${k}" aria-pressed="${k===0}"><span class="lab">MAP ${esc(m.id)}</span><b>${esc(m.name)}</b></button>`).join('')}</div>
+       <div class="exp-card" aria-live="polite"><div class="state"><span class="v on" role="button" tabindex="0">가상</span><span class="r" role="button" tabindex="0">현실</span></div>
+         <div class="duo"><figure><img class="dg" alt="" src="${esc(m0.game.img)}-800.webp" loading="lazy"/><figcaption class="cg">${esc(m0.game.label)}</figcaption></figure><figure><img class="dr" alt="" src="${esc(m0.real.img)}-800.webp" loading="lazy"/><figcaption class="cr">${esc(m0.real.label)}</figcaption></figure></div>
+         <ul class="pairs"></ul></div>
+       <p class="lab exp-hint">${(mqTouch.matches?(s.hintTouch||[]):(s.hint||[])).map(h=>`<span>${esc(h)}</span>`).join('')}</p>
+     </div></section>`; }
    if(s.kind==='endcard'){ const H=s.holoClip;
      const ov=H?((!motion||isSafari)?`<img class="holo-ov" src="${esc(H.still)}.webp" alt="화면 속으로 한 걸음" decoding="async"/>`:`<video class="holo-ov" muted playsinline preload="auto" src="${esc(H.webm)}" data-hold="${H.hold||2.5}" aria-label="화면 속으로 한 걸음"></video>`):'';
-     return `<section class="fx endc kin" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.main,s.main.caption,'100vw')}${ov}</div><div class="f-shade"></div><div class="burst"></div><span class="lab f-tag">${esc(s.main.caption)}</span>
-       <div class="f-copy shake">${ph(s.label,n)}<h3 class="hh m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p><div class="insets">${(s.side||[]).map(m=>fig(m,'200px')).join('')}</div></div></div></section>`; }
+     return `<section class="fx endc kin zmr" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.main,s.main.caption,'100vw')}${ov}</div><div class="f-shade"></div><div class="burst"></div><span class="lab f-tag">${esc(s.main.caption)}</span>
+       <div class="f-copy shake">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p><div class="insets">${(s.side||[]).map(m=>fig(m,'200px')).join('')}</div></div></div></section>`; }
    return '';
  };
  $('t-process').innerHTML=P.map(card).join('');
@@ -862,6 +985,31 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    const show=n=>{ k=n; imgs.forEach((im,j)=>im.classList.toggle('on',j===n)); btns.forEach((b,j)=>b.classList.toggle('on',j===n)); };
    btns.forEach((b,j)=>{ b.addEventListener('click',()=>{ show(j); clearInterval(auto); }); b.addEventListener('mouseenter',()=>show(j)); });
    if(motion && 'IntersectionObserver' in window) new IntersectionObserver(es=>{ clearInterval(auto); if(es[0].isIntersecting) auto=setInterval(()=>show((k+1)%imgs.length),2800); },{threshold:.6}).observe(sec); });
+ // ---------- 체험: 손전등 → 클릭하면 현실 ----------
+ const EX=P.find(x=>x.kind==='exp'); let expScene=null, expSec=null;
+ if(EX){
+   expSec=document.querySelector('.exp'); const sec=expSec, M=EX.maps||[], cv=$('expc'), ring=sec.querySelector('.exp-ring');
+   const btns=$$('.exp-maps button',sec), stV=sec.querySelector('.state .v'), stR=sec.querySelector('.state .r');
+   let cur=0, real=false;
+   const fill=k=>{ const m=M[k]; sec.querySelector('.dg').src=m.game.img+'-800.webp'; sec.querySelector('.dr').src=m.real.img+'-800.webp'; sec.querySelector('.cg').textContent=m.game.label; sec.querySelector('.cr').textContent=m.real.label;
+     sec.querySelector('.pairs').innerHTML=(m.pairs||[]).map(([a,b])=>`<li><span>${esc(a)}</span><i>→</i><b>${esc(b)}</b></li>`).join('');
+     const si=sec.querySelector('.exp-static'); si.querySelector('.g').src=m.game.img+'.webp'; si.querySelector('.r').src=m.real.img+'.webp'; };
+   const mark=()=>{ stV.classList.toggle('on',!real); stR.classList.toggle('on',real); sec.classList.toggle('is-real',real); };
+   const toggle=(on,x,y)=>{ real=on; mark(); if(expScene&&!sec.classList.contains('static')) expScene.setReal(on,x,y); };
+   const fire=(cx,cy)=>{ const r=cv.getBoundingClientRect(); ring.style.left=(cx-r.left)+'px'; ring.style.top=(cy-r.top)+'px'; ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go');
+     toggle(!real,(cx-r.left)/r.width,1-(cy-r.top)/r.height); };
+   fill(0); mark();
+   if(motion&&!saveData&&window.HorrorScene){ expScene=HorrorScene(cv,{ host:sec, holo:true, cams:M.map(m=>({dark:m.game.img+'.webp',lit:m.real.img+'.webp',darkDepth:m.game.depth,litDepth:m.real.depth})), lensEnabled:()=>false, lightOn:()=>true });
+     if(!expScene) sec.classList.add('static'); else expScene.ready.catch(()=>sec.classList.add('static')); }
+   else sec.classList.add('static');
+   let downAt=0, dx0=0, dy0=0;
+   cv.addEventListener('pointerdown',e=>{ downAt=performance.now(); dx0=e.clientX; dy0=e.clientY; });
+   cv.addEventListener('pointerup',e=>{ if(performance.now()-downAt<600&&Math.hypot(e.clientX-dx0,e.clientY-dy0)<12) fire(e.clientX,e.clientY); });
+   sec.querySelector('.exp-static').addEventListener('click',e=>fire(e.clientX,e.clientY));
+   [stV,stR].forEach((b,i)=>{ const go=()=>{ const r=cv.getBoundingClientRect(); if((i===1)!==real){ ring.style.left=r.width/2+'px'; ring.style.top=r.height/2+'px'; ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go'); toggle(i===1,.5,.5); } };
+     b.addEventListener('click',go); b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
+   btns.forEach((b,k)=>b.addEventListener('click',()=>{ if(k===cur) return; cur=k; btns.forEach((x,j)=>{ x.classList.toggle('on',j===k); x.setAttribute('aria-pressed',String(j===k)); }); fill(k); if(expScene) expScene.setCam(k); }));
+ }
  if('IntersectionObserver' in window && motion){
    $$('video.holo-ov').forEach(v=>{ const hold=+v.dataset.hold||2.5; v.addEventListener('timeupdate',()=>{ if(v.currentTime>=hold) v.pause(); });
      new IntersectionObserver(es=>es.forEach(e=>{ const full=e.intersectionRect.height>=Math.min(innerHeight,e.boundingClientRect.height)*.9;
@@ -871,23 +1019,23 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
  // ---------- 등장인물(가로로 넘어가는 사건 파일) ----------
  const CA=D.cast||{}, castTrack=$('cast-track'), castSec=$('cast');
- const person=p=>`<article class="cp cp-person kin" aria-label="${esc(p.name)}"><div class="bg">${pic(p.bg,'','100vw')}</div><div class="burst"></div>
+ const person=p=>`<article class="cp cp-person kin zmr" aria-label="${esc(p.name)}"><div class="bg">${pic(p.bg,'','100vw')}</div><div class="burst"></div>
    <div class="cp-in shake"><div class="photos"><span class="clip"></span><figure class="face" data-tag="${esc(p.tag)}">${pic(p.face,p.name+' 얼굴 레퍼런스','30vw')}</figure><figure class="body">${pic(p.body,p.name+' 전신 레퍼런스','25vw')}</figure></div>
-   <div class="dossier"><p class="lab f-head"><span class="stamp">CASE 05-02 · ${esc(p.no)}</span><span>${esc(p.tag)}</span></p><h3 class="hh xl">${esc(p.name)}</h3>
+   <div class="dossier"><p class="lab f-head"><span class="stamp">CASE 05-02 · ${esc(p.no)}</span><span>${esc(p.tag)}</span></p><h3 class="hg xl">${esc(p.name)}</h3>
      <div class="chips">${(p.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
      <dl><div><dt class="lab">페르소나</dt><dd class="txt">${esc(p.persona)}</dd></div><div><dt class="lab">영상 속</dt><dd class="txt">${esc(p.story)}</dd></div></dl>
      ${has(p.quote)?`<p class="quote">“${esc(p.quote)}”<small>대사 · 11/26 합의안</small></p>`:''}</div></div></article>`;
  const VL=CA.villain;
- castTrack.innerHTML=`<article class="cp cp-intro kin"><div class="bg">${pic({img:'assets/team/vil-head',w:1920,h:1920},'','100vw')}</div><div class="burst"></div><div class="cp-in"><div><p class="lab f-head"><span class="stamp">CASE 05-02</span><span>등장인물 · ${two((CA.people||[]).length+1)}명</span></p><h3 class="hh xl" id="h-cast">${esc(CA.title||'')}</h3><p class="txt">${esc(CA.text||'')}</p><p class="lab go">아래로 내리면 넘어갑니다</p></div></div></article>`
+ castTrack.innerHTML=`<article class="cp cp-intro kin zmr"><div class="bg">${pic({img:'assets/team/vil-head',w:1920,h:1920},'','100vw')}</div><div class="burst"></div><div class="cp-in"><div><p class="lab f-head"><span class="stamp">CASE 05-02</span><span>등장인물 · ${two((CA.people||[]).length+1)}명</span></p><h3 class="hg xl" id="h-cast">${esc(CA.title||'')}</h3><p class="txt">${esc(CA.text||'')}</p><p class="lab go">아래로 내리면 넘어갑니다</p></div></div></article>`
    +(CA.people||[]).map(person).join('')
-   +(VL?`<article class="cp cp-vil kin" aria-label="${esc(VL.name)}"><div class="bg">${pic(VL.bg,'','100vw')}</div><div class="burst"></div>
+   +(VL?`<article class="cp cp-vil kin zmr" aria-label="${esc(VL.name)}"><div class="bg">${pic(VL.bg,'','100vw')}</div><div class="burst"></div>
      <div class="cp-in shake"><div class="vsheet"><figure class="main">${pic(VL.sheet,'해바라기 빌런 캐릭터 시트','45vw')}</figure><div class="mini">${pic(VL.head,'해바라기 얼굴','15vw')}${pic(VL.glove,'해바라기 빌런의 손','25vw')}</div></div>
-     <div class="dossier"><p class="lab f-head"><span class="stamp">CASE 05-02 · ${esc(VL.no)}</span><span>${esc(VL.tag)}</span></p><h3 class="hh xl">${esc(VL.name)}</h3>
+     <div class="dossier"><p class="lab f-head"><span class="stamp">CASE 05-02 · ${esc(VL.no)}</span><span>${esc(VL.tag)}</span></p><h3 class="hg xl">${esc(VL.name)}</h3>
        <div class="chips">${(VL.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
        <dl><div><dt class="lab">캐릭터 컨셉</dt><dd class="txt">${keyify(VL.concept,['파피 플레이타임'])}</dd></div><div><dt class="lab">영상 속</dt><dd class="txt">${esc(VL.story)}</dd></div></dl>
        <p class="lab" style="margin-top:20px;color:var(--faint)">${esc(VL.credit)}</p></div></div></article>`:'')
-   +(CA.boards?`<article class="cp cp-boards kin" aria-label="${esc(CA.boards.title)}"><div class="bg">${pic({img:'assets/team/cam-slide',w:2400},'','100vw')}</div><div class="burst"></div>
-     <div class="cp-in"><div><p class="lab f-head"><span class="stamp">CASE 05-02 · 04</span><span>노션 기획</span></p><h3 class="hh l">${esc(CA.boards.title)}</h3><p class="txt">${esc(CA.boards.text)}</p></div>
+   +(CA.boards?`<article class="cp cp-boards kin zmr" aria-label="${esc(CA.boards.title)}"><div class="bg">${pic({img:'assets/team/cam-slide',w:2400},'','100vw')}</div><div class="burst"></div>
+     <div class="cp-in"><div><p class="lab f-head"><span class="stamp">CASE 05-02 · 04</span><span>노션 기획</span></p><h3 class="hg l">${esc(CA.boards.title)}</h3><p class="txt">${esc(CA.boards.text)}</p></div>
      <div class="bgrid">${CA.boards.items.map((b,k)=>`<figure style="--r:${((k*37)%7-3)*.6}deg">${pic(b,b.caption,'20vw')}<figcaption>${esc(b.caption)}</figcaption></figure>`).join('')}</div></div></article>`:'');
  const castPanels=$$('.cp',castTrack);
  const castLayout=()=>{ if(!motion){ castSec.classList.add('reduce'); castSec.style.height=''; return; } const extra=Math.max(0,castTrack.scrollWidth-innerWidth); castSec.style.height=(innerHeight+extra)+'px'; castSec._extra=extra; };
@@ -895,7 +1043,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  // ---------- 06 왜 Meta Quest 3 & 3S ----------
  const W=D.why;
  if(W){ $('h-why').textContent=W.title; $('why-lead').textContent=W.lead||''; if(W.bg){ $('why-bg').innerHTML=pic(W.bg,'','100vw'); $('why-cap').textContent=W.bg.label||''; }
-   $('why-rows').innerHTML=(W.items||[]).map(it=>`<div class="wrow kin"><div class="wcopy"><span class="no">${esc(it.no)}</span><h3 class="hh m">${esc(it.title)}</h3><p class="txt">${esc(it.text)}</p></div>
+   $('why-rows').innerHTML=(W.items||[]).map(it=>`<div class="wrow kin zmr"><div class="wcopy"><span class="no">${esc(it.no)}</span><h3 class="hg m">${esc(it.title)}</h3><p class="txt">${esc(it.text)}</p></div>
      <div class="wimgs n${Math.min(3,(it.imgs||[]).length)}">${(it.imgs||[]).map(m=>fig(m,'(max-width: 900px) 50vw, 30vw')).join('')}</div></div>`).join(''); }
 
  // ---------- 07 팀원 ----------
@@ -909,7 +1057,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    const hio=new IntersectionObserver(es=>es.forEach(e=>{ const h=e.target;
      if(e.intersectionRatio>=.5&&!h._in){ h._in=true; h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }
      else if(e.intersectionRatio===0&&h._in){ h._in=false; h.classList.remove('in-once'); } }),{threshold:[0,.5]});
-   $$('main .hh').forEach(h=>{ if(!h.closest('.hero')&&!h.closest('.cast')) hio.observe(h); });
+   $$('main .hh, main .hg').forEach(h=>{ if(!h.closest('.hero')&&!h.closest('.cast')&&!h.closest('.c-b')) hio.observe(h); });
    const kio=new IntersectionObserver(es=>es.forEach(e=>{ const k=e.target;
      if(e.intersectionRatio>=.45&&!k._in){ k._in=true; k.classList.add('in'); }
      else if(e.intersectionRatio===0&&k._in){ k._in=false; k.classList.remove('in'); } }),{threshold:[0,.45]});
@@ -928,7 +1076,21 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  // 각 칸을 덮으며 올라오는 다음 칸(등장인물 · '왜' 칸 포함, 문서 순서대로)
  const flow=[...stacks,castSec,$('why-sec')].sort((a,b)=>(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);
  const nextOf=new Map(); stacks.forEach(el=>nextOf.set(el,flow[flow.indexOf(el)+1]||null));
- let ticking=false, lastWhere='';
+ let ticking=false, lastWhere='', mrState=false, crZone=false;
+ const recEl=document.querySelector('.rec'), recTxt=recEl.lastChild;
+ // 파란 복셀 전환(홀로그램 레퍼런스처럼): 화면 한쪽에서 조각난 빛의 경계가 지나간다
+ const veil=document.createElement('canvas'); veil.className='holo-veil'; veil.setAttribute('aria-hidden','true'); document.body.appendChild(veil);
+ let veilRaf=0;
+ function holoVeil(){ cancelAnimationFrame(veilRaf); const dpr=Math.min(devicePixelRatio||1,1.5), W=veil.width=Math.round(innerWidth*dpr), H=veil.height=Math.round(innerHeight*dpr), g=veil.getContext('2d');
+   const cs=Math.round(18*dpr), cols=Math.ceil(W/cs), rows=Math.ceil(H/cs), ox=.5*cols, oy=1.1*rows, maxD=Math.hypot(cols,rows*1.1)+4;
+   const nz=new Float32Array(cols*rows).map(()=>Math.random()*4); const t0=performance.now(), dur=1100;
+   const step=now=>{ const k=(now-t0)/dur; g.clearRect(0,0,W,H); if(k>=1){ return; }
+     const front=k*maxD;
+     for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){ const d=Math.hypot(x-ox,(y-oy)*1.1)+nz[y*cols+x]; const e=front-d;
+       if(e>-1.6&&e<2.2){ const a=1-Math.abs(e-.3)/2; g.fillStyle=`rgba(${120+Math.random()*80|0},${205+Math.random()*40|0},255,${(a*.55).toFixed(3)})`; g.fillRect(x*cs,y*cs,cs-1,cs-1);
+         if(Math.random()<.08){ g.fillStyle='rgba(235,250,255,.95)'; g.fillRect(x*cs+cs*.35,y*cs+cs*.35,cs*.3,cs*.3); } } }
+     veilRaf=requestAnimationFrame(step); };
+   veilRaf=requestAnimationFrame(step); }
  const onScroll=()=>{
    ticking=false; const vh=innerHeight;
    if(motion){
@@ -943,12 +1105,17 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
      const cr_=castSec.getBoundingClientRect(), ex=castSec._extra||0, cp=clamp(-cr_.top/Math.max(1,castSec.offsetHeight-vh),0,1);
      castTrack.style.transform=`translate3d(${(-cp*ex).toFixed(1)}px,0,0)`; castProg.style.setProperty('--p',cp.toFixed(4));
      if(cr_.top<vh*.5&&cr_.bottom>vh*.5){ const off=cp*ex; castPanels.forEach(pn=>{ const c=pn.offsetLeft-off+pn.offsetWidth/2; const on=c>innerWidth*.05&&c<innerWidth*.95;
-         if(on&&!pn.classList.contains('in')){ pn.classList.add('in'); $$('.hh',pn).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); } else if(!on) pn.classList.remove('in'); }); }
+         if(on&&!pn.classList.contains('in')){ pn.classList.add('in'); $$('.hh,.hg',pn).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); } else if(!on) pn.classList.remove('in'); }); }
      const ccr=credits.getBoundingClientRect(); crBg.style.setProperty('--cz',(1.16-clamp(1-ccr.top/vh,0,1.6)*.08).toFixed(4));
    }
    // 덮여 있는 칸의 무거운 화면(첫 화면 · 1인칭)은 멈춘다
    const hv=scrollY<vh*.95; if(hv!==heroVisible){ heroVisible=hv; if(scene&&!hero.classList.contains('static')) hv?scene.start():scene.stop(); if(motes) hv?motes.start():motes.stop(); }
    if(liftPov){ const ls=liftSec.getBoundingClientRect(), nx=nextOf.get(liftSec); const on=ls.top<vh&&(!nx||nx.getBoundingClientRect().top>0); on?liftPov.start():liftPov.stop(); }
+   if(expScene){ const es=expSec.getBoundingClientRect(), nx=nextOf.get(expSec); const on=es.top<vh&&(!nx||nx.getBoundingClientRect().top>0); on?expScene.start():expScene.stop(); }
+   // 헤드셋을 벗은 뒤(1인칭부터)는 현실(MR) 상태: HUD가 REC → MR로, 화면에 파란 복셀 전환이 한 번 지나간다
+   if(liftSec){ const lr=liftSec.getBoundingClientRect(); const mr=(lr.top<-vh*.35)||(liftSec.classList.contains('pov-on')&&lr.top<vh*.2);
+     if(mr!==mrState){ mrState=mr; document.body.classList.toggle('mr',mr); recTxt.nodeValue=mr?'MR':'REC'; if(motion) holoVeil(); } }
+   const crz=credits.getBoundingClientRect().top<vh*.5; if(crz!==crZone){ crZone=crz; document.body.classList.toggle('cr-zone',crz); recTxt.nodeValue=crz?'REC':(mrState?'MR':'REC'); }
    let cur=null; secs.forEach(s=>{ if(s[3]&&s[3].getBoundingClientRect().top<vh*.5) cur=s; });
    document.body.classList.toggle('in-hero',scrollY<vh*.5);
    links.forEach(a=>a.classList.toggle('on',!!cur&&a.getAttribute('href')==='#'+cur[0]));

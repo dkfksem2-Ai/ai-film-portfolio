@@ -1,6 +1,7 @@
 /* 팀 프로젝트 페이지(team.html)에 들어갈 내용.
    이 파일만 고치면 됩니다. 비워 둔 칸('')이나 빈 목록([])은 화면에서 빠집니다.
    v7(11/28 23:20 지시): 공포 서체(Black And White Picture) + 유치원 간판 서체(개구) + 본문 프리텐다드.
+   v8(11/29 03:28 지시): 헤드셋을 벗은 뒤(1인칭부터)는 홀로그램 화면 — 홀로그램 레퍼런스.mp4처럼 파란 복셀 가장자리로 가상 세계가 부서지며 현실이 드러난다. 팀원 소개는 그대로.
    근거: 팀 기획안 수정반영(11/27) PPT, 노션 페르소나(P01)·캐릭터 리디자인·공포 VR 공간/현실 체험실 기준 이미지,
    C07 반납 안내 데스크 작업 기록(11/25), 최종본 D조_소환송_제출용v3.mp4(장면 시각·스틸·클립). */
 window.TEAM = {
@@ -39,7 +40,7 @@ window.TEAM = {
       ['타깃', '주말 체험을 찾는 24세 친구 — 구매 전에 친구와 직접 써 보고 싶은 사람들'],
       ['제작', '2026년 11월 · TEAM 소환송 3명'],
       ['도구', 'Higgsfield · Seedance · ComfyUI → Premiere Pro → After Effects'],
-      ['내 역할', '기획 스케줄 · 스토리보드 · 총괄 감독']
+      ['내 역할', '기획 스케줄 · 스토리보드 · 총괄 감독 · 제품 & 엔딩 & 쿠키 기획']
     ],
     synopsis: [
       ['공포', '해바라기 트랩을 밟자 정문이 닫히고 철창이 내려온다. 출구를 찾던 두 사람은 양쪽 통로로 갈라진다.'],
@@ -75,11 +76,16 @@ window.TEAM = {
     text: 'TV 노이즈가 화면을 찢고 GAME OVER. 실패 화면이 렌즈에 남은 채 헤드셋이 끝까지 올라간다.',
     note: 'TV 노이즈 전환은 지크 컷에서 직접 편집 · 웹용 선명도 보정',
     mp4: 'assets/team/gameover-lift.mp4', poster: 'assets/team/gameover-lift-first',
-    pov: { title: '헤드셋을 벗으면', text: '같은 자리의 밝은 MR 체험관. 마우스를 움직여 고개를 돌려 보세요.',
-           img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', label: 'MR 체험관 R1 홀 · 배경 레퍼런스' }
+    pov: { title: '헤드셋을 벗으면', text: '게임 속 공간이 파란 조각으로 부서지고, 같은 자리의 밝은 MR 체험관이 드러납니다. 마우스를 움직여 고개를 돌려 보세요.', textTouch: '게임 속 공간이 파란 조각으로 부서지고, 같은 자리의 밝은 MR 체험관이 드러납니다. 고개가 좌우로 천천히 돌아갑니다.',
+           img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', label: 'MR 체험관 R1 홀 · 배경 레퍼런스',
+           virtual: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png' } }
   },
 
   // ---------- 내 담당 ----------
+  mineIntro: {
+    bg: { img: 'assets/team/ending-hand-first', w: 1920 }, span: '1:05 – 1:34',
+    text: '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다. 강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 지크 컷으로 오프닝을 직접 편집했습니다. 아래는 그중 엔딩 연출과 편집을 보여주는 대표 사례입니다.'
+  },
   mine: [
     {
       kind: 'clip', title: '엔딩 연출', tag: '1:07 – 1:10',
@@ -164,6 +170,27 @@ window.TEAM = {
       ]
     },
     {
+      kind: 'exp', label: '체험 · 가상 ↔ 현실',
+      title: '직접 비춰 보기',
+      text: '마우스로 손전등을 비추고, 클릭하면 그 자리에서 가상 세계가 파란 조각으로 부서지며 현실 체험관이 드러납니다. 다시 클릭하면 게임 속으로 돌아갑니다.',
+      textTouch: '손전등이 저절로 비추고, 화면을 누르면 그 자리에서 가상 세계가 파란 조각으로 부서지며 현실 체험관이 드러납니다. 다시 누르면 게임 속으로 돌아갑니다.',
+      hint: ['마우스 · 손전등', '클릭 · 현실 ↔ 가상'], hintTouch: ['손전등이 저절로 움직입니다', '누르기 · 현실 ↔ 가상'],
+      maps: [
+        { id: '01', name: '로비',
+          game: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '가상 · 해바라기 유치원 로비' },
+          real: { img: 'assets/team/lobby-real', depth: 'assets/team/lobby-real-depth.png', w: 1920, label: '현실 · 같은 자리의 체험장' },
+          pairs: [['녹슨 회전판', '흰 회전판'], ['주황 튜브 미끄럼틀', '흰 미끄럼틀'], ['2층 철제 통로 · 계단', '같은 자리의 회색 통로 · 계단'], ['오락기 · 인형', '회색 대역 소품']] },
+        { id: '02', name: '볼풀장',
+          game: { img: 'assets/team/cam-ballpit', depth: 'assets/team/cam-ballpit-depth.png', w: 2400, label: '가상 · 볼풀장' },
+          real: { img: 'assets/team/mr-ballpit', depth: 'assets/team/mr-ballpit-depth.png', w: 1672, label: '현실 · MR 체험관' },
+          pairs: [['색색 볼풀', '흰 볼풀'], ['노란 미끄럼틀', '흰 미끄럼틀'], ['정글짐', '흰 프레임'], ['색 타일 바닥', '나무 바닥']] },
+        { id: '03', name: '정글짐 통로',
+          game: { img: 'assets/team/cam-jungle', depth: 'assets/team/cam-jungle-depth.png', w: 2400, label: '가상 · 정글짐 통로' },
+          real: { img: 'assets/team/mr-frames', depth: 'assets/team/mr-frames-depth.png', w: 1672, label: '현실 · MR 체험관' },
+          pairs: [['그물 정글짐', '흰 프레임'], ['구멍 뚫린 패드', '흰 구멍벽'], ['좁은 통로', '트인 홀'], ['볼풀', '흰 볼풀']] }
+      ]
+    },
+    {
       kind: 'plan', label: '팀 기획안 · MR 체험관',
       title: '컷이 바뀌어도 같은 공간',
       text: '24×24m 메인 홀, 천장 9m, 구름 하늘색 기둥 8개. 정문과 좌우 복도 날개로 이어지는 입구 4개가 첫 장면에서 둘이 양쪽으로 흩어지는 동선이 됩니다.',
@@ -216,8 +243,8 @@ window.TEAM = {
 
   // ---------- 팀 프로젝트 팀원들 ----------
   credits: [
-    { name: '정재환', roles: ['기획 스케줄', '스토리보드', '총괄 감독'], me: true },
-    { name: '박소망', roles: ['공포 컨셉 캐릭터 아티스트', '소품 및 디테일', '스토리보드'] },
+    { name: '정재환', roles: ['기획 스케줄', '스토리보드', '총괄 감독', '제품 & 엔딩 & 쿠키 기획'], me: true },
+    { name: '박소망', roles: ['공포 컨셉 캐릭터 아티스트', '소품 및 디테일', '스토리보드', '배경음 & 효과음'] },
     { name: '정가송', roles: ['공포 컨셉 배경디자인 아티스트', '총 편집자', '기획서', '스토리보드'] }
   ],
   creditsBg: { img: 'assets/team/real-hall', w: 2400, h: 1350 },
