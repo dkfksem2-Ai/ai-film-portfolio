@@ -18,13 +18,13 @@ window.TEAM = {
   cams: [
     { id: '01', name: '볼풀장',
       dark: { img: 'assets/team/cam-ballpit', depth: 'assets/team/cam-ballpit-depth.png', w: 2400, label: '게임 속 · 볼풀장' },
-      lit: { img: 'assets/team/mr-ballpit', depth: 'assets/team/mr-ballpit-depth.png', w: 1672, label: '현실 · 흰 볼풀과 미끄럼틀' } },
+      lit: { img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', w: 2048, label: '현실 · R1 홀 (영상 배경 레퍼런스)' } },
     { id: '02', name: '미끄럼틀 통로',
       dark: { img: 'assets/team/cam-slide', depth: 'assets/team/cam-slide-depth.png', w: 2400, label: '게임 속 · 미끄럼틀 통로' },
-      lit: { img: 'assets/team/mr-slide', depth: 'assets/team/mr-slide-depth.png', w: 1672, label: '현실 · 흰 미끄럼틀' } },
+      lit: { img: 'assets/team/hall-r1-east', depth: 'assets/team/hall-r1-east-depth.png', w: 1920, label: '현실 · R1 홀 흰 미끄럼틀 쪽 (영상 배경 레퍼런스)' } },
     { id: '03', name: '정글짐 통로',
       dark: { img: 'assets/team/cam-jungle', depth: 'assets/team/cam-jungle-depth.png', w: 2400, label: '게임 속 · 정글짐 통로' },
-      lit: { img: 'assets/team/mr-frames', depth: 'assets/team/mr-frames-depth.png', w: 1672, label: '현실 · 흰 프레임과 구멍벽' } },
+      lit: { img: 'assets/team/hall-r2', depth: 'assets/team/hall-r2-depth.png', w: 1671, label: '현실 · R2 반납 안내 데스크 (영상 배경 레퍼런스)' } },
     { id: '04', name: '로비',
       dark: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '게임 속 · 확정 로비' },
       lit: { img: 'assets/team/lobby-real', depth: 'assets/team/lobby-real-depth.png', w: 1920, label: '현실 · 같은 자리의 체험장' } }
@@ -74,7 +74,7 @@ window.TEAM = {
   lift: {
     no: '01', time: '1:05 – 1:08', title: '렌즈 속 GAME OVER',
     text: 'TV 노이즈가 화면을 찢고 GAME OVER. 실패 화면이 렌즈에 남은 채 헤드셋이 끝까지 올라간다.',
-    note: 'TV 노이즈 전환은 지크 컷에서 직접 편집 · 웹용 선명도 보정',
+    note: 'TV 노이즈 전환은 지크Cut에서 직접 편집 · 웹용 선명도 보정',
     mp4: 'assets/team/gameover-lift.mp4', poster: 'assets/team/gameover-lift-first',
     pov: { title: '헤드셋을 벗으면', text: '게임 속 공간이 파란 조각으로 부서지고, 같은 자리의 밝은 MR 체험관이 드러납니다. 마우스를 움직여 고개를 돌려 보세요.', textTouch: '게임 속 공간이 파란 조각으로 부서지고, 같은 자리의 밝은 MR 체험관이 드러납니다. 고개가 좌우로 천천히 돌아갑니다.',
            img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', label: 'MR 체험관 R1 홀 · 배경 레퍼런스',
@@ -84,7 +84,7 @@ window.TEAM = {
   // ---------- 내 담당 ----------
   mineIntro: {
     bg: { img: 'assets/team/ending-hand-first', w: 1920 }, span: '1:05 – 1:34',
-    text: '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다. 강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 지크 컷으로 오프닝을 직접 편집했습니다. 아래는 그중 엔딩 연출과 편집을 보여주는 대표 사례입니다.'
+    text: '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다. 강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 지크Cut으로 오프닝을 직접 편집했습니다. 아래는 그중 엔딩 연출과 편집을 보여주는 대표 사례입니다.'
   },
   mine: [
     {

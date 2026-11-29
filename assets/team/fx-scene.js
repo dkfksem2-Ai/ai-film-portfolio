@@ -89,11 +89,11 @@
       vec2 tp=(vUv-uTR.xy)/uTR.zw;
       if(tp.x>0.&&tp.x<1.&&tp.y>0.&&tp.y<1.){
         float trow=floor(tp.y*70.);
-        float jit=(h21(vec2(trow,floor(uTime*11.)))-.5)*.0045+uStatic*(h21(vec2(trow,uTime))-.5)*.06;
-        jit+=step(.985,h21(vec2(floor(uTime*7.),trow*.13)))*.02;
+        float jit=(h21(vec2(trow,floor(uTime*5.)))-.5)*.0018+uStatic*(h21(vec2(trow,uTime))-.5)*.06;
+        jit+=step(.992,h21(vec2(floor(uTime*4.),trow*.13)))*.008;
         vec2 tq=tp+vec2(jit,0.);
         vec4 T=texture2D(uTitle,tq);
-        float ghost=texture2D(uTitle,tq+vec2(.006+.01*uStatic,.002)).r;
+        float ghost=texture2D(uTitle,tq+vec2(.004+.01*uStatic,.0015)).r;
         float shadow=texture2D(uTitle,tq+vec2(-.004,.012)).r;
         // 흘러내림: 위쪽 글자에서 아래로 번진다(텍스처 y는 위가 1)
         float cx=floor(tp.x*220.);
@@ -107,7 +107,7 @@
         bone*=1.-.45*step(.78,h21(floor(tp*vec2(900.,300.))));
         vec3 blood=vec3(.52,.05,.04)*(.45+.9*lit);
         col*=1.-shadow*.55;
-        col=mix(col,blood*1.2,clamp(ghost-T.r,0.,1.)*.85);
+        col=mix(col,blood*1.2,clamp(ghost-T.r,0.,1.)*.55);
         col=mix(col,blood,drip*(1.-T.r));
         col=mix(col,bone,T.r);
         // 간판(해바라기 유치원): 바랜 해바라기색, 끊기듯 깜빡인다
@@ -241,7 +241,10 @@
     let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5), raf = 0, imgSize = [1920, 1080];
     const host = cfg.host || canvas.parentElement;
 
-    function resize() { const r = canvas.getBoundingClientRect(); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; gl.viewport(0, 0, W, H); } }
+    let cw0 = 0, ch0 = 0, cdirty = true;   // v9: 크기는 바뀔 때만 잰다(매 장면 강제 레이아웃 방지)
+    function measureC() { const r = canvas.getBoundingClientRect(); cw0 = r.width; ch0 = r.height; cdirty = true; }
+    measureC(); if ('ResizeObserver' in window) new ResizeObserver(measureC).observe(canvas); else addEventListener('resize', measureC);
+    function resize() { if (!cdirty) return; cdirty = false; const r = { width: cw0, height: ch0 }; const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; gl.viewport(0, 0, W, H); } }
     function pos(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
     host.addEventListener('pointermove', e => { const [x, y] = pos(e); if (e.pointerType === 'mouse') { st.tx = x; st.ty = 1 - y; st.auto = false; st.inside = true; } else if (st.down) { st.tx = x; st.ty = 1 - y; } });
     host.addEventListener('pointerleave', () => { st.inside = false; st.down = false; st.tlr = 0; });

@@ -11,9 +11,9 @@
     const cv = document.createElement('canvas'); cv.className = 'motes'; cv.setAttribute('aria-hidden', 'true');
     host.appendChild(cv);
     const ctx = cv.getContext('2d'); if (!ctx) return null;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = 1;   // v9: 흐린 먼지라 고해상도가 필요 없어 1배로(그리는 양을 줄임)
     const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
-    const N = cfg.count || (touch ? 70 : 170);
+    const N = cfg.count || (touch ? 36 : 110);   // v9: 170 → 110(PC), 70 → 48(휴대폰)
     let W = 0, H = 0, raf = 0, running = false, visible = true;
     // 부드러운 점 하나를 미리 그려 두고 크기만 바꿔 찍는다
     const spr = document.createElement('canvas'); spr.width = spr.height = 64;
@@ -22,7 +22,11 @@
     sg.fillStyle = g; sg.fillRect(0, 0, 64, 64);
     const P = [];
     for (let i = 0; i < N; i++) P.push({ x: Math.random(), y: Math.random(), z: .15 + Math.random() * .85, ph: Math.random() * 100, tw: .5 + Math.random() * 1.5 });
-    function resize() { const r = host.getBoundingClientRect(); const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; } }
+    // v9: 매 장면마다 레이아웃을 다시 재지 않고, 크기가 바뀔 때만 잰다(강제 레이아웃 방지)
+    let hw = 0, hh = 0, dirty = true;
+    function measure() { const r = host.getBoundingClientRect(); hw = r.width; hh = r.height; dirty = true; }
+    measure(); if ('ResizeObserver' in window) new ResizeObserver(measure).observe(host); else addEventListener('resize', measure);
+    function resize() { if (!dirty) return; dirty = false; const w = Math.round(hw * dpr), h = Math.round(hh * dpr); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; } }
     // 천천히 소용돌이치는 공기 흐름(사인 합)
     function flow(x, y, t) {
       const a = Math.sin(x * 3.1 + t * .11) + Math.sin(y * 2.3 - t * .07) + Math.sin((x + y) * 4.7 + t * .05);
@@ -31,6 +35,7 @@
     let last = performance.now();
     function frame(now) {
       raf = 0; if (!running) return;
+      if (now - (frame._t || 0) < 31) { raf = requestAnimationFrame(frame); return; } frame._t = now;   // v9: 초당 약 30장으로
       resize();
       const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
       const L = cfg.light ? cfg.light() : { x: .6, y: .5, on: 1 };
