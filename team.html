@@ -546,6 +546,21 @@ body.cr-zone .rec i{background:var(--red);box-shadow:0 0 10px var(--red);animati
 
 .mine-div .txt{max-width:34em;word-break:keep-all}
 .mine-div .f-media>img{filter:brightness(.38) saturate(.5) contrast(1.05)}
+/* v8.5 · 휴대폰 화면 다듬기 */
+@media (max-width:760px){
+  .divider:not(.zmr) .f-media>img{object-fit:contain;object-position:50% 24%;background:#000}
+}
+.lift.pov-on .c-b{position:relative;isolation:isolate}
+.lift.pov-on .c-b::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-40vw;right:-30vw;top:-80px;bottom:-40vh;background:radial-gradient(70% 80% at 30% 60%,rgba(4,8,12,.62),rgba(4,8,12,0) 72%)}
+@media (max-width:760px){
+  .lift.pov-on .c-b::before{left:-50vw;right:-50vw;top:-90px;bottom:-60vh;background:linear-gradient(to top,rgba(4,8,12,.9) 0%,rgba(4,8,12,.82) 62%,rgba(4,8,12,.45) 84%,rgba(4,8,12,0) 100%)}
+}
+@media (pointer:coarse){
+  .pf-back,#fx-toggle{position:relative}
+  .pf-back::after,#fx-toggle::after{content:"";position:absolute;inset:-14px -10px}
+  .tabs [role=tab]{min-height:40px}
+}
+.lift.pov-on .replay{position:relative;z-index:1}
 
 
 /* 장막 전환(포트폴리오와 같은 값) */

@@ -16,3 +16,5 @@
   .hx-film--team::before { inset: 0 0 0 30%; opacity: .45; }
 }
 @media (prefers-reduced-motion: reduce) { .hx-film--team .hx-watch span { transition: none; } }
+/* v8.5 · 휴대폰: '제작 이야기 ↓' 글자 링크의 누르는 범위 넓히기(보이는 모양은 그대로) */
+@media (pointer: coarse) { .cl-link { position: relative; } .cl-link::after { content: ""; position: absolute; inset: -14px -8px; } }
