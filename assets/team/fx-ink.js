@@ -23,7 +23,8 @@
       splatRadius: 0.0032, splatForce: 3600,
       inkPerSplat: 0.42, pointerInk: 0.26, sheen: 0.12, maxAlpha: 0.94,
       edge: [0.16, 0.16, 0.18, 0.22],   // 캔버스 가장자리에서 잉크가 사라지는 폭(왼·오·아래·위)
-      particles: 70, particleColor: '14,11,8'
+      particles: 70, particleColor: '14,11,8',
+      emitRate: 0.55, emitForce: 1, timeScale: 1   // v108: 둘레 잉크 양·세기, 전체 속도(1 = 원래)
     }, opts || {});
 
     const wrap = document.createElement('div');
@@ -205,12 +206,12 @@
     let last = performance.now(), running = false, visible = true, raf = 0, boost = 0;
     function frame(now) {
       raf = 0; if (!running) return;
-      const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+      const rdt = Math.min((now - last) / 1000, 1 / 30); last = now; const dt = rdt * opts.timeScale;
       resize();
       if (opts.emit === 'edges') {
         const n = 1 + (boost > .3 ? 1 : 0);
-        for (let i = 0; i < n; i++) if (Math.random() < .55 + boost * .4) {
-          const e = edgePoint(); const f = 120 + Math.random() * 220 + boost * 180;
+        for (let i = 0; i < n; i++) if (Math.random() < opts.emitRate * (1 + boost * .7)) {
+          const e = edgePoint(); const f = (120 + Math.random() * 220 + boost * 180) * opts.emitForce;
           splat(e.x / (W / dpr), 1 - e.y / (H / dpr), e.nx * f, -e.ny * f, opts.inkPerSplat * (.5 + Math.random() * .6), opts.splatRadius * (.6 + Math.random() * .9));
           if (Math.random() < .35) spawn(e.x * dpr, e.y * dpr, e.nx * 30, e.ny * 30);
         }
@@ -224,7 +225,7 @@
         }
         ptr.px = ptr.x; ptr.py = ptr.y; ptr.moved = false;
       }
-      boost = Math.max(0, boost - dt * .8);
+      boost = Math.max(0, boost - rdt * .8);
       step(dt); show(); drawParticles(dt);
       raf = requestAnimationFrame(frame);
     }

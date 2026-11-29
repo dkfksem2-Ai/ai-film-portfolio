@@ -1,0 +1,18 @@
+/* V10.8 — 첫 화면: 팀 프로젝트 〈마지막 놀이시간〉 배너 (두 작품 카드 아래 한 줄, 누르면 team.html) */
+.hx-film--team { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; grid-template-rows: auto; position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(90deg, #0d0f12e6 0%, #0d0f12d9 48%, #1a0a0bb3 100%); border-color: #ff4d4d38; }
+.hx-film--team::before { content: ""; position: absolute; inset: 0 0 0 42%; z-index: -1; pointer-events: none;
+  background: url("assets/team/hero-horror-800.webp") 60% 45% / cover no-repeat; opacity: .55;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%); mask-image: linear-gradient(90deg, transparent 0%, #000 55%); filter: saturate(.7) contrast(1.05); }
+.hx-film--team > i { background: #e5383b; box-shadow: 0 0 10px #e5383b99; }
+.hx-film--team .hx-film-a { grid-column: auto; }
+.hx-film--team .hx-watch { background: #e5383b; color: #fff; }
+.hx-film--team .hx-watch:hover, .hx-film--team .hx-watch:focus-visible { background: #ff5a5d; color: #fff; }
+.hx-film--team .hx-watch span { font-size: 1em; transition: transform .2s; }
+.hx-film--team .hx-watch:hover span { transform: translateX(3px); }
+@media (max-width: 760px) {
+  .hx-film--team { grid-template-columns: auto 1fr; grid-template-rows: auto auto; }
+  .hx-film--team .hx-film-a { grid-column: 1 / -1; }
+  .hx-film--team::before { inset: 0 0 0 30%; opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) { .hx-film--team .hx-watch span { transition: none; } }
