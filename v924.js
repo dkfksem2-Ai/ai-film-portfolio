@@ -25,6 +25,7 @@
   words().forEach(w=>{if(on){w.dataset.tab=w.getAttribute('tabindex')??'';w.setAttribute('tabindex','-1')}else if('tab' in w.dataset){w.dataset.tab===''?w.removeAttribute('tabindex'):w.setAttribute('tabindex',w.dataset.tab);delete w.dataset.tab}});
  }
  function play(on){
+  const was=hx.classList.contains('is-playing');   // v10.9: 처음 열 때는 게임 버튼에 초점을 주지 않음(게임에서 돌아올 때만)
   hx.classList.toggle('is-playing',on);
   gate.setAttribute('aria-hidden',String(on));gate.inert=on;
   bar.hidden=!on;lock(!on);
@@ -34,7 +35,7 @@
    setTimeout(()=>words().find(w=>!w.classList.contains('is-eaten'))?.focus({preventScroll:true}),400);
   }else{
    resetGame();setTimeout(()=>{if(!hx.classList.contains('is-playing'))resetGame()},1700);   // 마지막 조각 직후에 돌아와도(1.5초 뒤 열림) 다시 비운다
-   playBtn.focus({preventScroll:true});
+   if(was)playBtn.focus({preventScroll:true});
   }
  }
  /* 처음 화면으로 돌아가면 퍼즐을 처음 상태로: 담은 조각, 그릇, 열린 작품 화면, 완료 창 모두 */
