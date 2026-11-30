@@ -14,18 +14,15 @@ window.TEAM = {
   hint: ['마우스 · 손전등', '누르고 있기 · 헤드셋 너머 현실', '1–4 · 카메라'],
   hintTouch: ['손전등이 저절로 움직입니다', '길게 누르기 · 헤드셋 너머 현실'],
 
-  // 감시 카메라 4대: dark = 게임 속 공간(고정 배경 세트 11/16 · 확정 로비), lit = 렌즈 안에 보이는 현실 체험관(MR 체험관 배경 11/17 · 로비 매치컷 레퍼런스)
+  // 감시 카메라 3대(v11: R1 홀을 잘라 키운 흐린 CAM 02는 뺌): dark = 게임 속 공간(고정 배경 세트 11/16 · 확정 로비), lit = 렌즈 안에 보이는 현실 체험관(MR 체험관 배경 11/17 · 로비 매치컷 레퍼런스)
   cams: [
     { id: '01', name: '볼풀장',
       dark: { img: 'assets/team/cam-ballpit', depth: 'assets/team/cam-ballpit-depth.png', w: 2400, label: '게임 속 · 볼풀장' },
       lit: { img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', w: 2048, label: '현실 · R1 홀 (영상 배경 레퍼런스)' } },
-    { id: '02', name: '미끄럼틀 통로',
-      dark: { img: 'assets/team/cam-slide', depth: 'assets/team/cam-slide-depth.png', w: 2400, label: '게임 속 · 미끄럼틀 통로' },
-      lit: { img: 'assets/team/hall-r1-east', depth: 'assets/team/hall-r1-east-depth.png', w: 1920, label: '현실 · R1 홀 흰 미끄럼틀 쪽 (영상 배경 레퍼런스)' } },
-    { id: '03', name: '정글짐 통로',
+    { id: '02', name: '정글짐 통로',
       dark: { img: 'assets/team/cam-jungle', depth: 'assets/team/cam-jungle-depth.png', w: 2400, label: '게임 속 · 정글짐 통로' },
       lit: { img: 'assets/team/hall-r2', depth: 'assets/team/hall-r2-depth.png', w: 1671, label: '현실 · R2 반납 안내 데스크 (영상 배경 레퍼런스)' } },
-    { id: '04', name: '로비',
+    { id: '03', name: '로비',
       dark: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '게임 속 · 확정 로비' },
       lit: { img: 'assets/team/lobby-real', depth: 'assets/team/lobby-real-depth.png', w: 1920, label: '현실 · 같은 자리의 체험장' } }
   ],
@@ -179,15 +176,7 @@ window.TEAM = {
         { id: '01', name: '로비',
           game: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '가상 · 해바라기 유치원 로비' },
           real: { img: 'assets/team/lobby-real', depth: 'assets/team/lobby-real-depth.png', w: 1920, label: '현실 · 같은 자리의 체험장' },
-          pairs: [['녹슨 회전판', '흰 회전판'], ['주황 튜브 미끄럼틀', '흰 미끄럼틀'], ['2층 철제 통로 · 계단', '같은 자리의 회색 통로 · 계단'], ['오락기 · 인형', '회색 대역 소품']] },
-        { id: '02', name: '볼풀장',
-          game: { img: 'assets/team/cam-ballpit', depth: 'assets/team/cam-ballpit-depth.png', w: 2400, label: '가상 · 볼풀장' },
-          real: { img: 'assets/team/mr-ballpit', depth: 'assets/team/mr-ballpit-depth.png', w: 1672, label: '현실 · MR 체험관' },
-          pairs: [['색색 볼풀', '흰 볼풀'], ['노란 미끄럼틀', '흰 미끄럼틀'], ['정글짐', '흰 프레임'], ['색 타일 바닥', '나무 바닥']] },
-        { id: '03', name: '정글짐 통로',
-          game: { img: 'assets/team/cam-jungle', depth: 'assets/team/cam-jungle-depth.png', w: 2400, label: '가상 · 정글짐 통로' },
-          real: { img: 'assets/team/mr-frames', depth: 'assets/team/mr-frames-depth.png', w: 1672, label: '현실 · MR 체험관' },
-          pairs: [['그물 정글짐', '흰 프레임'], ['구멍 뚫린 패드', '흰 구멍벽'], ['좁은 통로', '트인 홀'], ['볼풀', '흰 볼풀']] }
+          pairs: [['녹슨 회전판', '흰 회전판'], ['주황 튜브 미끄럼틀', '흰 미끄럼틀'], ['2층 철제 통로 · 계단', '같은 자리의 회색 통로 · 계단'], ['오락기 · 인형', '회색 대역 소품']] }
       ]
     },
     {

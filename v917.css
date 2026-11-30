@@ -6,14 +6,14 @@
 }
 
 /* ---------- 첫 화면 배경: 제작 이야기와 같은 공간, 아주 어둡게 ---------- */
-.atmosphere-warm { background-image: url('assets/v910/bg-memory-kitchen-daylight.png') !important; }
-.atmosphere-cool { background-image: url('assets/v910/bg-tumgo-laundry.png') !important; }
+.atmosphere-warm { background-image: url('assets/v910/bg-memory-kitchen-daylight.webp') !important; }
+.atmosphere-cool { background-image: url('assets/v910/bg-tumgo-laundry.webp') !important; }
 .portfolio-atmosphere .atmosphere-image { filter: brightness(.5) saturate(.85) !important; opacity: .44 !important; transform: none !important; background-size: cover; }
 .portfolio-atmosphere::before { z-index: 2; opacity: .12; }
 .portfolio-atmosphere::after { background: radial-gradient(ellipse at 50% 45%, #0c111755 0%, #0c1117e6 85%), linear-gradient(180deg, #0c1117aa, transparent 45%, #0c1117cc) !important; }
 @media (max-width: 700px) {
-  .feature-memory { --hero-photo: url('assets/v910/bg-memory-kitchen-daylight.png'); }
-  .feature-tumgo { --hero-photo: url('assets/v910/bg-tumgo-laundry.png'); }
+  .feature-memory { --hero-photo: url('assets/v910/bg-memory-kitchen-daylight.webp'); }
+  .feature-tumgo { --hero-photo: url('assets/v910/bg-tumgo-laundry.webp'); }
 }
 
 /* ---------- 반찬통 카드: 세 시대가 세로로 나뉜 한 장 ---------- */

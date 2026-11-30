@@ -12,16 +12,17 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=933"/>
 <link rel="preload" href="assets/team/fonts/BlackAndWhitePicture-sub.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="preload" href="assets/team/fonts/Pretendard-400-sub.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" as="image" href="assets/team/cam-ballpit-1280.webp" imagesrcset="assets/team/cam-ballpit-800.webp 800w, assets/team/cam-ballpit-1280.webp 1280w, assets/team/cam-ballpit.webp 2400w" imagesizes="100vw" fetchpriority="high"/>
+<script>try{if(sessionStorage.getItem('pf-tv')==='1')document.documentElement.classList.add('tv-cover')}catch(e){}</script>
 <style>
 /* ===== v7 · 해바라기 유치원 — 공포 서체(Black And White Picture) · 간판 서체(개구) · 본문(프리텐다드) ===== */
 @font-face{font-family:"BWP";src:url("assets/team/fonts/BlackAndWhitePicture-sub.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"GAEGU";src:url("assets/team/fonts/Gaegu-700-sub.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 @font-face{font-family:"PTD";src:url("assets/team/fonts/Pretendard-400-sub.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"PTD";src:url("assets/team/fonts/Pretendard-600-sub.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
 :root{
   --bg:#0a0908;--ink:#ece4d4;--dim:rgba(236,228,212,.66);--faint:rgba(236,228,212,.36);--line:rgba(236,228,212,.16);--red:#e3271d;--blood:#8f1610;--sun:#e2b33a;
   --disp:"BWP","Black And White Picture",serif;
-  --sign:"GAEGU","Gaegu",cursive;
+  --sign:"BWP",serif;   /* v11: 글꼴 두 가지(공포 제목체 BWP + 본문 Pretendard) */
   --ui:"PTD","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --track-l:.16em;
   --pad:clamp(22px,4vw,64px);--hud:clamp(12px,1.4vw,22px);
@@ -617,6 +618,99 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
  .divider:not(.zmr) .f-shade{background:linear-gradient(0deg,rgba(5,5,4,.9),rgba(5,5,4,.35) 45%,transparent 70%)}
 }
 
+/* v11 — 팀 페이지 압축(17칸 → 9칸) · 영어 병기 · 글꼴 두 가지 */
+
+/* 영어 한 줄: 제목 바로 아래, 작고 넓게 */
+.en{margin:10px 0 0;font:600 11.5px/1.4 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#9a9286}
+.zmr .en,body.mr .en{color:#9fc6d8}
+.hero-en{margin-top:16px;color:#b8ad9c}
+
+/* 간판(해바라기 유치원)도 공포 제목체로 — 굵기 합성 방지 */
+.sign{font-weight:400}
+
+/* 첫 화면: 3D가 붙기 전에는 정지 사진을 바로 보여 준다 */
+.hero.pre-gl .hero-static{display:block}
+.hero.pre-gl #scene{opacity:0}
+#scene{transition:opacity .6s}
+
+/* 01 본편: 제목 옆에 한 줄 소개 + 핵심 정보 */
+.film-head{align-items:flex-end}
+.film-side{max-width:min(560px,52%);text-align:right}
+.film-line{margin:0 0 10px;font:600 clamp(15px,1.15vw,19px)/1.5 var(--ui);color:#ece2cd}
+.film-facts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 18px;margin:0 0 8px}
+.film-facts div{display:flex;gap:8px;align-items:baseline}
+.film-facts dt{color:var(--faint)}
+.film-facts dd{margin:0;font:500 13px/1.4 var(--ui);color:#d9cfbd}
+.player{width:min(100%,1240px,calc((100svh - 360px) * 16 / 9))}
+@media (max-width:760px){
+  .film-head{flex-direction:column;align-items:flex-start}
+  .film-side{max-width:none;text-align:left}
+  .film-facts{justify-content:flex-start}
+  .film-facts div:last-child{display:none}
+}
+
+/* 03 내 담당: 소개 문단과 엔딩 연출을 한 칸에 */
+.mclip .mine-intro{max-width:34em;margin:14px 0 16px;color:#e6eef2}
+.mclip .mine-sub{margin:0 0 8px;color:#9fc6d8;text-transform:none;letter-spacing:.02em}
+.mclip .mine-sub b{color:#fff;font-weight:600}
+.mclip .f-list li{font-size:clamp(13px,.95vw,15px)}
+@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} .mclip .f-list li:nth-child(n+3){display:none} }
+
+/* 03 제품 & 쿠키: 제품 두 장 + 쿠키 영상 */
+.endc .insets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;max-width:620px}
+.endc .insets figure{margin:0}
+.endc .insets .fig-img{aspect-ratio:16/9;overflow:hidden;background:#000}
+.endc .insets img,.endc .insets video{width:100%;height:100%;object-fit:cover;display:block}
+.endc .insets figcaption{margin-top:6px;font-size:10.5px;line-height:1.35;text-transform:none;letter-spacing:.02em}
+.endc figure.cookie figcaption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:760px){ .endc .insets{grid-template-columns:repeat(3,1fr);gap:6px} .endc .insets figcaption{display:none} }
+
+/* 04 체험: 맵이 하나면 고르기 버튼 숨김 */
+.exp-maps:has(> button:only-child){display:none}
+
+/* 05 등장인물: 가로 넘김 대신 한 화면에 세 장 */
+.cast{min-height:100svh;padding:calc(var(--hud) + 44px) var(--pad) calc(var(--hud) + 48px);display:flex;align-items:center}
+.cast-pin{position:relative;height:auto;overflow:visible;width:min(100%,1240px);margin:0 auto}
+.cast-track{display:block;height:auto;transform:none!important;will-change:auto}
+.cast-prog{display:none}
+.cast-head{max-width:640px;margin-bottom:20px}
+.cast-head .txt{margin-top:14px}
+.cast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
+.cast .cp{width:auto;height:auto;overflow:hidden;border:1px solid rgba(110,205,255,.22);background:rgba(8,14,18,.72);border-radius:4px;display:flex;flex-direction:column}
+.cast .cp-img{margin:0;aspect-ratio:16/10;overflow:hidden;background:#000}
+.cast .cp-img img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.cast .cp-txt{padding:16px 18px 18px}
+.cast .cp-txt .hg{margin:8px 0 10px}
+.cast .cp-txt .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cast .cp-txt .chips span{font:500 11px/1 var(--ui);padding:5px 8px;border:1px solid rgba(110,205,255,.3);color:#cfe7f2}
+.cast .cp-txt .txt{font-size:13.5px;line-height:1.6}
+.cast .cp-credit{margin-top:10px;color:#a3b3ba}
+@media (max-width:900px){ .cast-grid{grid-template-columns:1fr;gap:12px} .cast .cp{flex-direction:row} .cast .cp-img{flex:0 0 36%;aspect-ratio:auto} .cast .cp-txt{padding:12px 14px} .cast .cp-txt .txt{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} }
+
+/* 06 왜 Quest 3·3S: 그림 없이 다섯 줄 */
+.why{min-height:100svh;padding:calc(var(--hud) + 72px) var(--pad) calc(var(--hud) + 56px);display:flex;align-items:center}
+.why .wrap{width:min(100%,1240px)}
+.why .lead{margin:16px 0 34px}
+.why-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.wcell{padding:22px 18px 0 0;border-right:1px solid var(--line);margin-right:18px}
+.wcell:last-child{border-right:0;margin-right:0}
+.wcell .no{display:block;font:600 12px/1 var(--ui);letter-spacing:.16em;color:var(--red);margin-bottom:12px}
+.zmr .wcell .no,body.mr .wcell .no{color:#6ecdff;-webkit-text-stroke:0}
+.wcell .hg{margin:0 0 10px}
+.wcell .txt{font-size:13.5px;line-height:1.65}
+.why .src{margin-top:28px}
+@media (max-width:1100px){ .why-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .wcell{border-right:0;margin-right:0;padding:18px 16px 18px 0;border-bottom:1px solid var(--line)} }
+@media (max-width:640px){ .why-grid{grid-template-columns:1fr} .why .lead{margin-bottom:20px} }
+
+/* 홈 → 팀 페이지 전환의 도착 쪽: 검은 화면에서 브라운관처럼 가로선이 켜지고 열린다 */
+html.tv-cover::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#040404}
+.tv-on{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:#040404}
+.tv-on::before{content:"";position:absolute;inset:0;transform-origin:50% 50%;background:#f4f1ea;transform:scale(.25,.003);opacity:0;box-shadow:0 0 30px #fff}
+.tv-on.go{animation:tv-bg .9s .35s ease forwards}
+.tv-on.go::before{animation:tv-line .55s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes tv-line{0%{opacity:0;transform:scale(.05,.003)}25%{opacity:1;transform:scale(1,.003)}60%{opacity:.85;transform:scale(1,.02)}100%{opacity:0;transform:scale(1,1)}}
+@keyframes tv-bg{to{opacity:0}}
+
 
 /* 장막 전환(포트폴리오와 같은 값) */
 html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#0b0d10}
@@ -627,7 +721,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 </style>
 </head>
 <body>
-<a class="skip" href="#overview">본문으로 건너뛰기</a>
+<a class="skip" href="#film">본문으로 건너뛰기</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <filter id="hh-rough" x="-4%" y="-14%" width="112%" height="138%" color-interpolation-filters="sRGB">
     <feTurbulence id="hh-turb" type="fractalNoise" baseFrequency="0.035 0.06" numOctaves="2" seed="3" result="warp"/>
@@ -663,12 +757,12 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   </div>
   <div class="hud-tr"><span class="lab hide-s">해바라기 유치원</span><span class="lab" id="hud-clock">00:00:00</span></div>
   <nav class="hud-nav" aria-label="페이지 안 이동">
-    <a class="lab" href="#overview"><b>01</b><span>개요</span></a>
-    <a class="lab" href="#film"><b>02</b><span>본편</span></a>
-    <a class="lab" href="#reveal"><b>03</b><span>반전</span></a>
-    <a class="lab" href="#mine"><b>04</b><span>내 담당</span></a>
-    <a class="lab" href="#process"><b>05</b><span>제작 과정</span></a>
-    <a class="lab" href="#why"><b>06</b><span>왜 Quest 3 & 3S</span></a>
+    <a class="lab" href="#film"><b>01</b><span>본편</span></a>
+    <a class="lab" href="#reveal"><b>02</b><span>반전</span></a>
+    <a class="lab" href="#mine"><b>03</b><span>내 담당</span></a>
+    <a class="lab" href="#process"><b>04</b><span>체험</span></a>
+    <a class="lab" href="#cast"><b>05</b><span>등장인물</span></a>
+    <a class="lab" href="#why"><b>06</b><span>왜 Quest 3·3S</span></a>
     <a class="lab" href="#credits"><b>07</b><span>팀원</span></a>
   </nav>
   <div class="hud-br hud-pct"><span class="lab" id="hud-pct">TAPE 01 · 000%</span><span class="meter"><i></i></span></div>
@@ -687,29 +781,10 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
         <h1 class="hh xl" id="t-title"><span class="l1"></span><span class="l2"></span></h1>
         <p class="sign" id="t-sub"></p>
         <p class="logline" id="t-logline"></p>
+        <p class="en hero-en">The Last Playtime — an unofficial Meta Quest 3 · 3S concept film</p>
       </div>
       <div class="cams" id="cams" role="group" aria-label="감시 카메라 고르기"></div>
       <div class="hero-ui"><p class="lab" id="t-hint"></p><button type="button" class="lab" id="fx-toggle" aria-pressed="true">효과 끄기</button></div>
-    </div>
-  </section>
-
-  <span class="anchor" id="overview"></span>
-  <section class="ov" data-stack aria-labelledby="h-ov">
-    <div class="stack-in">
-      <div class="f-media ken" id="ov-media"></div><div class="f-shade"></div>
-      <span class="lab f-tag" id="ov-cap"></span>
-      <div class="ov-wrap">
-        <p class="lab"><span class="dot"></span>01 · 개요</p>
-        <h2 class="hh l" id="h-ov">개요</h2>
-        <div class="tabs" role="tablist" aria-label="작품 개요">
-          <button type="button" role="tab" id="tab-a" aria-controls="pane-a" aria-selected="true">개요</button>
-          <button type="button" role="tab" id="tab-b" aria-controls="pane-b" aria-selected="false" tabindex="-1">시놉시스</button>
-          <button type="button" role="tab" id="tab-c" aria-controls="pane-c" aria-selected="false" tabindex="-1">기획 의도</button>
-        </div>
-        <div class="tabpane" role="tabpanel" id="pane-a" aria-labelledby="tab-a"><dl class="ov-facts" id="ov-facts"></dl></div>
-        <div class="tabpane" role="tabpanel" id="pane-b" aria-labelledby="tab-b" hidden><ol class="ov-syn" id="ov-syn"></ol></div>
-        <div class="tabpane ov-intent" role="tabpanel" id="pane-c" aria-labelledby="tab-c" hidden></div>
-      </div>
     </div>
   </section>
 
@@ -717,47 +792,28 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   <section class="film" data-stack aria-labelledby="h-film" hidden>
     <div class="stack-in">
       <div class="f-media" id="film-media"></div><div class="flick"></div>
-      <div class="film-head"><div><p class="lab" style="margin-bottom:12px"><span class="dot"></span>02 · 본편</p><h2 class="hh m" id="h-film">본편</h2></div><span class="lab" id="t-film-meta"></span></div>
+      <div class="film-head"><div><p class="lab" style="margin-bottom:12px"><span class="dot"></span>01 · 본편</p><h2 class="hh m" id="h-film">본편</h2><p class="en">The Film</p></div><div class="film-side"><p class="film-line" id="t-film-line"></p><dl class="film-facts" id="t-film-facts"></dl><span class="lab" id="t-film-meta"></span></div></div>
       <div class="player" id="t-player"></div>
       <div class="chapters" id="t-chapters" aria-label="장면 바로 보기"></div>
     </div>
   </section>
 
   <span class="anchor" id="reveal"></span>
-  <section class="divider" data-stack aria-labelledby="h-reveal">
-    <div class="stack-in">
-      <div class="f-media" id="div-media"></div><div class="f-shade"></div>
-      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 엔딩 반전</span><span>1:05 – 1:08</span></p><h2 class="hh xl" id="h-reveal">반전</h2><p class="txt">공포 게임이 GAME OVER로 끝나는 순간, 헤드셋을 벗으면 같은 자리의 밝은 MR 체험관이 나타납니다.</p></div>
-    </div>
-  </section>
   <div id="t-lift"></div>
 
   <span class="anchor" id="mine"></span>
-  <section class="divider mine-div zmr" data-stack aria-labelledby="h-mine">
-    <div class="stack-in">
-      <div class="f-media" id="mine-media"></div><div class="f-shade"></div>
-      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>04 · 내 담당</span><span id="mine-span"></span></p><h2 class="hg xl" id="h-mine">내 담당</h2><p class="txt" id="mine-intro"></p></div>
-    </div>
-  </section>
   <div id="t-mine"></div>
 
   <span class="anchor" id="process"></span>
-  <section class="divider zmr" data-stack aria-labelledby="h-process">
-    <div class="stack-in">
-      <div class="f-media" id="proc-media"></div><div class="f-shade"></div>
-      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>05 · 제작 과정</span><span class="stamp" style="opacity:1">CASE FILE · MR</span></p><h2 class="hg xl" id="h-process">제작 과정</h2><p class="txt">팀 기획안에서 최종 영상까지, 같은 자리에 두 세계를 겹친 기록입니다.</p></div>
-    </div>
-  </section>
-  <div id="t-sets"></div>
-  <section class="cast" id="cast" aria-labelledby="h-cast"><div class="cast-pin"><div class="cast-track" id="cast-track"></div><div class="cast-prog"><i></i></div></div></section>
   <div id="t-process"></div>
+  <section class="cast" id="cast" aria-labelledby="h-cast"><div class="cast-pin"><div class="cast-track" id="cast-track"></div><div class="cast-prog"><i></i></div></div></section>
 
   <span class="anchor" id="why"></span>
   <section class="why kin zmr" id="why-sec" aria-labelledby="h-why">
     <div class="bg" id="why-bg"></div>
     <div class="wrap">
       <p class="lab f-head"><span><span class="dot"></span>06 · 기획 자료</span><span id="why-cap" style="color:var(--faint)"></span></p>
-      <h2 class="hg l" id="h-why"></h2>
+      <h2 class="hg l" id="h-why"></h2><p class="en">Why Meta Quest 3 &amp; 3S</p>
       <p class="lead" id="why-lead"></p>
       <div id="why-rows"></div>
       <p class="lab src">근거: 팀 기획안 수정반영(11/27) · 노션 페르소나 · 반납 안내 데스크 작업 기록(11/25)</p>
@@ -769,7 +825,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
     <div class="cr-bg" id="cr-bg"></div>
     <div class="wrap">
       <p class="lab"><span class="dot"></span>07 · 팀 소환송</p>
-      <h2 class="hh l" id="h-credits">팀 프로젝트 팀원들</h2>
+      <h2 class="hh l" id="h-credits">팀 프로젝트 팀원들</h2><p class="en">Team · TEAM 소환송, D조 우정망가</p>
       <ul class="team" id="t-credits"></ul>
     </div>
   </section>
@@ -829,6 +885,11 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  const keyify=(text,keys)=>{ let h=esc(text); (keys||[]).forEach((k,i)=>{ const e=esc(k); h=h.replace(e,`<span class="k" style="--d:${(.35+i*.45).toFixed(2)}s">${e}</span>`); }); return h; };
  const isSafari=/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
+ // ---------- v11: 홈에서 감시 카메라 화면으로 들어왔을 때 — 브라운관이 켜지듯 열린다 ----------
+ if(document.documentElement.classList.contains('tv-cover')){ try{ sessionStorage.removeItem('pf-tv'); }catch(e){}
+   const tv=document.createElement('div'); tv.className='tv-on'; tv.setAttribute('aria-hidden','true'); document.body.appendChild(tv);
+   document.documentElement.classList.remove('tv-cover');
+   if(!motion) tv.remove(); else { requestAnimationFrame(()=>tv.classList.add('go')); setTimeout(()=>tv.remove(),1100); } }
  // ---------- AI 고지 (세션당 한 번) ----------
  const gate=$('ai-gate'); let gateOpen=false;
  try{ if(motion && sessionStorage.getItem('team-ai-gate')!=='1'){ sessionStorage.setItem('team-ai-gate','1'); gateOpen=true;
@@ -869,8 +930,8 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    if(heroVisible) where.textContent=camLabel(i);
    const fl=flash.querySelector('.lab'); fl.innerHTML=`<span class="dot"></span>${esc(camLabel(i))} — ${esc(CAMS[i].dark.label.split(' · ').pop())}`; flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); };
  let staticBuilt=false;
- const buildStatic=()=>{ if(staticBuilt) return; staticBuilt=true; $('hero-static').innerHTML=CAMS.map((c,i)=>`<img class="${i===curCam?'on':''}" src="${esc(c.dark.img)}.webp" alt="${esc(c.dark.label)}" decoding="async"/>`).join(''); };
- const showStatic=i=>{ buildStatic(); $$('#hero-static img').forEach((im,k)=>im.classList.toggle('on',k===i)); };
+ const buildStatic=()=>{ if(staticBuilt) return; staticBuilt=true; $('hero-static').innerHTML=CAMS.map((c,i)=>(i===curCam&&i===0?`<img class="on" src="${esc(c.dark.img)}-1280.webp" srcset="${esc(c.dark.img)}-800.webp 800w, ${esc(c.dark.img)}-1280.webp 1280w, ${esc(c.dark.img)}.webp 2400w" sizes="100vw" alt="${esc(c.dark.label)}" decoding="async" fetchpriority="high"/>`:`<img class="${i===curCam?'on':''}" ${i===curCam?'src':'data-src'}="${esc(c.dark.img)}.webp" alt="${esc(c.dark.label)}" decoding="async"/>`)).join(''); };
+ const showStatic=i=>{ buildStatic(); $$('#hero-static img').forEach((im,k)=>{ if(k===i&&im.dataset.src){ im.src=im.dataset.src; im.removeAttribute('data-src'); } im.classList.toggle('on',k===i); }); };
  const toStatic=()=>{ hero.classList.add('static'); hero.classList.remove('gl-title'); showStatic(curCam); };
  const goCam=(i,manual)=>{ i=(i+CAMS.length)%CAMS.length; if(manual) manualUntil=performance.now()+14000;
    if(scene&&!hero.classList.contains('static')) scene.setCam(i); else { showStatic(i); markCam(i); } };
@@ -896,16 +957,21 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    titleState={canvas:c, ver:titleVer, rect:[(L-cr.left)/cr.width, 1-(B-cr.top)/cr.height, (R-L)/cr.width, (B-T)/cr.height]};
    return titleState;
  }
- if(CAMS.length){
-   if(!motion||saveData||!window.HorrorScene) toStatic();
-   else{ scene=HorrorScene($('scene'),{ host:hero, cams:CAMS.map(c=>({dark:c.dark.img+'.webp',lit:c.lit.img+'.webp',darkDepth:c.dark.depth,litDepth:c.lit.depth})),
+ const initScene=()=>{
+   if(!motion||saveData||!window.HorrorScene){ toStatic(); return; }
+   { scene=HorrorScene($('scene'),{ host:hero, cams:CAMS.map(c=>({dark:c.dark.img+'.webp',lit:c.lit.img+'.webp',darkDepth:c.dark.depth,litDepth:c.lit.depth})),
        lensEnabled:()=>fxOn, lightOn:()=>fxOn, onSwitch:i=>markCam(i), title:()=>titleState,
        onFrame:st=>{ camsEl.classList.toggle('paused',st.down); if(st.down) manualUntil=performance.now()+6000; } });
      if(!scene) toStatic();
      else{ scene.ready.then(()=>{ const go=()=>{ if(buildTitle()) hero.classList.add('gl-title'); };
-         (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 120px BWP'),document.fonts.load('700 60px GAEGU')]):Promise.resolve()).then(()=>document.fonts.ready).then(go,go); }).catch(toStatic); }
+         (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 120px BWP')]):Promise.resolve()).then(()=>document.fonts.ready).then(go,go); hero.classList.remove('pre-gl'); }).catch(toStatic); }
    }
- }
+ };
+ // v11: 첫 화면은 정지 사진으로 바로 보이고, 3D 효과는 페이지가 다 뜬 다음에 붙인다
+ if(CAMS.length){ if(!motion||saveData||!window.HorrorScene) toStatic();
+   else { hero.classList.add('pre-gl'); buildStatic(); showStatic(0);
+     const kick=()=>{ (window.requestIdleCallback||((f)=>setTimeout(f,200)))(initScene,{timeout:1200}); };
+     if(document.readyState==='complete') kick(); else addEventListener('load',kick,{once:true}); } }
  let rtT=0; addEventListener('resize',()=>{ clearTimeout(rtT); rtT=setTimeout(()=>{ if(hero.classList.contains('gl-title')) buildTitle(); },150); });
  // 공기 중 부유물: 손전등 빛 안에서만 반짝인다
  let motes=null;
@@ -915,16 +981,10 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  $('fx-toggle').addEventListener('click',e=>{ fxOn=!fxOn; const b=e.currentTarget; b.textContent=fxOn?'효과 끄기':'효과 켜기'; b.setAttribute('aria-pressed',String(fxOn));
    if(fxOn&&scene){ hero.classList.remove('static'); if(titleState) hero.classList.add('gl-title'); scene.setCam(curCam); scene.start(); } else { toStatic(); scene&&scene.stop(); } });
 
- // ---------- 01 개요 (탭) ----------
+ // ---------- 01 본편 옆: 로그라인 한 줄 + 핵심 정보 (예전 '개요' 칸을 합침) ----------
  const O=D.overview||{};
- if(D.overviewBg){ $('ov-media').innerHTML=pic(D.overviewBg,'','100vw'); $('ov-cap').textContent=D.overviewBg.label||''; }
- $('ov-facts').innerHTML=(O.facts||[]).map(([k,v])=>`<dt class="lab">${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
- $('ov-syn').innerHTML=(O.synopsis||[]).map(([k,v],i)=>`<li><p class="lab" style="margin-bottom:8px">${two(i+1)}</p><h3 class="hh s">${esc(k)}</h3><p class="txt">${esc(v)}</p></li>`).join('');
- if(O.intent) $('pane-c').innerHTML=`<p class="hh m">${esc(O.intent.line)}</p><ol>${(O.intent.goals||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`;
- const tabs=$$('[role=tab]');
- const selTab=t=>{ tabs.forEach(b=>{ const on=b===t; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1; $(b.getAttribute('aria-controls')).hidden=!on; });
-   const pane=$(t.getAttribute('aria-controls')); $$('.hh,.hg',pane).forEach(h=>{ h.classList.remove('in-once'); void h.offsetWidth; h.classList.add('in-once'); }); };
- tabs.forEach((b,i)=>{ b.addEventListener('click',()=>selTab(b)); b.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length]; n.focus(); selTab(n); } }); });
+ if($('t-film-line')) $('t-film-line').textContent=(O.intent&&O.intent.goals&&O.intent.goals[0])||'';
+ if($('t-film-facts')){ const keep=['종류','제작','내 역할']; $('t-film-facts').innerHTML=(O.facts||[]).filter(([k])=>keep.includes(k)).map(([k,v])=>`<div><dt class="lab">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''); }
 
  // ---------- 02 본편 ----------
  const V=D.video||{}, film=document.querySelector('.film');
@@ -941,17 +1001,16 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  }
 
  // ---------- 03 반전: 렌즈 속 GAME OVER → 헤드셋을 벗은 1인칭 ----------
- if(D.divider) $('div-media').innerHTML=pic(D.divider,'','100vw');
  const LF=D.lift; let liftPov=null, liftSec=null;
  if(LF){
    $('t-lift').innerHTML=`<section class="lift" data-stack aria-label="${esc(LF.title)}"><div class="stack-in">
-     <div class="f-media"><video muted playsinline preload="metadata" poster="${esc(LF.poster)}.webp" src="${esc(LF.mp4)}" aria-label="${esc(LF.title)}"></video>
+     <div class="f-media"><video muted playsinline preload="none" poster="${esc(LF.poster)}.webp" src="${esc(LF.mp4)}" aria-label="${esc(LF.title)}"></video>
        <canvas id="pov" role="img" aria-label="헤드셋을 벗은 1인칭 시점의 밝은 MR 체험관"></canvas><img class="pov-img" src="${esc(LF.pov.img)}.webp" alt="" decoding="async" loading="lazy"/><div class="blink"></div></div>
      <div class="f-shade"></div>
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
      <div class="f-copy">
-       <div class="c-a"><p class="lab f-head"><span><span class="dot"></span>장면 ${esc(LF.no)}</span><span>${esc(LF.time)}</span></p><h3 class="hh l">${esc(LF.title)}</h3><p class="txt">${esc(LF.text)}</p><p class="lab" style="margin-top:14px;color:var(--faint);text-transform:none;letter-spacing:.02em">${esc(LF.note)}</p></div>
-       <div class="c-b"><p class="lab f-head"><span><span class="dot"></span>1인칭 · POV · MR</span><span>${esc(LF.pov.label)}</span></p><h3 class="hg l">${esc(LF.pov.title)}</h3><p class="txt">${esc(mqTouch.matches&&LF.pov.textTouch?LF.pov.textTouch:LF.pov.text)}</p><p class="lab pov-hint">${mqTouch.matches?'고개가 저절로 돌아갑니다':'마우스 · 고개 돌리기'}</p></div>
+       <div class="c-a"><p class="lab f-head"><span><span class="dot"></span>02 · 반전</span><span>${esc(LF.time)}</span></p><h2 class="hh l">${esc(LF.title)}</h2><p class="en">The Twist — game over, headset off, the same room turns real</p><p class="txt">${esc(LF.text)}</p><p class="lab" style="margin-top:14px;color:var(--faint);text-transform:none;letter-spacing:.02em">${esc(LF.note)}</p></div>
+       <div class="c-b"><p class="lab f-head"><span><span class="dot"></span>1인칭 · POV · MR</span><span>${esc(LF.pov.label)}</span></p><h3 class="hg l">${esc(LF.pov.title)}</h3><p class="en">Headset off · mixed reality</p><p class="txt">${esc(mqTouch.matches&&LF.pov.textTouch?LF.pov.textTouch:LF.pov.text)}</p><p class="lab pov-hint">${mqTouch.matches?'고개가 저절로 돌아갑니다':'마우스 · 고개 돌리기'}</p></div>
        <button type="button" class="lab replay">다시 보기 ↺</button></div>
      <div class="clip-bar"><i></i></div></div></section>`;
    const sec=document.querySelector('.lift'); liftSec=sec; const v=sec.querySelector('video'), bar=sec.querySelector('.clip-bar'), st=sec.querySelector('.st');
@@ -977,32 +1036,24 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    }
  }
 
- // ---------- 04 내 담당 ----------
- const mine=D.mine||[];
- if(D.mineIntro){ const MI=D.mineIntro; if(MI.bg) $('mine-media').innerHTML=pic(MI.bg,'','100vw'); $('mine-intro').textContent=MI.text||''; $('mine-span').textContent=MI.span||''; }
- $('t-mine').innerHTML=mine.map((m,i)=>{
-   const head=`<p class="lab f-head"><span><span class="dot"></span>04 · 내 담당 ${two(i+1)} / ${two(mine.length)}</span><span>${esc(m.tag||'')}</span></p>`;
-   if(m.kind==='credits'){
-     const C=D.credits||[];
-     return `<section class="ecred zmr" data-stack aria-label="${esc(m.title)}"><div class="stack-in">
-       <div class="f-media">${pic(m.bg,'','100vw')}</div>
-       <div class="screen">${head}<h2 class="hg l" style="margin-bottom:22px">${esc(m.title)}</h2>
-         <div class="frame"><video muted playsinline preload="metadata" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="쿠키 장면"></video></div>
-         <p class="lab">${esc(m.label||'')}</p></div>
-       <div class="roll-box" aria-label="엔딩 크레딧"><div class="roll">
-         <div class="blk"><p class="hg m">${esc(TT.join(' '))}</p><span class="role">${esc(D.label||'')}</span></div>
-         <div class="blk"><span class="role">엔딩 편집 · 이 페이지</span>${(m.points||[]).map(p=>`<span class="pt">${esc(p)}</span>`).join('')}</div>
-         ${C.map(p=>`<div class="blk"><span class="role">${esc((p.roles||[]).join(' · '))}</span><span class="nm">${esc(p.name)}</span></div>`).join('')}
-         <div class="blk"><span class="role">TEAM 소환송 · D조 우정망가</span><span class="pt">${esc(D.notice||'')}</span></div>
-       </div></div></div></section>`;
-   }
-   return `<section class="mclip zmr" data-stack aria-label="${esc(m.title)}"><div class="stack-in">
-     <div class="f-media"><video muted playsinline preload="metadata" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="${esc(m.title)}"></video></div><div class="f-shade"></div>
+ // ---------- 03 내 담당 (소개 + 엔딩 연출 한 칸 · 제품과 쿠키 한 칸) ----------
+ const mine=(D.mine||[]).filter(m=>m.kind!=='credits'), MI=D.mineIntro||{}, COOK=(D.mine||[]).find(m=>m.kind==='credits');
+ const EC=(D.process||[]).find(x=>x.kind==='endcard');
+ $('t-mine').innerHTML=mine.map((m,i)=>`<section class="mclip zmr" data-stack aria-labelledby="h-mine"><div class="stack-in">
+     <div class="f-media"><video muted playsinline preload="none" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="${esc(m.title)}"></video></div><div class="f-shade"></div>
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
-     <div class="f-copy">${head}<h2 class="hg l" style="margin-bottom:20px">${esc(m.title)}</h2><ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-       <p class="lab" style="margin-top:16px;color:var(--faint);text-transform:none;letter-spacing:.02em">${esc(m.label||'')}</p><button type="button" class="lab replay">다시 보기 ↺</button></div>
-     <div class="clip-bar"><i></i></div></div></section>`;
- }).join('');
+     <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 내 담당</span><span>${esc(MI.span||m.tag||'')}</span></p>
+       <h2 class="hg l" id="h-mine">내 담당</h2><p class="en">My Part — lead director · ending, product &amp; cookie</p>
+       <p class="txt mine-intro">${esc(MI.text||'')}</p>
+       <p class="lab mine-sub"><b>${esc(m.title)}</b> · ${esc(m.tag||'')}</p>
+       <ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+       <button type="button" class="lab replay">다시 보기 ↺</button></div>
+     <div class="clip-bar"><i></i></div></div></section>`).join('')
+   +(EC?(()=>{ const H=EC.holoClip;
+     const ov=H?((!motion||isSafari)?`<img class="holo-ov" src="${esc(H.still)}.webp" alt="화면 속으로 한 걸음" decoding="async" loading="lazy"/>`:`<video class="holo-ov" muted playsinline preload="none" src="${esc(H.webm)}" data-hold="${H.hold||2.5}" aria-label="화면 속으로 한 걸음"></video>`):'';
+     return `<section class="fx endc kin zmr" data-stack aria-label="${esc(EC.title)}"><div class="stack-in"><div class="f-media">${pic(EC.main,EC.main.caption,'100vw')}${ov}</div><div class="f-shade"></div><span class="lab f-tag">${esc(EC.main.caption)}</span>
+       <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 내 담당 · 제품 &amp; 쿠키</span><span>${esc(EC.label||'')}</span></p><h3 class="hg m">${esc(EC.title)}</h3><p class="en">Product last, the copy as a hologram</p><p class="txt">${keyify(EC.text,EC.keys)}</p>
+         <div class="insets">${(EC.side||[]).map(m=>fig(m,'200px')).join('')}${COOK?`<figure class="cookie"><div class="fig-img"><video muted loop playsinline preload="none" poster="${esc(COOK.poster)}.webp" src="${esc(COOK.mp4)}" aria-label="쿠키 장면"></video></div><figcaption class="lab">${esc(COOK.label||'')}</figcaption></figure>`:''}</div></div></div></section>`; })():'');
  const playOnce=(sec,v,onEnd)=>{ v.loop=false; const st=sec.querySelector('.st'), bar=sec.querySelector('.clip-bar');
    const set=s=>{ if(st) st.textContent=s; sec.classList.toggle('hold',s!=='재생 중'); };
    if(bar) v.addEventListener('timeupdate',()=>bar.style.setProperty('--t',(v.currentTime/(v.duration||1)).toFixed(4)));
@@ -1013,18 +1064,13 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    if('IntersectionObserver' in window) new IntersectionObserver(es=>es.forEach(e=>{ const full=e.intersectionRect.height>=Math.min(innerHeight,e.boundingClientRect.height)*.9;
      if(e.isIntersecting&&full){ if(!v._played){ v._played=true; sec.classList.add('in'); play(); } }
      else if(e.intersectionRatio===0){ v.pause(); v._played=false; sec.classList.remove('in'); } }),{threshold:[0,.2,.4,.6,.8,.85,.9,.95,1]}).observe(sec); };
- $$('.mclip,.ecred').forEach(sec=>playOnce(sec,sec.querySelector('video')));
+ $$('.mclip').forEach(sec=>playOnce(sec,sec.querySelector('video')));
+ $$('figure.cookie video').forEach(v=>{ if(!motion||!('IntersectionObserver' in window)) return; new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting&&e.intersectionRatio>=.6){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } else v.pause(); }),{threshold:[0,.6]}).observe(v); });
 
  // ---------- 05 제작 과정 ----------
- if(D.processBg) $('proc-media').innerHTML=pic(D.processBg,'','100vw');
  const P=D.process||[], NN=two(P.length+2);
- const ph=(label,i)=>`<p class="lab f-head"><span class="stamp">CASE 05-${two(i)}</span><span>${esc(label||'')}</span></p>`;
- const S=D.sets;
- if(S) $('t-sets').innerHTML=`<section class="pc kin zmr" data-stack aria-label="${esc(S.title)}"><div class="stack-in">
-   <div class="f-media">${pic(S.bg,'','100vw')}</div><div class="burst"></div>
-   <div class="pc-copy shake">${ph(S.label,1)}<h3 class="hg m">${esc(S.title)}</h3><p class="txt">${keyify(S.text,S.keys)}</p>${has(S.source)?`<p class="lab src">${esc(S.source)}</p>`:''}</div>
-   <div class="sets shake">${(S.pairs||[]).map(p=>`<div class="set">${fig(p.game,'(max-width: 900px) 45vw, 22vw','g')}<span class="lab arrow">헤드셋을 벗으면</span>${fig(p.real,'(max-width: 900px) 45vw, 22vw','r')}</div>`).join('')}</div></div></section>`;
- const card=(s,i)=>{ const n=i+3;
+ const ph=(label,i)=>`<p class="lab f-head"><span><span class="dot"></span>${two(i)} · 체험</span><span>${esc(label||'')}</span></p>`;
+ const card=(s,i)=>{ const n=4;
    if(s.kind==='plan')
      return `<section class="pc kin zmr" data-stack aria-label="${esc(s.title)}"><div class="stack-in"><div class="f-media">${pic(s.bg,'','100vw')}</div><div class="burst"></div>
        <div class="pc-copy shake">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p>${(s.side||[]).length?`<div class="pc-side">${s.side.map(m=>fig(m,'(max-width: 900px) 45vw, 14vw')).join('')}</div>`:''}</div>
@@ -1038,7 +1084,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
        <canvas id="expc" role="img" aria-label="손전등으로 비추고 클릭하면 같은 자리의 현실 체험관으로 바뀌는 체험 화면"></canvas>
        <div class="exp-static">${M.length?`<img class="g" src="${esc(m0.game.img)}.webp" alt="${esc(m0.game.label)}" loading="lazy"/><img class="r" src="${esc(m0.real.img)}.webp" alt="${esc(m0.real.label)}" loading="lazy"/>`:''}</div>
        <div class="shade"></div><span class="exp-ring"></span>
-       <div class="exp-copy">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${esc(mqTouch.matches&&s.textTouch?s.textTouch:s.text)}</p></div>
+       <div class="exp-copy">${ph(s.label,n)}<h2 class="hg m">${esc(s.title)}</h2><p class="en">Try it — shine the light, click to reveal the real room</p><p class="txt">${esc(mqTouch.matches&&s.textTouch?s.textTouch:s.text)}</p></div>
        <div class="exp-maps" role="group" aria-label="맵 고르기">${M.map((m,k)=>`<button type="button" class="${k===0?'on':''}" data-k="${k}" aria-pressed="${k===0}"><span class="lab">MAP ${esc(m.id)}</span><b>${esc(m.name)}</b></button>`).join('')}</div>
        <div class="exp-card" aria-live="polite"><div class="state"><span class="v on" role="button" tabindex="0">가상</span><span class="r" role="button" tabindex="0">현실</span></div>
          <div class="duo"><figure><img class="dg" alt="" src="${esc(m0.game.img)}-800.webp" loading="lazy"/><figcaption class="cg">${esc(m0.game.label)}</figcaption></figure><figure><img class="dr" alt="" src="${esc(m0.real.img)}-800.webp" loading="lazy"/><figcaption class="cr">${esc(m0.real.label)}</figcaption></figure></div>
@@ -1051,7 +1097,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
        <div class="f-copy shake">${ph(s.label,n)}<h3 class="hg m">${esc(s.title)}</h3><p class="txt">${keyify(s.text,s.keys)}</p><div class="insets">${(s.side||[]).map(m=>fig(m,'200px')).join('')}</div></div></div></section>`; }
    return '';
  };
- $('t-process').innerHTML=P.map(card).join('');
+ $('t-process').innerHTML=P.filter(x=>x.kind==='exp').map(card).join('');
  $$('.strip').forEach(sec=>{ const imgs=$$('.swap img',sec), btns=$$('.thumbs button',sec); let k=0, auto=null;
    const show=n=>{ k=n; imgs.forEach((im,j)=>im.classList.toggle('on',j===n)); btns.forEach((b,j)=>b.classList.toggle('on',j===n)); };
    btns.forEach((b,j)=>{ b.addEventListener('click',()=>{ show(j); clearInterval(auto); }); b.addEventListener('mouseenter',()=>show(j)); });
@@ -1070,8 +1116,12 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    const fire=(cx,cy)=>{ const r=cv.getBoundingClientRect(); ring.style.left=(cx-r.left)+'px'; ring.style.top=(cy-r.top)+'px'; ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go');
      toggle(!real,(cx-r.left)/r.width,1-(cy-r.top)/r.height); };
    fill(0); mark();
-   if(motion&&!saveData&&window.HorrorScene){ expScene=HorrorScene(cv,{ host:sec, holo:true, cams:M.map(m=>({dark:m.game.img+'.webp',lit:m.real.img+'.webp',darkDepth:m.game.depth,litDepth:m.real.depth})), lensEnabled:()=>false, lightOn:()=>true });
-     if(!expScene) sec.classList.add('static'); else expScene.ready.catch(()=>sec.classList.add('static')); }
+   // v11: 체험 칸의 3D는 그 칸이 가까워졌을 때 만든다(처음 불러오는 용량 줄이기)
+   const mkExp=()=>{ if(expScene) return; expScene=HorrorScene(cv,{ host:sec, holo:true, cams:M.map(m=>({dark:m.game.img+'.webp',lit:m.real.img+'.webp',darkDepth:m.game.depth,litDepth:m.real.depth})), lensEnabled:()=>false, lightOn:()=>true });
+     if(!expScene) sec.classList.add('static'); else { expScene.ready.catch(()=>sec.classList.add('static')); dispatchEvent(new Event('scroll')); } };
+   if(motion&&!saveData&&window.HorrorScene){ sec.classList.add('static');
+     const go=()=>{ sec.classList.remove('static'); mkExp(); };
+     if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ io.disconnect(); go(); } },{rootMargin:'100% 0px'}); io.observe(sec); } else go(); }
    else sec.classList.add('static');
    let downAt=0, dx0=0, dy0=0;
    cv.addEventListener('pointerdown',e=>{ downAt=performance.now(); dx0=e.clientX; dy0=e.clientY; });
@@ -1088,34 +1138,20 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
        else if(e.intersectionRatio===0){ v.pause(); v._played=false; v.currentTime=0; } }),{threshold:[0,.5,.85,.9,.95,1]}).observe(v.closest('section')); });
  }
 
- // ---------- 등장인물(가로로 넘어가는 사건 파일) ----------
+ // ---------- 05 등장인물 (한 화면, 세 장) ----------
  const CA=D.cast||{}, castTrack=$('cast-track'), castSec=$('cast');
- const person=p=>`<article class="cp cp-person kin zmr" aria-label="${esc(p.name)}"><div class="bg">${pic(p.bg,'','100vw')}</div><div class="burst"></div>
-   <div class="cp-in shake"><div class="photos"><span class="clip"></span><figure class="face" data-tag="${esc(p.tag)}">${pic(p.face,p.name+' 얼굴 레퍼런스','30vw')}</figure><figure class="body">${pic(p.body,p.name+' 전신 레퍼런스','25vw')}</figure></div>
-   <div class="dossier"><p class="lab f-head"><span class="stamp">CASE 05-02 · ${esc(p.no)}</span><span>${esc(p.tag)}</span></p><h3 class="hg xl">${esc(p.name)}</h3>
-     <div class="chips">${(p.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
-     <dl><div><dt class="lab">페르소나</dt><dd class="txt">${esc(p.persona)}</dd></div><div><dt class="lab">영상 속</dt><dd class="txt">${esc(p.story)}</dd></div></dl>
-     ${has(p.quote)?`<p class="quote">“${esc(p.quote)}”<small>대사 · 11/26 합의안</small></p>`:''}</div></div></article>`;
+ const card3=(p,img,alt,lines)=>`<article class="cp kin zmr" aria-label="${esc(p.name)}"><figure class="cp-img">${pic(img,alt,'(max-width: 760px) 90vw, 30vw')}</figure>
+   <div class="cp-txt"><p class="lab f-head"><span>${esc(p.no)}</span><span>${esc(p.tag)}</span></p><h3 class="hg m">${esc(p.name)}</h3><div class="chips">${(p.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div><p class="txt">${esc(lines)}</p>${p.credit?`<p class="lab cp-credit">${esc(p.credit)}</p>`:''}</div></article>`;
  const VL=CA.villain;
- castTrack.innerHTML=`<article class="cp cp-intro kin zmr"><div class="bg">${pic({img:'assets/team/vil-head',w:1920,h:1920},'','100vw')}</div><div class="burst"></div><div class="cp-in"><div><p class="lab f-head"><span class="stamp">CASE 05-02</span><span>등장인물 · ${two((CA.people||[]).length+1)}명</span></p><h3 class="hg xl" id="h-cast">${esc(CA.title||'')}</h3><p class="txt">${esc(CA.text||'')}</p><p class="lab go">아래로 내리면 넘어갑니다</p></div></div></article>`
-   +(CA.people||[]).map(person).join('')
-   +(VL?`<article class="cp cp-vil kin zmr" aria-label="${esc(VL.name)}"><div class="bg">${pic(VL.bg,'','100vw')}</div><div class="burst"></div>
-     <div class="cp-in shake"><div class="vsheet"><figure class="main">${pic(VL.sheet,'해바라기 빌런 캐릭터 시트','45vw')}</figure><div class="mini">${pic(VL.head,'해바라기 얼굴','15vw')}${pic(VL.glove,'해바라기 빌런의 손','25vw')}</div></div>
-     <div class="dossier"><p class="lab f-head"><span class="stamp">CASE 05-02 · ${esc(VL.no)}</span><span>${esc(VL.tag)}</span></p><h3 class="hg xl">${esc(VL.name)}</h3>
-       <div class="chips">${(VL.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
-       <dl><div><dt class="lab">캐릭터 컨셉</dt><dd class="txt">${keyify(VL.concept,['파피 플레이타임'])}</dd></div><div><dt class="lab">영상 속</dt><dd class="txt">${esc(VL.story)}</dd></div></dl>
-       <p class="lab" style="margin-top:20px;color:var(--faint)">${esc(VL.credit)}</p></div></div></article>`:'')
-   +(CA.boards?`<article class="cp cp-boards kin zmr" aria-label="${esc(CA.boards.title)}"><div class="bg">${pic({img:'assets/team/cam-slide',w:2400},'','100vw')}</div><div class="burst"></div>
-     <div class="cp-in"><div><p class="lab f-head"><span class="stamp">CASE 05-02 · 04</span><span>노션 기획</span></p><h3 class="hg l">${esc(CA.boards.title)}</h3><p class="txt">${esc(CA.boards.text)}</p></div>
-     <div class="bgrid">${CA.boards.items.map((b,k)=>`<figure style="--r:${((k*37)%7-3)*.6}deg">${pic(b,b.caption,'20vw')}<figcaption>${esc(b.caption)}</figcaption></figure>`).join('')}</div></div></article>`:'');
+ castTrack.innerHTML=`<div class="cast-head"><p class="lab f-head"><span><span class="dot"></span>05 · 등장인물</span><span>${two((CA.people||[]).length+(VL?1:0))}명</span></p><h2 class="hg l" id="h-cast">${esc(CA.title||'')}</h2><p class="en">Characters</p><p class="txt">${esc(CA.text||'')}</p></div>
+   <div class="cast-grid">${(CA.people||[]).map(p=>card3(p,p.face,p.name+' 얼굴 레퍼런스',p.story)).join('')}${VL?card3(VL,VL.head,'해바라기 얼굴',VL.story):''}</div>`;
  const castPanels=$$('.cp',castTrack);
- const castLayout=()=>{ if(!motion){ castSec.classList.add('reduce'); castSec.style.height=''; return; } const extra=Math.max(0,castTrack.scrollWidth-innerWidth); castSec.style.height=(innerHeight+extra)+'px'; castSec._extra=extra; };
+ const castLayout=()=>{ castSec.style.height=''; castSec._extra=0; };
 
  // ---------- 06 왜 Meta Quest 3 & 3S ----------
  const W=D.why;
  if(W){ $('h-why').textContent=W.title; $('why-lead').textContent=W.lead||''; if(W.bg){ $('why-bg').innerHTML=pic(W.bg,'','100vw'); $('why-cap').textContent=W.bg.label||''; }
-   $('why-rows').innerHTML=(W.items||[]).map(it=>`<div class="wrow kin zmr"><div class="wcopy"><span class="no">${esc(it.no)}</span><h3 class="hg m">${esc(it.title)}</h3><p class="txt">${esc(it.text)}</p></div>
-     <div class="wimgs n${Math.min(3,(it.imgs||[]).length)}">${(it.imgs||[]).map(m=>fig(m,'(max-width: 900px) 50vw, 30vw')).join('')}</div></div>`).join(''); }
+   $('why-rows').innerHTML=`<div class="why-grid">${(W.items||[]).map(it=>`<div class="wcell kin zmr"><span class="no">${esc(it.no)}</span><h3 class="hg s">${esc(it.title)}</h3><p class="txt">${esc(it.text)}</p></div>`).join('')}</div>`; }
 
  // ---------- 07 팀원 ----------
  if(D.creditsBg) $('cr-bg').innerHTML=pic(D.creditsBg,'','100vw');
@@ -1142,7 +1178,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  // ---------- 스크롤: 쌓이고 접히는 칸 · 가로 등장인물 · HUD ----------
  const stacks=$$('main [data-stack]').filter(el=>!el.hidden);
  const layout=()=>{ const vh=innerHeight; stacks.forEach((el,i)=>{ el.style.zIndex=String(i+1); el.style.top=motion?Math.min(0,vh-el.offsetHeight)+'px':''; }); castLayout(); };
- const secs=[['overview','01','개요'],['film','02','본편'],['reveal','03','반전'],['mine','04','내 담당'],['process','05','제작 과정'],['why','06','왜 Quest 3 & 3S'],['credits','07','팀원']].map(([id,n,l])=>[id,n,l,$(id)]);
+ const secs=[['film','01','본편'],['reveal','02','반전'],['mine','03','내 담당'],['process','04','체험'],['cast','05','등장인물'],['why','06','왜 Quest 3·3S'],['credits','07','팀원']].map(([id,n,l])=>[id,n,l,$(id)]);
  const links=$$('.hud-nav a'), crBg=$('cr-bg'), credits=document.querySelector('.credits'), castProg=document.querySelector('.cast-prog');
  // 각 칸을 덮으며 올라오는 다음 칸(등장인물 · '왜' 칸 포함, 문서 순서대로)
  const flow=[...stacks,castSec,$('why-sec')].sort((a,b)=>(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);
@@ -1214,7 +1250,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, coarse=matchMedia('(pointer: coarse)').matches;
  if(!reduce && !coarse && window.Lenis){ try{ const lenis=new Lenis({lerp:.11,wheelMultiplier:.95,anchors:true}); const raf=t=>{ lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); window.__lenis=lenis; }catch(e){} }
  document.addEventListener('focusin',e=>{ const s=e.target.closest&&e.target.closest('[data-stack].stk-off'); if(!s) return; const p=s.style.position; s.style.position='static'; const y=s.getBoundingClientRect().top+scrollY; s.style.position=p; window.__lenis?window.__lenis.scrollTo(y,{immediate:true,force:true}):scrollTo(0,y); });
- if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const v=e.target; if(v.preload!=='auto'){ v.preload='auto'; } io.unobserve(v); } }),{rootMargin:'120% 0px'}); document.querySelectorAll('video').forEach(v=>{ if(v.closest('#t-player')) return; io.observe(v); }); }
+ if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const v=e.target; if(v.preload!=='auto'){ v.preload='auto'; } io.unobserve(v); } }),{rootMargin:'35% 0px'}); document.querySelectorAll('video').forEach(v=>{ if(v.closest('#t-player')) return; io.observe(v); }); }
 })();
 </script>
 </body>

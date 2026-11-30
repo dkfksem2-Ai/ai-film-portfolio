@@ -67,8 +67,8 @@
 }
 
 /* The same cover projection drives the image and the moving scene origins. */
-.scene-pull--plate { --stage-photo: url('assets/v910/bg-memory-kitchen-daylight.png'); background: #251f18; }
-.scene-pull--file { --stage-photo: url('assets/v910/bg-tumgo-laundry.png'); background: #171a17; }
+.scene-pull--plate { --stage-photo: url('assets/v910/bg-memory-kitchen-daylight.webp'); background: #251f18; }
+.scene-pull--file { --stage-photo: url('assets/v910/bg-tumgo-laundry.webp'); background: #171a17; }
 .pull-set { position: absolute; inset: 0; z-index: -2; }
 .pull-background { filter: brightness(.92); background-image: var(--stage-photo); background-position: 60% 50%; }
 .scene-pull--plate .pull-shade {

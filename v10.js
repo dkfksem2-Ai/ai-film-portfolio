@@ -21,10 +21,17 @@
   e.preventDefault();e.stopImmediatePropagation();
   const off=about?scrollY-(about.getBoundingClientRect().top+scrollY):null;
   ss.set('pf-team',JSON.stringify({y:scrollY,off,t:Date.now()}));
-  ss.set('pf-curtain-in','1');
   if(reduce.matches){location.href='team.html';return}
-  const c=curtain();c.classList.remove('is-out');void c.offsetWidth;c.classList.add('is-in');
-  setTimeout(()=>{location.href='team.html'},520);
+  /* v10.9: 장막 대신 '감시 카메라 화면으로 빨려 들어가는' 전환 — 누른 카드의 사진 칸이 화면 전체로 커진다 */
+  ss.set('pf-tv','1');
+  const src=a.closest('.hx-film,.ab-nav a')||a, box=(src.querySelector('.hx-thumb')||src).getBoundingClientRect();
+  const tv=document.createElement('div');tv.className='tv-go';tv.setAttribute('aria-hidden','true');
+  tv.innerHTML='<i class="tv-img"></i><i class="tv-scan"></i><span class="tv-rec">● REC&nbsp;&nbsp;CAM 01 · 해바라기 유치원</span>';
+  const W=innerWidth,H=innerHeight;
+  tv.style.setProperty('--t',Math.max(0,box.top)+'px');tv.style.setProperty('--l',Math.max(0,box.left)+'px');
+  tv.style.setProperty('--r',Math.max(0,W-box.right)+'px');tv.style.setProperty('--b',Math.max(0,H-box.bottom)+'px');
+  document.body.append(tv);void tv.offsetWidth;requestAnimationFrame(()=>tv.classList.add('go'));
+  setTimeout(()=>{location.href='team.html'},700);
  },true);
 
 

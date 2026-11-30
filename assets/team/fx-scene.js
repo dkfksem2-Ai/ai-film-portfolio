@@ -312,7 +312,7 @@
       gl.uniform1i(U.uDark, 0); gl.uniform1i(U.uLit, 1); gl.uniform1i(U.uDD, 2); gl.uniform1i(U.uDL, 3);
       st.ready = true; start();
       // 나머지 카메라는 차례로 미리 읽어 둔다
-      cams.slice(1).reduce((p, c, k) => p.then(() => loadCam(k + 1)).catch(() => {}), Promise.resolve());
+      setTimeout(() => cams.slice(1).reduce((p, c, k) => p.then(() => loadCam(k + 1)).catch(() => {}), Promise.resolve()), 3000);   // v11: 첫 화면이 뜬 다음에
       return true;
     });
     function setCam(i) {
