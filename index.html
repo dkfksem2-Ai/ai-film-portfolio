@@ -3,6 +3,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"/>
+<meta name="darkreader-lock"/><!-- v13: 다크 리더 같은 색 반전 확장이 글자만 밝게 바꾸고 커피 얼룩(WebGL)은 그대로 둬 글자가 안 보이던 문제 -->
 <script>try{var pfN=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;if(sessionStorage.getItem("pf-curtain-in")==="1"||(pfN==="back_forward"&&sessionStorage.getItem("pf-team")))document.documentElement.classList.add("pf-cover")}catch(e){}</script>
 
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
@@ -34,25 +35,25 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Hahmlet:wght@300;700;900&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Orbit&amp;family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet"/>
-<link href="styles.css" rel="stylesheet"/>
-<link href="v8.css" rel="stylesheet"/>
-<link href="responsive.css" rel="stylesheet"/>
-<script defer="" src="video-config.js"></script>
-<script defer="" src="storyboard-data.js"></script>
-<script defer="" src="works.js?v=94"></script>
-<script defer="" src="works-render.js"></script>
-<script defer="" src="site.js?v=94"></script>
-<script defer="" src="v8.js"></script>
-<link href="v96.css" rel="stylesheet"/><link href="v98.css" rel="stylesheet"/><script defer="" src="v98.js"></script><link href="v99.css" rel="stylesheet"/><link href="v910.css" rel="stylesheet"/><link href="v911.css" rel="stylesheet"/><link href="v913.css" rel="stylesheet"/><link href="v914.css" rel="stylesheet"/><link href="v915.css" rel="stylesheet"/><link href="v916.css" rel="stylesheet"/><link href="v917.css" rel="stylesheet"/><link href="v918.css" rel="stylesheet"/><link href="v919.css" rel="stylesheet"/><link href="v920.css" rel="stylesheet"/>
-<link href="v921.css" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/>
-<link href="v922.css" rel="stylesheet"/>
-<link href="v923.css" rel="stylesheet"/>
-<link href="v924.css" rel="stylesheet"/>
-<link href="v925.css" rel="stylesheet"/>
-<link href="v927.css" rel="stylesheet"/>
-<link href="v928.css" rel="stylesheet"/>
-<link href="v929.css" rel="stylesheet"/><link href="v10.css?v=10b" rel="stylesheet"/><link href="v105.css" rel="stylesheet"/><link href="v106.css" rel="stylesheet"/><link href="v107.css" rel="stylesheet"/><link href="v108.css" rel="stylesheet"/><link href="v109.css" rel="stylesheet"/><script defer src="v109.js"></script><script defer="" src="v105.js"></script><script defer="" src="v10.js?v=10b"></script><script defer="" src="v99.js"></script><script defer="" src="v911.js"></script><script defer="" src="v913.js"></script><script defer="" src="v914.js"></script><script defer="" src="v915.js"></script><script defer="" src="v917.js"></script><script defer="" src="v918.js"></script><script defer="" src="v919.js"></script><script defer="" src="v920.js"></script><script defer="" src="v921.js?v=10"></script><script defer="" src="v922.js?v=10"></script><script defer="" src="v924.js?v=94"></script><script defer="" src="v925.js"></script><script defer="" src="v927.js?v=10"></script><script defer="" src="v928.js?v=105"></script>
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=9"/>
+
+
+<script defer src="app.js?v=9"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </head>
 <body>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
@@ -64,7 +65,7 @@
 <section class="cl-hero cl-zone hx" id="hx" data-bg="#141414" data-fg="#e8e6e3" aria-labelledby="portfolio-title">
 <div class="hx-id"><span><b>정재환</b>JEONG JAEHWAN</span><span class="r"><span>AI Film Portfolio</span><span>2026</span></span></div>
 <nav aria-label="작품 바로가기" class="qn" id="qn">
-<a class="qn-l qn-memory" href="#cl-memory"><i aria-hidden="true"></i><span class="lg">반찬통의 왕복</span><span class="sm">반찬통</span></a><a class="qn-l qn-tumgo" href="#cl-tumgo"><i aria-hidden="true"></i>틈GO</a><a class="qn-l qn-process" href="#process">제작 과정</a><a class="qn-l qn-about" href="#about">소개</a>
+<a class="qn-l qn-memory" href="#cl-memory"><i aria-hidden="true"></i><span class="lg">반찬통의 왕복</span><span class="sm">반찬통</span></a><a class="qn-l qn-tumgo" href="#tumgo-start"><i aria-hidden="true"></i>틈GO</a><a class="qn-l qn-team" href="team.html"><i aria-hidden="true"></i><span class="lg">팀 프로젝트</span><span class="sm">팀</span></a><a class="qn-l qn-process" href="#process">제작 과정</a><a class="qn-l qn-about" href="#about">소개</a>
 <span class="qn-sep" aria-hidden="true"></span>
 <button aria-expanded="false" aria-controls="qn-pop" class="qn-play" id="qn-play" type="button"><span aria-hidden="true">▶</span> 영상</button>
 <div class="qn-pop" id="qn-pop" hidden>
@@ -93,12 +94,13 @@
 <div class="hx-gate" id="hx-gate">
 <div class="cl-hero-in">
 <h1 class="cl-hero-title" id="portfolio-title"><span class="row h-a"><span>담아 둔 마음<i class="cl-it">그리고</i></span></span><span class="row r2 h-b"><span>되찾은 시간</span></span></h1>
-<p class="cl-hero-lede">AI로 만든 광고 두 편과 팀 프로젝트 한 편입니다. 영상과 만든 과정을 함께 올려 두었습니다.</p>
+<p class="hx-who"><b>정재환</b><span>AI 광고 필름</span></p>
+<p class="cl-hero-lede">광고 두 편은 기획부터 영상·소리·합성·편집까지 혼자 만들었고, 팀 프로젝트는 총괄 감독을 맡았습니다.</p>
 </div>
 <ul class="hx-films" aria-label="작품 세 편">
-<li class="hx-film hx-film--memory" data-teaser="assets/previews/memory-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-memory.webp" alt="" width="720" height="405" decoding="async" fetchpriority="high"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>반찬통의 왕복</b><small>락앤락 비공식 광고, 1분 23초</small></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="memory" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#cl-memory">제작 이야기 <span aria-hidden="true">↓</span></a></span></li>
-<li class="hx-film hx-film--tumgo" data-teaser="assets/previews/tumgo-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-tumgo.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>틈<em>GO</em></b><small>가상 서비스 광고, 약 1분</small></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="tumgo" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#cl-tumgo">제작 이야기 <span aria-hidden="true">↓</span></a></span></li>
-<li class="hx-film hx-film--team"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-team.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>마지막 놀이시간</b><small>팀 프로젝트 · Meta Quest 3·3S 비공식 광고, 1분 34초</small></span><span class="hx-film-a"><a class="hx-watch hx-team" href="team.html" aria-label="팀 프로젝트 〈마지막 놀이시간〉 페이지 보러가기">보러가기 <span aria-hidden="true">→</span></a></span></li>
+<li class="hx-film hx-film--memory" data-teaser="assets/previews/memory-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-memory.webp" alt="" width="720" height="405" decoding="async" fetchpriority="high"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>반찬통의 왕복</b><small>락앤락 비공식 광고, 1분 23초</small><span class="hx-role">개인 작업 · 기획부터 편집까지 혼자</span></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="memory" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#cl-memory">제작 이야기 <span aria-hidden="true">↓</span></a></span></li>
+<li class="hx-film hx-film--tumgo" data-teaser="assets/previews/tumgo-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-tumgo.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>틈<em>GO</em></b><small>가상 빨래·수선 수거 서비스 광고, 약 1분</small><span class="hx-role">개인 작업 · 기획부터 편집까지 혼자</span></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="tumgo" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#tumgo-start">제작 이야기 <span aria-hidden="true">↓</span></a></span></li>
+<li class="hx-film hx-film--team"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-team.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>마지막 놀이시간</b><small>팀 프로젝트 · Meta Quest 3·3S 비공식 광고, 1분 34초</small><span class="hx-role">3인 팀 · 총괄 감독 · 제품·엔딩·쿠키 기획</span></span><span class="hx-film-a"><a class="hx-watch hx-team" href="team.html" aria-label="팀 프로젝트 〈마지막 놀이시간〉 페이지 보러가기">보러가기 <span aria-hidden="true">→</span></a></span></li>
 </ul>
 <div class="hx-actions">
 <button class="hx-play" id="hx-play" type="button">게임 시작하기</button>
@@ -135,7 +137,7 @@
 </div>
 <!-- 작품별 제작 이야기 -->
 <div class="seam" aria-hidden="true" style="--a:#f0debf;--b:#6f6052;--h:40svh"></div>
-<section aria-labelledby="memory-title" class="scene-pull scene-pull--plate" data-film="memory" data-kind="plate" id="memory" style="--scene-count:3;--scene-tail:1.9">
+<section aria-labelledby="memory-title" class="scene-pull scene-pull--plate" data-film="memory" data-kind="plate" id="memory" style="--scene-count:3;--scene-tail:1.2">
 <div class="pull-pin"><div class="pull-set" aria-hidden="true"><div class="pull-background"></div><div class="pull-shade"></div></div>
 <div class="pull-copy"><h2 id="memory-title">반찬통의 왕복</h2><output aria-label="장면 연도" class="pull-readout">1999</output>
 <div class="pull-actions"><button aria-haspopup="dialog" class="btn btn--primary" data-open="memory" type="button">광고 영상 보기</button></div></div>
@@ -143,6 +145,7 @@
 <!-- 6. 틈GO -->
 <div class="seam" aria-hidden="true" style="--a:#58483a;--b:#05070f;--h:40svh"></div>
 <section class="tgn" id="cl-tumgo" aria-labelledby="tgn-title">
+<span class="tgn-anchor" id="tumgo-start" aria-hidden="true"></span>
 <div class="tgn-pin">
 <div class="tgn-bg" aria-hidden="true"><img class="tgn-bg-img" src="assets/v925/tg-night-bg.webp" alt="" decoding="async" loading="lazy" decoding="async"/><img class="tgn-bg-off" src="assets/v925/tg-night-bg-off.webp" alt="" decoding="async" loading="lazy" decoding="async"/><i class="tgn-shadow"></i></div>
 <img class="tgn-hero" src="assets/v925/tg-night-hero.webp" alt="계단을 오르며 휴대폰을 보는 현우" decoding="async" loading="lazy" decoding="async"/>
@@ -155,7 +158,7 @@
 <figure class="tgn-ph tgn-ph--wide" data-a="phone" style="--x:60%;--y:8%;--w:17%"><img src="assets/v927/tg-app.webp" alt="앱스토어에서 TUMGO 앱을 찾은 휴대폰 화면" loading="lazy" decoding="async"/><figcaption>틈GO 앱을 검색해 바로 설치</figcaption></figure>
 <figure class="tgn-ph tgn-ph--wide" data-a="foot" style="--x:79%;--y:24%;--w:17%"><img src="assets/v927/tg-door.webp" alt="현관문 앞의 수거 가방과 틈GO 로봇" loading="lazy" decoding="async"/><figcaption>문 앞에 두면 로봇이 수거</figcaption></figure>
 <div class="tgn-copy">
-<span class="tgn-label">가상 서비스 광고, 약 1분</span>
+<span class="tgn-label">가상 빨래·수선 수거 서비스 광고, 약 1분</span>
 <h2 class="tgn-title" id="tgn-title">틈<b class="tg-go">GO</b></h2>
 <p class="tgn-sub">문 앞에 두세요. <b>나머지는 틈GO가.</b></p>
 <div class="tgn-cta"><button aria-haspopup="dialog" class="cl-btn tgn-btn" data-open="tumgo" type="button">광고 영상 보기 <span>약 1분</span></button><a class="tgn-link" data-glide="" href="#tumgo">제작 이야기 ↓</a></div>
@@ -206,22 +209,49 @@
 </section>
 <!-- 7. 만드는 과정 -->
 <div class="seam" aria-hidden="true" style="--a:#59371e;--b:#1e1e1e;--h:36svh"></div>
-<section aria-labelledby="process-title" class="pr" id="process">
-<div class="pr-pin">
-<div aria-hidden="true" class="pr-bg"><img class="is-on" data-step="0" src="assets/v96/ending-memory.webp" alt="" loading="lazy" decoding="async"/><img data-step="1" src="assets/memory-cover.webp" alt="" loading="lazy" decoding="async"/><img data-step="2" src="assets/v918/tg-rain.webp" alt="" loading="lazy" decoding="async"/><img data-step="3" src="assets/v918/tg-watch.webp" alt="" loading="lazy" decoding="async"/><img data-step="4" src="assets/making/m05-after.webp" alt="" loading="lazy" decoding="async"/></div>
-<div class="pr-shade" aria-hidden="true"></div>
+<section aria-labelledby="process-title" class="pr pr--static" id="process">
 <div class="pr-in">
+<header class="pr-head">
 <h2 class="pr-title" id="process-title"><span>제작한 과정</span></h2>
-<p class="pr-count" data-step="0"><span><b>19</b>컷 <i class="pr-it">그리고</i> <b>42</b>컷</span></p>
+<p class="pr-count is-on"><span><b>19</b>컷 <i class="pr-it">그리고</i> <b>42</b>컷</span></p>
+</header>
 <ol class="pr-steps">
-<li class="pr-step" data-step="1"><span class="pr-no">01</span><b>기획</b><span class="pr-tools">ChatGPT · Claude</span></li>
-<li class="pr-step" data-step="2"><span class="pr-no">02</span><b>이미지 · 영상</b><span class="pr-tools">GPT Image · Seedance 2.5 · Veo 3.1 · Kling · Runway</span></li>
-<li class="pr-step" data-step="3"><span class="pr-no">03</span><b>소리</b><span class="pr-tools">ElevenLabs · Suno · Mirelo · MMAudio</span></li>
-<li class="pr-step" data-step="4"><span class="pr-no">04</span><b>합성 · 편집</b><span class="pr-tools">After Effects · Premiere Pro</span></li>
+<li class="pr-step is-on"><span class="pr-no">01</span><b>기획</b><span class="pr-tools">ChatGPT · Claude</span></li>
+<li class="pr-step is-on"><span class="pr-no">02</span><b>이미지 · 영상</b><span class="pr-tools">GPT Image · Seedance 2.5 · Veo 3.1 · Kling · Runway</span></li>
+<li class="pr-step is-on"><span class="pr-no">03</span><b>소리</b><span class="pr-tools">ElevenLabs · Suno · Mirelo · MMAudio</span></li>
+<li class="pr-step is-on"><span class="pr-no">04</span><b>합성 · 편집</b><span class="pr-tools">After Effects · Premiere Pro</span></li>
 </ol>
-<div class="pr-notes" data-step="4"><button aria-haspopup="dialog" class="pr-note" data-open-notes="memory" type="button">반찬통 컷별 노트</button><button aria-haspopup="dialog" class="pr-note" data-open-notes="tumgo" type="button">틈GO 컷별 노트</button></div>
+<h3 class="pr-sub">장면 노트</h3>
+<div class="pr-cases">
+<article class="pr-case">
+<div class="mk-compare" data-film="memory" style="--mk:50%">
+<div class="mk-stage" tabindex="0" role="slider" aria-label="도트 프레임과 3D 프레임 비교. 좌우 화살표로 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+<img class="mk-after" src="assets/making/m05-after.webp" alt="2007년 3D 프레임" width="1280" height="720" loading="lazy" decoding="async"/>
+<span class="mk-before"><img src="assets/making/m05-before.webp" alt="1999년 도트 프레임" width="1280" height="720" loading="lazy" decoding="async"/></span>
+<i class="mk-handle" aria-hidden="true"></i><span class="mk-tag mk-tag-l">1999 도트</span><span class="mk-tag mk-tag-r">2007 3D</span>
 </div>
-<p class="pr-progress" aria-hidden="true"><b>00</b> / 04</p>
+</div>
+<p class="pr-case-k">반찬통의 왕복 · 시대 전환</p>
+<dl class="pr-case-d"><dt>결정</dt><dd>도트 프레임과 3D 프레임을 같은 구도로 맞췄습니다.</dd><dt>작업</dt><dd>After Effects에서 도트를 픽셀 단위로 흩었다가 같은 자리의 3D로 모으고, 화면을 4:3에서 16:9로 넓혔습니다.</dd></dl>
+</article>
+<article class="pr-case">
+<div class="mk-compare" data-film="memory" style="--mk:50%">
+<div class="mk-stage" tabindex="0" role="slider" aria-label="합성 전 배경과 타이포 합성 비교. 좌우 화살표로 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+<img class="mk-after" src="assets/making/m18-after.webp" alt="카피와 워드마크를 합성한 엔딩 프레임" width="1280" height="720" loading="lazy" decoding="async"/>
+<span class="mk-before"><img src="assets/making/m18-before.webp" alt="글자 없는 엔딩 배경" width="1280" height="720" loading="lazy" decoding="async"/></span>
+<i class="mk-handle" aria-hidden="true"></i><span class="mk-tag mk-tag-l">합성 전 배경</span><span class="mk-tag mk-tag-r">AE 타이포 합성</span>
+</div>
+</div>
+<p class="pr-case-k">반찬통의 왕복 · 엔딩 카피</p>
+<dl class="pr-case-d"><dt>결정</dt><dd>엔딩 배경은 Seedance로 글자 없이 만들었습니다.</dd><dt>작업</dt><dd>After Effects로 카피 세 줄과 밑줄, 워드마크를 나레이션 박자에 맞춰 올렸습니다. 왼쪽은 페이드 인 중인 프레임이라 조금 어둡습니다.</dd></dl>
+</article>
+<article class="pr-case pr-case--team">
+<p class="pr-case-k">마지막 놀이시간 · 팀 프로젝트</p>
+<dl class="pr-case-d"><dt>역할</dt><dd>총괄 감독으로 최종본의 대부분을 다시 작업했습니다.</dd><dt>결정</dt><dd>강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성했습니다.</dd><dt>작업</dt><dd>오프닝은 지크Cut으로 직접 편집했습니다.</dd></dl>
+<a class="pr-case-go" href="team.html">팀 페이지에서 보기 <span aria-hidden="true">→</span></a>
+</article>
+</div>
+<div class="pr-notes is-on"><p>컷마다 화면·대사·소리를 적은 노트</p><button aria-haspopup="dialog" class="pr-note" data-open-notes="memory" type="button">반찬통 컷별 노트</button><button aria-haspopup="dialog" class="pr-note" data-open-notes="tumgo" type="button">틈GO 컷별 노트</button></div>
 </div>
 </section>
 <!-- 8. 소개 + 푸터 -->
@@ -231,9 +261,10 @@
 <div class="ab-card">
 <div aria-hidden="true" class="ab-ink"><i></i><i></i><i></i><i></i></div>
 <div class="about-statement-clean ab-lines" id="about-title"><p class="asc-row ab-step"><span>개인 작업 두 편은</span></p><p class="asc-row ab-step ab-row2"><span>혼자 만들었습니다.</span></p></div>
-<p class="ab-contact ab-step"><span class="ab-mail" id="about-mail">dkfksem2@gmail.com</span><button class="ab-copy" id="copy-mail" type="button">주소 복사</button></p>
+<p class="ab-contact ab-step"><a class="ab-mail" id="about-mail" href="mailto:dkfksem2@gmail.com">dkfksem2@gmail.com</a><button class="ab-copy" id="copy-mail" type="button">주소 복사</button></p>
+<p class="ab-career ab-step"><span>스튜디오더블유바바 Final·Rendering 팀장 · 11년 8개월</span><span>애니메이션 라이팅·렌더링·합성 · Maya · Redshift · Nuke</span></p>
 </div>
-<nav aria-label="바로가기" class="ab-nav ab-step"><a class="n-memory" data-glide="" href="#cl-memory"><i aria-hidden="true"></i><b>반찬통의 왕복</b><small>1분 23초, 19컷</small></a><a class="n-tumgo" data-glide="" href="#cl-tumgo"><i aria-hidden="true"></i><b>틈GO</b><small>1분, 42컷</small></a><a class="n-process" data-glide="" href="#process"><i aria-hidden="true"></i><b>제작한 과정</b><small>쓴 도구와 순서</small></a><a class="n-team" href="team.html"><span class="tm-halo" aria-hidden="true"></span><span class="tm-aura" aria-hidden="true"></span><i aria-hidden="true"></i><b>팀 프로젝트</b><small>마지막 놀이시간 · 1분 34초</small></a><a class="n-top" data-glide="" href="#top"><i aria-hidden="true"></i><b>맨 위로</b><small>처음 화면</small></a></nav>
+<nav aria-label="바로가기" class="ab-nav ab-step"><a class="n-memory" data-glide="" href="#cl-memory"><i aria-hidden="true"></i><b>반찬통의 왕복</b><small>1분 23초, 19컷</small></a><a class="n-tumgo" data-glide="" href="#tumgo-start"><i aria-hidden="true"></i><b>틈GO</b><small>1분, 42컷</small></a><a class="n-process" data-glide="" href="#process"><i aria-hidden="true"></i><b>제작한 과정</b><small>쓴 도구와 순서</small></a><a class="n-team" href="team.html"><span class="tm-halo" aria-hidden="true"></span><span class="tm-aura" aria-hidden="true"></span><i aria-hidden="true"></i><b>팀 프로젝트</b><small>마지막 놀이시간 · 1분 34초</small></a><a class="n-top" data-glide="" href="#top"><i aria-hidden="true"></i><b>맨 위로</b><small>처음 화면</small></a></nav>
 <footer class="ab-foot">
 <p class="ab-name">정재환 <i>AI 광고 필름</i></p>
 <p class="ab-legal">모두 수업 과제로 만들었습니다. 「반찬통의 왕복」과 틈GO는 혼자, 팀 프로젝트는 팀원과 함께 만들었습니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 틈GO는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://irinamoi.com/" rel="noopener" target="_blank">Irina Moi</a>, <a href="https://www.incroy.com/" rel="noopener" target="_blank">Incroy</a>, <a href="https://abhayrohit.com/" rel="noopener" target="_blank">Abhay Rohit</a>의 사이트를 참고했습니다.</p>
@@ -288,7 +319,7 @@
 </details>
 </div>
 </dialog>
-<script src="assets/team/fx-ink.js" defer></script>
+<script src="assets/team/fx-ink.js?v=14" defer></script>
 <script>
 /* '팀 프로젝트' 칸 검은 잉크 FX (v107) */
 addEventListener('load',function(){try{var t=document.querySelector('.ab-nav .n-team');if(!t||!window.InkFluid)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&c.saveData)return;var ink=window.InkFluid(t,{emit:'edges',timeScale:.5,emitRate:.28,emitForce:.55,inkPerSplat:.28,pointerInk:.16,maxAlpha:.72,curl:6,sheen:.07,densityDissipation:2,particles:30});if(!ink)return;t.classList.add('ink-on');t.addEventListener('pointerenter',function(){ink.puff()});t.addEventListener('focus',function(){ink.puff()});}catch(e){}});
