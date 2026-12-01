@@ -515,7 +515,7 @@ window.WORKS = [
       if(p<1)requestAnimationFrame(step);else stop();
     })(t0);
   }
-  window.__glideTo=glideTo;window.__openFilm=(k,t)=>openFilm(k,t);
+  window.__glideTo=glideTo;window.__openFilm=(k,t,c)=>openFilm(k,t,c);
   $$('a[data-glide]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();glideTo(t)}));
   /* 작품 소개 화면: 들어올 때마다 모션그래픽 재생 */
   const intro=$('.section-intro');
@@ -2328,4 +2328,16 @@ void main(){
  const pairs=[['cl-tumgo','tumgo'],['cl-memory','memory']].map(([a,b])=>[document.getElementById(a),document.getElementById(b)]).filter(p=>p[0]&&p[1]);
  let raf=0;const upd=()=>{raf=0;pairs.forEach(([a,b])=>{const r=a.getBoundingClientRect(),o=b.getBoundingClientRect().top<r.bottom-1;b.classList.toggle('v14-pass',o&&r.top<innerHeight&&r.bottom>innerHeight+1)})};
  const kick=()=>{if(!raf)raf=requestAnimationFrame(upd)};addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);upd();
+})();
+
+/* ==================== v14 — 제작 과정 '이 장면부터 보기' ==================== */
+;(()=>{
+ document.querySelectorAll('[data-film-cut]').forEach(b=>b.addEventListener('click',()=>{
+  const [k,c]=b.dataset.filmCut.split(':');if(!window.__openFilm)return;
+  window.__openFilm(k,'watch',Number(c));
+  const v=document.querySelector('#screening-dialog video');if(!v)return;
+  v.muted=false;const p=v.play();if(p)p.catch(()=>{});            // 누른 동작 안에서 재생(소리 허용)
+  const t=parseFloat(b.dataset.t)||0,go=()=>{try{v.currentTime=t}catch(e){}};   // 영상이 처음 연결될 때는 길이를 안 뒤에 옮긴다
+  v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true});
+ }));
 })();
