@@ -229,7 +229,8 @@
       step(dt); show(); drawParticles(dt);
       raf = requestAnimationFrame(frame);
     }
-    function start() { if (running || !visible) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');   // v14: 움직임 줄이기 설정이면 한 장면만 그리고 멈춘다
+    function start() { if (running || !visible) return; if (calm.matches) { requestAnimationFrame(() => { step(1 / 60); show(); drawParticles(1 / 60); }); return; } running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }, { rootMargin: '80px' }).observe(wrap);
     document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
