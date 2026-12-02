@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 
 /* ----- 화면 전체 질감: 잡음 · 주사선 ----- */
-.grain{position:fixed;inset:-50%;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+.grain{position:fixed;inset:-12%;z-index:70;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
 .scan{position:fixed;inset:0;z-index:69;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.4}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 @media (prefers-reduced-motion: reduce){.grain{animation:none}}
@@ -492,7 +492,7 @@ body.mr .grain{opacity:.035}
 body.mr .scan{opacity:.18;background:repeating-linear-gradient(0deg,rgba(60,140,220,.08) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
 body.mr .hud-pct .meter i{background:var(--holo)}
 body.cr-zone .rec i{background:var(--red);box-shadow:0 0 10px var(--red);animation:rec 1.2s steps(1) infinite}
-.holo-veil{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
+.holo-veil{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none;display:none}
 
 /* 체험: 손전등으로 비추고, 클릭하면 현실로 */
 .exp .stack-in{background:#000}
@@ -565,6 +565,9 @@ body.cr-zone .rec i{background:var(--red);box-shadow:0 0 10px var(--red);animati
 
 /* v8.6 · 완전히 덮인 고정 칸 숨김(뒤에 비쳐 보이는 현상 방지) */
 [data-stack].stk-off{opacity:0;pointer-events:none}   /* v9: visibility 대신 opacity — 화면 읽기 프로그램에서는 그대로 읽히게 */
+/* v12: 덮인 칸은 글자만 남기고 그림·영상·캔버스는 그리지 않는다 — 투명한 채로 계속 합성되던 무거운 화면을 뺀다 */
+[data-stack].stk-off canvas,[data-stack].stk-off video,[data-stack].stk-off img,[data-stack].stk-off .f-media{visibility:hidden}
+[data-stack].stk-off>.stack-in{filter:none!important;transform:none!important}
 
 /* ===== v9 · 덜어내기와 규칙 통일 (대표 효과 = 손전등 · 홀로그램 전환) ===== */
 :root{--t-xl:clamp(58px,8.4vw,156px);--t-l:clamp(42px,5.6vw,104px);--t-m:clamp(30px,3.4vw,58px);--t-s:clamp(22px,2vw,34px)}
@@ -654,7 +657,7 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 .mclip .mine-sub{margin:0 0 8px;color:#9fc6d8;text-transform:none;letter-spacing:.02em}
 .mclip .mine-sub b{color:#fff;font-weight:600}
 .mclip .f-list li{font-size:clamp(13px,.95vw,15px)}
-@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} .mclip .f-list li:nth-child(n+3){display:none} }
+@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} /* v14: 휴대폰에서도 내 담당 항목을 모두 보인다(3번째부터 숨기던 규칙 삭제) */ }
 
 /* 03 제품 & 쿠키: 제품 두 장 + 쿠키 영상 */
 .endc .insets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;max-width:620px}
@@ -1188,10 +1191,10 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  // 파란 복셀 전환(홀로그램 레퍼런스처럼): 화면 한쪽에서 조각난 빛의 경계가 지나간다
  const veil=document.createElement('canvas'); veil.className='holo-veil'; veil.setAttribute('aria-hidden','true'); document.body.appendChild(veil);
  let veilRaf=0;
- function holoVeil(){ cancelAnimationFrame(veilRaf); const dpr=Math.min(devicePixelRatio||1,1.5), W=veil.width=Math.round(innerWidth*dpr), H=veil.height=Math.round(innerHeight*dpr), g=veil.getContext('2d');
+ function holoVeil(){ cancelAnimationFrame(veilRaf); veil.style.display='block'; const dpr=Math.min(devicePixelRatio||1,1.5), W=veil.width=Math.round(innerWidth*dpr), H=veil.height=Math.round(innerHeight*dpr), g=veil.getContext('2d');
    const cs=Math.round(18*dpr), cols=Math.ceil(W/cs), rows=Math.ceil(H/cs), ox=.5*cols, oy=1.1*rows, maxD=Math.hypot(cols,rows*1.1)+4;
    const nz=new Float32Array(cols*rows).map(()=>Math.random()*4); const t0=performance.now(), dur=1100;
-   const step=now=>{ const k=(now-t0)/dur; g.clearRect(0,0,W,H); if(k>=1){ return; }
+   const step=now=>{ const k=(now-t0)/dur; g.clearRect(0,0,W,H); if(k>=1){ veil.style.display='none'; return; }
      const front=k*maxD;
      for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){ const d=Math.hypot(x-ox,(y-oy)*1.1)+nz[y*cols+x]; const e=front-d;
        if(e>-1.6&&e<2.2){ const a=1-Math.abs(e-.3)/2; g.fillStyle=`rgba(${120+Math.random()*80|0},${205+Math.random()*40|0},255,${(a*.55).toFixed(3)})`; g.fillRect(x*cs,y*cs,cs-1,cs-1);
