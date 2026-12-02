@@ -38,7 +38,11 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=13"/>
 
 
-<script defer src="app.js?v=13"></script>
+<link rel="stylesheet" href="home-structure.css?v=2"/>
+<link rel="stylesheet" href="story-objects.css"/>
+<script defer src="home-structure.js?v=2"></script>
+<script defer src="story-objects.js"></script>
+<script defer src="app.js?v=15"></script>
 
 
 
@@ -61,7 +65,7 @@
 
 <svg aria-hidden="true" class="fx-defs" width="0" height="0" style="position:absolute"><filter id="tg-refract" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="0" dy="0" result="ro"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset in="b" dx="0" dy="0" result="bo"/><feBlend in="ro" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter></svg><svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="ab-ink-f" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="6"/></filter></svg><svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="tg-chroma" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence id="tgc-turb" type="fractalNoise" baseFrequency="0.0015 0.09" numOctaves="1" seed="3" result="n"/><feDisplacementMap id="tgc-disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset id="tgc-r" in="r" dx="0" dy="0" result="ro"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset id="tgc-b" in="b" dx="0" dy="0" result="bo"/><feBlend in="ro" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter></svg>
 <p class="tg-keep" aria-hidden="true">틈<b>GO</b></p>
-<main><div class="cl" id="projects">
+<main class="cl portfolio-home" id="projects">
 <section class="cl-hero cl-zone hx" id="hx" data-bg="#141414" data-fg="#e8e6e3" aria-labelledby="portfolio-title">
 <div class="hx-id"><span><b>정재환</b>JEONG JAEHWAN</span><span class="r"><span>AI Film Portfolio</span><span>2026</span></span></div>
 <nav aria-label="작품 바로가기" class="qn" id="qn">
@@ -98,27 +102,74 @@
 <p class="cl-hero-lede">광고 두 편은 기획부터 영상·소리·합성·편집까지 혼자 만들었고, 팀 프로젝트는 총괄 감독을 맡았습니다.</p>
 </div>
 <ul class="hx-films" aria-label="작품 네 편">
-<li class="hx-film hx-film--memory" data-teaser="assets/previews/memory-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-memory.webp" alt="" width="720" height="405" decoding="async" fetchpriority="high"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>반찬통의 왕복</b><small>락앤락 비공식 광고, 1분 23초</small><span class="hx-role">개인 작업 · 기획부터 편집까지 혼자</span></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="memory" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#cl-memory">제작 이야기 <span aria-hidden="true">↓</span></a></span></li>
-<li class="hx-film hx-film--tumgo" data-teaser="assets/previews/tumgo-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-tumgo.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>틈<em>GO</em></b><small>가상 빨래·수선 수거 서비스 광고, 약 1분</small><span class="hx-role">개인 작업 · 기획부터 편집까지 혼자</span></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="tumgo" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#tumgo-start">제작 이야기 <span aria-hidden="true">↓</span></a></span></li>
-<li class="hx-film hx-film--team"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-team.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>마지막 놀이시간</b><small>팀 프로젝트 · Meta Quest 3·3S 비공식 광고, 1분 34초</small><span class="hx-role">3인 팀 · 총괄 감독 · 제품·엔딩·쿠키 기획</span></span><span class="hx-film-a"><a class="hx-watch hx-team" href="team.html" aria-label="팀 프로젝트 〈마지막 놀이시간〉 페이지 보러가기">보러가기 <span aria-hidden="true">→</span></a></span></li>
+<li class="hx-film hx-film--memory" data-teaser="assets/previews/memory-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-memory.webp" alt="" width="720" height="405" decoding="async" fetchpriority="high"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>반찬통의 왕복</b><small>락앤락 비공식 광고, 1분 23초</small><span class="hx-role">개인 작업 · 기획부터 편집까지 혼자</span></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="memory" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#반찬통의 왕복" data-story="memory" aria-haspopup="dialog">제작 이야기</a></span></li>
+<li class="hx-film hx-film--tumgo" data-teaser="assets/previews/tumgo-teaser.mp4"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-tumgo.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>틈<em>GO</em></b><small>가상 빨래·수선 수거 서비스 광고, 약 1분</small><span class="hx-role">개인 작업 · 기획부터 편집까지 혼자</span></span><span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="tumgo" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#틈GO" data-story="tumgo" aria-haspopup="dialog">제작 이야기</a></span></li>
+<li class="hx-film hx-film--team"><span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-team.webp" alt="" width="720" height="405" decoding="async" fetchpriority="auto"/></span><i aria-hidden="true"></i><span class="hx-film-t"><b>마지막 놀이시간</b><small>팀 프로젝트 · Meta Quest 3·3S 비공식 광고, 1분 34초</small><span class="hx-role">3인 팀 · 총괄 감독 · 제품·엔딩·쿠키 기획</span></span><span class="hx-film-a"><a class="hx-watch hx-team" href="team.html" aria-label="팀 프로젝트 〈마지막 놀이시간〉 페이지 보러가기">보러가기 <span aria-hidden="true">→</span></a><a class="hx-jump" href="#마지막 놀이시간" data-story="team" aria-haspopup="dialog">제작 이야기</a></span></li>
 <li class="hx-film hx-film--reel">
   <span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-reel.webp" alt="" width="720" height="405" decoding="async"/></span>
   <i aria-hidden="true"></i>
   <span class="hx-film-t"><b>CG Demo Reel</b><small>스튜디오더블유바바 Final·Rendering · <span class="hx-nowrap">2014–2026</span> · <span class="hx-nowrap">1분 48초</span></small></span>
-  <span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="reel" type="button"><span aria-hidden="true">▶</span> 영상 보기</button></span>
+  <span class="hx-film-a"><button aria-haspopup="dialog" class="hx-watch" data-open="reel" type="button"><span aria-hidden="true">▶</span> 영상 보기</button><a class="hx-jump" href="#CG Demo Reel" data-story="reel" aria-haspopup="dialog">제작 이야기</a></span>
 </li>
 </ul>
 <div class="hx-actions">
-<button class="hx-play" id="hx-play" type="button">게임 시작하기</button>
-<p class="hx-note">조각을 모으면 <b>1999년 소풍</b>과 <b>현우의 원룸</b> 체험이 열립니다. <br/>게임을 하지 않아도 두 작품은 위에서 바로 볼 수 있습니다.</p>
+<button class="hx-play" id="hx-play" type="button" aria-haspopup="dialog" data-story="game">게임 시작하기</button>
+
 </div>
 </div>
 <div class="hx-bar" id="hx-bar" hidden>
 <p class="hx-bar-hint">조각을 끌어 <b class="m">같은 작품의 그릇</b>에 담으세요. 다 담으면 그 작품의 체험이 열립니다.</p>
+<p class="hx-note">조각을 모으면 <b>1999년 소풍</b>과 <b>현우의 원룸</b> 체험이 열립니다. <br/>게임을 하지 않아도 두 작품은 위에서 바로 볼 수 있습니다.</p>
 <div class="hx-bar-act"><button class="hx-back" id="hx-back" type="button">처음 화면</button><a class="hx-skip hx-skip--bar hx-jump" href="#cl-memory">작품 보기 <span aria-hidden="true">↓</span></a></div>
 </div>
 <div class="play-sound"><p>조각 담기 체험 음악 <small>원할 때만 켜세요. 체험을 닫으면 멈춥니다.</small></p><div class="bgm-player-wrap" id="bgm-player-wrap"><button aria-label="체험 음악 켜기" aria-pressed="false" class="bgm-toggle" id="bgm-toggle" type="button"><span class="bgm-text">체험 음악 켜기</span></button><div class="bgm-volume-wrap" id="bgm-volume-wrap"><label for="bgm-volume">음악 크기</label><input aria-label="체험 음악 크기" class="bgm-volume-slider" id="bgm-volume" max="1" min="0" step="0.02" type="range" value="0.5"/><output for="bgm-volume" id="bgm-volume-value">50%</output></div></div></div>
 </section>
+<section class="home-objects" aria-labelledby="objects-title">
+  <div class="home-inner">
+    <h2 id="objects-title">작품 오브젝트</h2>
+    <div class="object-row">
+      <a class="object-link object-lunch" href="#반찬통의 왕복" data-story="memory" aria-haspopup="dialog">
+        <img src="assets/v96/lunch-target.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"/>
+        <span class="object-caption"><small>락앤락 반찬통</small><strong>반찬통의 왕복</strong></span>
+      </a>
+      <a class="object-link object-bag" href="#틈GO" data-story="tumgo" aria-haspopup="dialog">
+        <img src="assets/v96/bag-target.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"/>
+        <span class="object-caption"><small>틈GO 수거 가방</small><strong>틈GO</strong></span>
+      </a>
+    </div>
+  </div>
+</section>
+<section id="about" class="home-contact" aria-labelledby="contact-name">
+  <div class="home-inner">
+    <div class="contact-bio">
+      <h2 id="contact-name">정재환</h2>
+      <p class="contact-career">3D 애니메이션 경력 11년 | 라이팅·렌더링·합성</p>
+      <p>스튜디오더블유바바 Final·Rendering 팀장</p>
+    </div>
+    <div class="contact-actions"><a id="about-mail" href="mailto:dkfksem2@gmail.com">dkfksem2@gmail.com</a><button id="copy-mail" type="button">주소 복사</button></div>
+    <details class="home-credits"><summary>제작 정보·출처</summary><div class="about-statement-clean ab-lines" id="about-title"><p class="asc-row ab-step"><span>개인 작업 두 편은</span></p><p class="asc-row ab-step ab-row2"><span>혼자 만들었습니다.</span></p></div>
+
+<p class="ab-career ab-step"><span>스튜디오더블유바바 Final·Rendering 팀장 · 11년 8개월</span><span>애니메이션 라이팅·렌더링·합성 · Maya · Redshift · Nuke</span></p>
+<nav aria-label="바로가기" class="credits-links"><a class="n-memory" data-glide="" href="#cl-memory"><i aria-hidden="true"></i><b>반찬통의 왕복</b><small>1분 23초, 19컷</small></a><a class="n-tumgo" data-glide="" href="#tumgo-start"><i aria-hidden="true"></i><b>틈GO</b><small>1분, 42컷</small></a><a class="n-process" data-glide="" href="#process"><i aria-hidden="true"></i><b>제작한 과정</b><small>쓴 도구와 순서</small></a><a class="n-team" href="team.html"><span class="tm-halo" aria-hidden="true"></span><span class="tm-aura" aria-hidden="true"></span><i aria-hidden="true"></i><b>팀 프로젝트</b><small>마지막 놀이시간 · 1분 34초</small></a><a class="n-top" data-glide="" href="#top"><i aria-hidden="true"></i><b>맨 위로</b><small>처음 화면</small></a></nav>
+<div class="credits-legal">
+<p class="ab-name">정재환 <i>AI 광고 필름</i></p>
+<p class="ab-legal">모두 수업 과제로 만들었습니다. 「반찬통의 왕복」과 틈GO는 혼자, 팀 프로젝트는 팀원과 함께 만들었습니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 틈GO는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://irinamoi.com/" rel="noopener" target="_blank">Irina Moi</a>, <a href="https://www.incroy.com/" rel="noopener" target="_blank">Incroy</a>, <a href="https://abhayrohit.com/" rel="noopener" target="_blank">Abhay Rohit</a>의 사이트를 참고했습니다.</p>
+</div></details>
+  </div>
+</section>
+</main>
+<dialog id="story-panel" class="home-panel" aria-labelledby="story-panel-title">
+  <header><h2 id="story-panel-title">제작 이야기</h2><button id="story-close" type="button" aria-label="패널 닫기" autofocus>닫기</button></header>
+  <div class="story-viewport"></div>
+</dialog>
+<template id="story-reel">
+  <section class="story-reel" aria-labelledby="reel-story-title">
+    <video controls playsinline preload="none" poster="assets/v109/thumb-reel.webp" aria-label="정재환 CG Demo Reel"></video>
+    <h1 id="reel-story-title">CG Demo Reel</h1>
+    <p>스튜디오더블유바바 Final·Rendering · 2014–2026 · 1분 48초</p>
+  </section>
+</template>
+<template id="story-memory">
 <div class="cl-works">
 <div class="seam seam--down" aria-hidden="true" style="--a:#0e1219;--b:#f0e1c5;--h:30svh"></div>
 <section class="cl-work cl-memory cl-zone" id="cl-memory" data-bg="#efdcab" data-fg="#2c1d12" aria-labelledby="cl-memory-title">
@@ -133,14 +184,13 @@
 <span class="cl-label">락앤락 비공식 광고, 1분 23초</span>
 <h2 class="cl-title" id="cl-memory-title"><span class="row"><span>반찬통의</span></span><span class="row r2"><span>왕복</span></span></h2>
 <p class="cl-sub">엄마가 채워 주던 반찬통을, <i class="cl-it">27년 뒤 아들이 채워 돌려줍니다.</i></p>
-<div class="cl-cta"><button aria-haspopup="dialog" class="cl-btn" data-open="memory" type="button">광고 영상 보기 <span>1분 23초</span></button><a class="cl-link" data-glide="" href="#memory">제작 이야기 ↓</a></div>
+<div class="cl-cta"><button aria-haspopup="dialog" class="cl-btn" data-open="memory" type="button">광고 영상 보기 <span>1분 23초</span></button><a class="cl-link" data-glide="" href="#memory">제작 이야기</a></div>
 <span class="cl-no b">/02</span>
 </div>
 </section>
 
 </div>
 <p class="cl-disclosure">수업 과제로 만든 개인 작업입니다. 락앤락의 공식 광고가 아니고, 틈GO는 실제로 없는 서비스입니다.</p>
-</div>
 <!-- 작품별 제작 이야기 -->
 <div class="seam" aria-hidden="true" style="--a:#f0debf;--b:#6f6052;--h:40svh"></div>
 <section aria-labelledby="memory-title" class="scene-pull scene-pull--plate" data-film="memory" data-kind="plate" id="memory" style="--scene-count:3;--scene-tail:2.1">
@@ -148,6 +198,8 @@
 <div class="pull-copy"><h2 id="memory-title">반찬통의 왕복</h2><output aria-label="장면 연도" class="pull-readout">1999</output>
 <div class="pull-actions"><button aria-haspopup="dialog" class="btn btn--primary" data-open="memory" type="button">광고 영상 보기</button></div></div>
 <div class="pull-items"><figure class="pull-item" data-caption="1999년, 엄마가 싸 준 소풍 도시락" data-value="1999" data-anchor="45.05%,42.18%,10.10%,5.09%"><img alt="1999년 소풍. 엄마가 싸 준 반찬통을 반기는 어린 아들. (도트, #04)" loading="lazy" src="assets/memory-pixel.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/memory-pixel.webp" preload="none" src="assets/loops/memory-1.mp4"></video><figcaption>1999년 소풍. 엄마가 싸 준 반찬통을 반기는 어린 아들. (도트, #04)</figcaption></figure><figure class="pull-item" data-caption="2007년, 당연했던 교실의 점심" data-value="2007" data-anchor="62.84%,40.97%,13.39%,8.80%"><img alt="2007년 교실 점심시간. 엄마의 도시락을 먹는 고등학생 아들. (3D, #06)" loading="lazy" src="assets/memory-3d.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/memory-3d.webp" preload="none" src="assets/loops/memory-2.mp4"></video><figcaption>2007년 교실 점심시간. 엄마의 도시락을 먹는 고등학생 아들. (3D, #06)</figcaption></figure><figure class="pull-item" data-caption="2026년, 처음 채워 돌려준 반찬통" data-value="2026" data-anchor="83.44%,39.26%,16.67%,11.85%"><img alt="2026년 현관. 아들이 직접 채운 반찬통을 엄마에게 건넵니다. (실사, #16)" loading="lazy" src="assets/memory-reality.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/memory-reality.webp" preload="none" src="assets/loops/memory-3.mp4"></video><figcaption>2026년 현관. 아들이 직접 채운 반찬통을 엄마에게 건넵니다. (실사, #16)</figcaption></figure></div><p class="pull-caption"></p><a class="pull-skip" data-glide="" href="#tumgo">다음 작품으로 건너뛰기 ↓</a></div></section>
+</template>
+<template id="story-tumgo">
 <!-- 6. 틈GO -->
 <div class="seam" aria-hidden="true" style="--a:#58483a;--b:#05070f;--h:40svh"></div>
 <section class="tgn" id="cl-tumgo" aria-labelledby="tgn-title">
@@ -167,7 +219,7 @@
 <span class="tgn-label">가상 빨래·수선 수거 서비스 광고, 약 1분</span>
 <h2 class="tgn-title" id="tgn-title">틈<b class="tg-go">GO</b></h2>
 <p class="tgn-sub">문 앞에 두세요. <b>나머지는 틈GO가.</b></p>
-<div class="tgn-cta"><button aria-haspopup="dialog" class="cl-btn tgn-btn" data-open="tumgo" type="button">광고 영상 보기 <span>약 1분</span></button><a class="tgn-link" data-glide="" href="#tumgo">제작 이야기 ↓</a></div>
+<div class="tgn-cta"><button aria-haspopup="dialog" class="cl-btn tgn-btn" data-open="tumgo" type="button">광고 영상 보기 <span>약 1분</span></button><a class="tgn-link" data-glide="" href="#tumgo">제작 이야기</a></div>
 </div>
 <span class="tgn-scroll" aria-hidden="true">스크롤</span>
 </div>
@@ -213,6 +265,8 @@
 <div class="pull-items"><div class="pull-seats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><figure class="pull-item" data-caption="얼룩진 흰 티셔츠를 세탁" data-value="01" data-anchor="64.4%,38.5%,20.5%,8.4%"><img alt="세탁. 산업용 세탁기에서 흰 티셔츠가 회전합니다. (CUT 28)" loading="lazy" src="assets/v910/tumgo-wash.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/v910/tumgo-wash.webp" preload="none" src="assets/v910/tumgo-wash.mp4"></video><span aria-hidden="true" class="pull-cloth"><span>세탁</span></span><figcaption>세탁. 산업용 세탁기에서 흰 티셔츠가 회전합니다. (CUT 28)</figcaption></figure><figure class="pull-item" data-caption="찢어진 청바지를 수선" data-value="02" data-anchor="64.4%,46.0%,20.7%,7.5%"><img alt="수선. 재봉틀로 찢어진 청바지를 수선합니다. (CUT 29)" loading="lazy" src="assets/v910/tumgo-mend.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/v910/tumgo-mend.webp" preload="none" src="assets/v910/tumgo-mend.mp4"></video><span aria-hidden="true" class="pull-cloth"><span>수선</span></span><figcaption>수선. 재봉틀로 찢어진 청바지를 수선합니다. (CUT 29)</figcaption></figure><figure class="pull-item" data-caption="갠 옷을 수거 가방에 다시 포장" data-value="03" data-anchor="64.4%,53.3%,21.0%,7.7%"><img alt="포장. 갠 옷을 가방에 담고 조임끈과 태그로 마무리합니다. (CUT 30–31)" loading="lazy" src="assets/v910/tumgo-pack.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/v910/tumgo-pack.webp" preload="none" src="assets/v910/tumgo-pack.mp4"></video><span aria-hidden="true" class="pull-cloth"><span>포장</span></span><figcaption>포장. 갠 옷을 가방에 담고 조임끈과 태그로 마무리합니다. (CUT 30–31)</figcaption></figure><figure class="pull-item" data-caption="문 앞까지 로봇이 배달" data-value="04" data-anchor="64.4%,60.9%,21.4%,8.2%"><img alt="배달. 문 앞으로 돌아오는 로봇 위로 광고의 마지막 카피가 나타납니다. (CUT 42)" loading="lazy" src="assets/v910/tumgo-return.webp"/><video aria-hidden="true" loop="" muted="" playsinline="" poster="assets/v910/tumgo-return.webp" preload="none" src="assets/v910/tumgo-return.mp4"></video><span aria-hidden="true" class="pull-cloth"><span>배달</span></span><figcaption>배달. 문 앞으로 돌아오는 로봇 위로 광고의 마지막 카피가 나타납니다. (CUT 42)</figcaption></figure></div><p class="pull-caption"></p><a class="pull-skip" data-glide="" href="#process">제작 과정으로 건너뛰기 ↓</a></div></section>
 </div>
 </section>
+</template>
+<template id="story-process">
 <!-- 7. 만드는 과정 -->
 <div class="seam" aria-hidden="true" style="--a:#59371e;--b:#1e1e1e;--h:36svh"></div>
 <section aria-labelledby="process-title" class="pr pr--static" id="process">
@@ -229,7 +283,7 @@
 </ol>
 <h3 class="pr-sub">장면 노트</h3>
 <div class="pr-cases">
-<article class="pr-case pr-case--hero">
+<article class="pr-case pr-case--hero" data-work="memory">
 <div class="pr-pair">
 <figure><img src="assets/making/m17-adult.webp" srcset="assets/making/m17-adult-640.webp 640w, assets/making/m17-adult.webp 1280w" sizes="(max-width: 760px) 46vw, 30vw" alt="현관에서 반찬통을 든 어른 아들과 등을 보인 엄마" width="1280" height="661" loading="lazy" decoding="async"/><figcaption>2026 · 반찬통을 들고 온 아들</figcaption></figure>
 <span class="pr-pair-arrow" aria-hidden="true">→</span>
@@ -242,7 +296,7 @@
 <button class="pr-case-play" type="button" data-film-cut="memory:17" data-t="68.6" aria-haspopup="dialog"><span aria-hidden="true">▶</span> 이 장면부터 보기 <small>1:08</small></button>
 </div>
 </article>
-<article class="pr-case">
+<article class="pr-case" data-work="memory">
 <div class="mk-compare" data-film="memory" style="--mk:50%">
 <div class="mk-stage" tabindex="0" role="slider" aria-label="도트 프레임과 3D 프레임 비교. 좌우 화살표로 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
 <img class="mk-after" src="assets/making/m05-after.webp" alt="2007년 3D 프레임" width="1280" height="720" loading="lazy" decoding="async"/>
@@ -253,7 +307,7 @@
 <p class="pr-case-k">반찬통의 왕복 · 시대 전환</p>
 <dl class="pr-case-d"><dt>결정</dt><dd>도트 프레임과 3D 프레임을 같은 구도로 맞췄습니다.</dd><dt>작업</dt><dd>After Effects에서 도트를 픽셀 단위로 흩었다가 같은 자리의 3D로 모으고, 화면을 4:3에서 16:9로 넓혔습니다.</dd></dl>
 </article>
-<article class="pr-case pr-case--team">
+<article class="pr-case pr-case--team" data-work="team">
 <p class="pr-case-k">마지막 놀이시간 · 팀 프로젝트</p>
 <dl class="pr-case-d"><dt>역할</dt><dd>총괄 감독으로 최종본의 대부분을 다시 작업했습니다.</dd><dt>결정</dt><dd>강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성했습니다.</dd><dt>작업</dt><dd>오프닝은 지크Cut으로 직접 편집했습니다.</dd></dl>
 <a class="pr-case-go" href="team.html">팀 페이지에서 보기 <span aria-hidden="true">→</span></a>
@@ -262,26 +316,8 @@
 <div class="pr-notes is-on"><p>컷마다 화면·대사·소리를 적은 노트</p><button aria-haspopup="dialog" class="pr-note" data-open-notes="memory" type="button">반찬통 컷별 노트</button><button aria-haspopup="dialog" class="pr-note" data-open-notes="tumgo" type="button">틈GO 컷별 노트</button></div>
 </div>
 </section>
-<!-- 8. 소개 + 푸터 -->
-<div class="last-screen"><div class="seam" aria-hidden="true" style="--a:#24201e;--b:#efebe3;--h:46svh"></div>
-<section aria-labelledby="about-title" class="ab" id="about">
-<div class="ab-pin">
-<div class="ab-card">
-<div aria-hidden="true" class="ab-ink"><i></i><i></i><i></i><i></i></div>
-<div class="about-statement-clean ab-lines" id="about-title"><p class="asc-row ab-step"><span>개인 작업 두 편은</span></p><p class="asc-row ab-step ab-row2"><span>혼자 만들었습니다.</span></p></div>
-<p class="ab-contact ab-step"><a class="ab-mail" id="about-mail" href="mailto:dkfksem2@gmail.com">dkfksem2@gmail.com</a><button class="ab-copy" id="copy-mail" type="button">주소 복사</button></p>
-<p class="ab-career ab-step"><span>스튜디오더블유바바 Final·Rendering 팀장 · 11년 8개월</span><span>애니메이션 라이팅·렌더링·합성 · Maya · Redshift · Nuke</span></p>
-</div>
-<nav aria-label="바로가기" class="ab-nav ab-step"><a class="n-memory" data-glide="" href="#cl-memory"><i aria-hidden="true"></i><b>반찬통의 왕복</b><small>1분 23초, 19컷</small></a><a class="n-tumgo" data-glide="" href="#tumgo-start"><i aria-hidden="true"></i><b>틈GO</b><small>1분, 42컷</small></a><a class="n-process" data-glide="" href="#process"><i aria-hidden="true"></i><b>제작한 과정</b><small>쓴 도구와 순서</small></a><a class="n-team" href="team.html"><span class="tm-halo" aria-hidden="true"></span><span class="tm-aura" aria-hidden="true"></span><i aria-hidden="true"></i><b>팀 프로젝트</b><small>마지막 놀이시간 · 1분 34초</small></a><a class="n-top" data-glide="" href="#top"><i aria-hidden="true"></i><b>맨 위로</b><small>처음 화면</small></a></nav>
-<footer class="ab-foot">
-<p class="ab-name">정재환 <i>AI 광고 필름</i></p>
-<p class="ab-legal">모두 수업 과제로 만들었습니다. 「반찬통의 왕복」과 틈GO는 혼자, 팀 프로젝트는 팀원과 함께 만들었습니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 틈GO는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://irinamoi.com/" rel="noopener" target="_blank">Irina Moi</a>, <a href="https://www.incroy.com/" rel="noopener" target="_blank">Incroy</a>, <a href="https://abhayrohit.com/" rel="noopener" target="_blank">Abhay Rohit</a>의 사이트를 참고했습니다.</p>
-</footer>
-</div>
-</section>
+</template>
 
-</div>
-</main>
 <div aria-hidden="true" class="layout-guide" hidden="" id="layout-guide"><span class="g-out"></span><span class="g-in"></span><em>1920 × 950, 콘텐츠 1440 (안쪽 1280), G 키로 끄기</em></div>
 <dialog aria-labelledby="vh-done-title" class="vh-done" id="vh-done">
 <div class="vd-card" id="vh-done-card">
@@ -327,6 +363,7 @@
 </details>
 </div>
 </dialog>
+
 <script src="assets/team/fx-ink.js?v=14" defer></script>
 <script>
 /* '팀 프로젝트' 칸 검은 잉크 FX (v107) */

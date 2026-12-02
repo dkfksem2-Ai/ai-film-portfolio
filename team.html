@@ -57,6 +57,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hud-tl{left:16px;top:12px}.hud-tr{right:16px;top:12px}.hud-br{right:16px;bottom:12px}
 .hud a,.hud button{pointer-events:auto}
 .hud .lab{color:var(--ink);opacity:.82}
+.hud:has(.hud-nav a[href="#mine"].on) #hud-where,
+.hud-nav a[href="#mine"] span,
+#t-mine .f-head > span:first-child{text-transform:none}
 .hud a.lab:hover{opacity:1}
 .rec{display:inline-flex;align-items:center;gap:8px}
 .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:rec 1.2s steps(1) infinite}
@@ -273,7 +276,7 @@ main{position:relative}
   .lift .f-shade,.mclip .f-shade{background:linear-gradient(0deg,rgba(5,5,4,.98) 0%,rgba(5,5,4,.88) 40%,transparent 64%)}
 }
 
-/* ----- 내 담당 ----- */
+/* ----- Role Position ----- */
 .mclip .f-media>video{background:#000}
 .mclip .f-shade{background:linear-gradient(0deg,rgba(5,5,4,.94) 0%,rgba(5,5,4,.5) 34%,transparent 60%),linear-gradient(90deg,rgba(5,5,4,.6),transparent 52%)}
 .f-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:42em;counter-reset:n}
@@ -419,7 +422,7 @@ figcaption.lab{margin-top:10px;color:var(--faint)}
 .why .src{margin-top:40px;color:var(--faint)}
 @media (max-width: 900px){.wrow,.wrow:nth-child(even){grid-template-columns:1fr}.wrow:nth-child(even) .wcopy{order:0}.wimgs.n3{grid-template-columns:1fr 1fr 1fr}}
 
-/* ----- 팀 프로젝트 팀원들 ----- */
+/* ----- 소환송 ----- */
 .credits{position:relative;z-index:30;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding:0 var(--pad) clamp(80px,12vh,140px)}
 .cr-bg{position:absolute;inset:0}
 .cr-bg img{width:100%;height:100%;object-fit:cover;transform:scale(var(--cz,1.12));filter:brightness(.52) saturate(.65)}
@@ -428,11 +431,9 @@ figcaption.lab{margin-top:10px;color:var(--faint)}
 .team{list-style:none;margin:46px 0 0;padding:30px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid var(--line)}
 .team li{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .team li.in{opacity:1;transform:none}
-.team li .lab{display:block;margin-bottom:12px}
 .team li .hh{margin:0 0 14px}
 .team li ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .team li ul li{opacity:1;transform:none;font:600 13.5px/1 var(--ui);color:var(--ink);border:1px solid var(--line);background:rgba(0,0,0,.35);padding:9px 12px}
-.team li.me>.lab{color:var(--red)}
 @media (max-width: 900px){.team{grid-template-columns:1fr;gap:18px;margin-top:26px}.credits{padding-top:calc(var(--hud) + 80px);align-items:flex-start}.credits .hh.l{font-size:44px}}
 
 .foot{position:relative;z-index:30;background:#050505;border-top:1px solid var(--line);padding:26px var(--pad) 70px}
@@ -652,12 +653,12 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
   .film-facts div:last-child{display:none}
 }
 
-/* 03 내 담당: 소개 문단과 엔딩 연출을 한 칸에 */
+/* 03 Role Position: 소개 문단과 엔딩 연출을 한 칸에 */
 .mclip .mine-intro{max-width:34em;margin:14px 0 16px;color:#e6eef2}
 .mclip .mine-sub{margin:0 0 8px;color:#9fc6d8;text-transform:none;letter-spacing:.02em}
 .mclip .mine-sub b{color:#fff;font-weight:600}
 .mclip .f-list li{font-size:clamp(13px,.95vw,15px)}
-@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} /* v14: 휴대폰에서도 내 담당 항목을 모두 보인다(3번째부터 숨기던 규칙 삭제) */ }
+@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} /* v14: 휴대폰에서도 Role Position 항목을 모두 보인다(3번째부터 숨기던 규칙 삭제) */ }
 
 /* 03 제품 & 쿠키: 제품 두 장 + 쿠키 영상 */
 .endc .insets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;max-width:620px}
@@ -677,6 +678,7 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 .cast-track{display:block;height:auto;transform:none!important;will-change:auto}
 .cast-prog{display:none}
 .cast-head{max-width:640px;margin-bottom:20px}
+.cast-head .hg::after{left:min(var(--hp),calc(100% - 2px))}
 .cast-head .txt{margin-top:14px}
 .cast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
 .cast .cp{width:auto;height:auto;overflow:hidden;border:1px solid rgba(110,205,255,.22);background:rgba(8,14,18,.72);border-radius:4px;display:flex;flex-direction:column}
@@ -762,7 +764,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   <nav class="hud-nav" aria-label="페이지 안 이동">
     <a class="lab" href="#film"><b>01</b><span>본편</span></a>
     <a class="lab" href="#reveal"><b>02</b><span>반전</span></a>
-    <a class="lab" href="#mine"><b>03</b><span>내 담당</span></a>
+    <a class="lab" href="#mine"><b>03</b><span>Role Position</span></a>
     <a class="lab" href="#process"><b>04</b><span>체험</span></a>
     <a class="lab" href="#cast"><b>05</b><span>등장인물</span></a>
     <a class="lab" href="#why"><b>06</b><span>왜 Quest 3·3S</span></a>
@@ -828,7 +830,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
     <div class="cr-bg" id="cr-bg"></div>
     <div class="wrap">
       <p class="lab"><span class="dot"></span>07 · 팀 소환송</p>
-      <h2 class="hh l" id="h-credits">팀 프로젝트 팀원들</h2><p class="en">Team · TEAM 소환송, D조 우정망가</p>
+      <h2 class="hh l" id="h-credits">소환송</h2><p class="en">Team · TEAM 소환송, D조 우정망가</p>
       <ul class="team" id="t-credits"></ul>
     </div>
   </section>
@@ -1039,14 +1041,14 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    }
  }
 
- // ---------- 03 내 담당 (소개 + 엔딩 연출 한 칸 · 제품과 쿠키 한 칸) ----------
+ // ---------- 03 Role Position (소개 + 엔딩 연출 한 칸 · 제품과 쿠키 한 칸) ----------
  const mine=(D.mine||[]).filter(m=>m.kind!=='credits'), MI=D.mineIntro||{}, COOK=(D.mine||[]).find(m=>m.kind==='credits');
  const EC=(D.process||[]).find(x=>x.kind==='endcard');
  $('t-mine').innerHTML=mine.map((m,i)=>`<section class="mclip zmr" data-stack aria-labelledby="h-mine"><div class="stack-in">
      <div class="f-media"><video muted playsinline preload="none" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="${esc(m.title)}"></video></div><div class="f-shade"></div>
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
-     <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 내 담당</span><span>${esc(MI.span||m.tag||'')}</span></p>
-       <h2 class="hg l" id="h-mine">내 담당</h2><p class="en">My Part — lead director · ending, product &amp; cookie</p>
+     <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · Role Position</span><span>${esc(MI.span||m.tag||'')}</span></p>
+       <h2 class="hg l" id="h-mine">Role Position</h2><p class="en">My Part — lead director · ending, product &amp; cookie</p>
        <p class="txt mine-intro">${esc(MI.text||'')}</p>
        <p class="lab mine-sub"><b>${esc(m.title)}</b> · ${esc(m.tag||'')}</p>
        <ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
@@ -1055,7 +1057,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    +(EC?(()=>{ const H=EC.holoClip;
      const ov=H?((!motion||isSafari)?`<img class="holo-ov" src="${esc(H.still)}.webp" alt="화면 속으로 한 걸음" decoding="async" loading="lazy"/>`:`<video class="holo-ov" muted playsinline preload="none" src="${esc(H.webm)}" data-hold="${H.hold||2.5}" aria-label="화면 속으로 한 걸음"></video>`):'';
      return `<section class="fx endc kin zmr" data-stack aria-label="${esc(EC.title)}"><div class="stack-in"><div class="f-media">${pic(EC.main,EC.main.caption,'100vw')}${ov}</div><div class="f-shade"></div><span class="lab f-tag">${esc(EC.main.caption)}</span>
-       <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 내 담당 · 제품 &amp; 쿠키</span><span>${esc(EC.label||'')}</span></p><h3 class="hg m">${esc(EC.title)}</h3><p class="en">Product last, the copy as a hologram</p><p class="txt">${keyify(EC.text,EC.keys)}</p>
+       <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · Role Position · 제품 &amp; 쿠키</span><span>${esc(EC.label||'')}</span></p><h3 class="hg m">${esc(EC.title)}</h3><p class="en">Product last, the copy as a hologram</p><p class="txt">${keyify(EC.text,EC.keys)}</p>
          <div class="insets">${(EC.side||[]).map(m=>fig(m,'200px')).join('')}${COOK?`<figure class="cookie"><div class="fig-img"><video muted loop playsinline preload="none" poster="${esc(COOK.poster)}.webp" src="${esc(COOK.mp4)}" aria-label="쿠키 장면"></video></div><figcaption class="lab">${esc(COOK.label||'')}</figcaption></figure>`:''}</div></div></div></section>`; })():'');
  const playOnce=(sec,v,onEnd)=>{ v.loop=false; const st=sec.querySelector('.st'), bar=sec.querySelector('.clip-bar');
    const set=s=>{ if(st) st.textContent=s; sec.classList.toggle('hold',s!=='재생 중'); };
@@ -1158,7 +1160,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
  // ---------- 07 팀원 ----------
  if(D.creditsBg) $('cr-bg').innerHTML=pic(D.creditsBg,'','100vw');
- $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><span class="lab">${p.me?'이 페이지 · 정재환':'팀원'}</span><h3 class="hh l">${esc(p.name)}</h3><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
+ $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><h3 class="hh l">${esc(p.name)}</h3><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
 
  // ---------- 제목 떨림(SVG 잡음 씨앗을 계속 바꾼다) · 제목 등장 · 사건 파일 등장 ----------
  if(motion){ const turb=$('hh-turb'); let sd=1; setInterval(()=>{ if(document.hidden) return; sd=sd%5+1; turb.setAttribute('seed',sd); },1400); }  // v9: 제목 질감 떨림을 0.12초 → 1.4초 간격으로
@@ -1181,7 +1183,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  // ---------- 스크롤: 쌓이고 접히는 칸 · 가로 등장인물 · HUD ----------
  const stacks=$$('main [data-stack]').filter(el=>!el.hidden);
  const layout=()=>{ const vh=innerHeight; stacks.forEach((el,i)=>{ el.style.zIndex=String(i+1); el.style.top=motion?Math.min(0,vh-el.offsetHeight)+'px':''; }); castLayout(); };
- const secs=[['film','01','본편'],['reveal','02','반전'],['mine','03','내 담당'],['process','04','체험'],['cast','05','등장인물'],['why','06','왜 Quest 3·3S'],['credits','07','팀원']].map(([id,n,l])=>[id,n,l,$(id)]);
+ const secs=[['film','01','본편'],['reveal','02','반전'],['mine','03','Role Position'],['process','04','체험'],['cast','05','등장인물'],['why','06','왜 Quest 3·3S'],['credits','07','팀원']].map(([id,n,l])=>[id,n,l,$(id)]);
  const links=$$('.hud-nav a'), crBg=$('cr-bg'), credits=document.querySelector('.credits'), castProg=document.querySelector('.cast-prog');
  // 각 칸을 덮으며 올라오는 다음 칸(등장인물 · '왜' 칸 포함, 문서 순서대로)
  const flow=[...stacks,castSec,$('why-sec')].sort((a,b)=>(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);

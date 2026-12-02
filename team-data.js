@@ -78,7 +78,7 @@ window.TEAM = {
            virtual: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png' } }
   },
 
-  // ---------- 내 담당 ----------
+  // ---------- Role Position ----------
   mineIntro: {
     bg: { img: 'assets/team/ending-hand-first', w: 1920 }, span: '1:05 – 1:34',
     text: '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다. 강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 지크Cut으로 오프닝을 직접 편집했습니다. 아래는 그중 엔딩 연출과 편집을 보여주는 대표 사례입니다.'

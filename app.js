@@ -171,7 +171,7 @@ window.WORKS = [
   if(unlock){W.filter(w=>w.collect).forEach(w=>{const a=el('article',`vu-panel keep-motion row-${w.tone}`);a.dataset.film=w.id;if(w.font)a.style.setProperty('--work-font',w.font);a.setAttribute('aria-label',`${w.title} 열림`);
     a.innerHTML=`<button type="button" class="vu-media" data-open="${w.id}" aria-label="${esc(w.title)} 광고 영상 보기"><video muted loop playsinline preload="none" poster="${esc(w.poster)}" data-src="${esc(w.teaser||'')}"></video></button>
       <h2 class="vu-title">${esc(w.title)}</h2><p class="vu-line">${esc(w.line)}</p>
-      <div class="vu-actions">${w.play?`<a class="btn vu-try" data-film="${w.id}" href="${esc(w.play.href)}"><span class="vu-try-label">${esc(w.play.label.replace(' (새 화면)',''))}</span><span class="vu-try-arrow" aria-hidden="true">→</span></a>`:''}<button type="button" class="btn btn--secondary vu-film" data-open="${w.id}">광고 영상 보기</button><a class="btn btn--secondary" href="#${esc(w.id)}" data-glide>제작 이야기 ↓</a><button type="button" class="btn--text vu-again">다시 담기</button></div>`;unlock.append(a)})}
+      <div class="vu-actions">${w.play?`<a class="btn vu-try" data-film="${w.id}" href="${esc(w.play.href)}"><span class="vu-try-label">${esc(w.play.label.replace(' (새 화면)',''))}</span><span class="vu-try-arrow" aria-hidden="true">→</span></a>`:''}<button type="button" class="btn btn--secondary vu-film" data-open="${w.id}">광고 영상 보기</button><a class="btn btn--secondary" href="#${esc(w.id)}" data-glide>제작 이야기</a><button type="button" class="btn--text vu-again">다시 담기</button></div>`;unlock.append(a)})}
   // 첫 화면: 작품 목록과 들어가 보기 링크
   const list=document.getElementById('vh-films');
   if(list){W.forEach(w=>{const li=el("li","vh-film keep-motion");li.dataset.tone=w.tone;li.dataset.film=w.id;
@@ -1022,9 +1022,11 @@ window.WORKS = [
 ;(()=>{
   const slider=document.getElementById('bgm-volume'),value=document.getElementById('bgm-volume-value');
   const showVolume=()=>{value.textContent=Math.round(Number(slider.value)*100)+'%';};
-  slider.addEventListener('input',showVolume);
-  document.getElementById('bgm-toggle').addEventListener('click',()=>setTimeout(showVolume,0));
-  showVolume();
+  if(slider && value){
+    slider.addEventListener('input',showVolume);
+    document.getElementById('bgm-toggle')?.addEventListener('click',()=>setTimeout(showVolume,0));
+    showVolume();
+  }
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   document.querySelectorAll('.feature-media').forEach(button=>{
     const video=button.querySelector('video');
@@ -1180,7 +1182,7 @@ window.WORKS = [
  addEventListener('pagehide',()=>{setTimeout(()=>{document.querySelectorAll('.tv-go').forEach(t=>t.remove())},1500)});
 
  /* ---------- 소개 커피 장면: skip ---------- */
- if(about){
+ if(about?.querySelector('.ab-pin')){
   const pin=about.querySelector('.ab-pin'),foot=about.querySelector('.ab-foot');
   const btn=document.createElement('button');btn.type='button';btn.className='ab-skip';
   btn.innerHTML='skip <span aria-hidden="true">›</span>';btn.setAttribute('aria-label','소개 애니메이션 건너뛰기');
@@ -1462,7 +1464,7 @@ window.WORKS = [
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"]');if(!a)return;
   const eaten=[...document.querySelectorAll('.vh-word.is-eaten')].map(w=>({film:w.dataset.film,word:w.dataset.word}));
-  ss.set('pf-return',JSON.stringify({y:scrollY,open:pg.open,eaten,t:Date.now()}));
+  ss.set('pf-return',JSON.stringify({y:scrollY,open:pg.open,eaten,t:Date.now(),panel:document.documentElement.dataset.work,hostY:window.frameElement ? window.parent.scrollY : scrollY}));
  },true);
 
  addEventListener('pageshow',e=>{if(e.persisted){ss.del('pf-return');ss.del('pf-return-now')}});
@@ -1470,7 +1472,10 @@ window.WORKS = [
  const params=new URLSearchParams(location.search);
  const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
  const raw=ss.get('pf-return');
- const now=ss.get('pf-return-now');ss.del('pf-return-now');
+ const now=ss.get('pf-return-now');
+ // A restored game panel owns its own collected pieces.
+ if(!window.frameElement && raw){try{if(JSON.parse(raw).panel==='game')return}catch{}}
+ ss.del('pf-return-now');
  if(raw&&(now||params.has('return')||navType==='back_forward')){
   let st=null;try{st=JSON.parse(raw)}catch(e){}
   ss.del('pf-return');
@@ -1510,6 +1515,10 @@ window.WORKS = [
  const bgm=document.getElementById('site-bgm');
  function fadeBgm(ms){if(!bgm||bgm.paused)return;const v0=bgm.volume,t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/ms);bgm.volume=Math.max(0,v0*(1-p));if(p<1)requestAnimationFrame(step);else bgm.pause()};requestAnimationFrame(step)}
 
+ function visitExperience(href){
+  const owner=window.frameElement?.closest('#story-panel') ? window.parent : window;
+  owner.location.assign(href);
+ }
  function goPicnic(a,href){
   const r=a.getBoundingClientRect(),ov=document.createElement('div'),box=document.createElement('div');
   ov.className='go-overlay';box.className='go-box';ov.append(box);document.body.append(ov);
@@ -1519,21 +1528,21 @@ window.WORKS = [
    const d=Math.hypot(innerWidth,innerHeight);
    Object.assign(box.style,{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'});
   }));
-  setTimeout(()=>{location.href=href},880);
+  setTimeout(()=>visitExperience(href),880);
  }
  function goRoom(href){
   const ov=document.createElement('div');ov.className='go-overlay';
   ov.innerHTML='<div class="go-scan"></div><div class="go-beam"><span>TUMGO SCAN · 현우의 원룸으로 이동</span></div>';
   document.body.append(ov);sfxScan();fadeBgm(900);
   requestAnimationFrame(()=>{ov.querySelector('.go-scan').classList.add('is-run');ov.querySelector('.go-beam').classList.add('is-run')});
-  setTimeout(()=>{location.href=href},1200);
+  setTimeout(()=>visitExperience(href),1200);
  }
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"]');if(!a)return;
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();
   const href=a.getAttribute('href');
-  if(reduce.matches){location.href=href;return}
+  if(reduce.matches){visitExperience(href);return}
   if(href.startsWith('room'))goRoom(href);else goPicnic(a,href);
  },true);
  // 뒤로 가기로 돌아왔을 때 전환 막이 남아 있지 않게
@@ -2050,6 +2059,7 @@ void main(){
  const pin=sec.querySelector('.tgn-pin'),bg=sec.querySelector('.tgn-bg'),bgImg=sec.querySelector('.tgn-bg-img'),hero=sec.querySelector('.tgn-hero');
  const bgOff=sec.querySelector('.tgn-bg-off'),capA=sec.querySelector('.tgn-cap--a'),capB=sec.querySelector('.tgn-cap--b'),copy=sec.querySelector('.tgn-copy'),cue=sec.querySelector('.tgn-scroll');
  const phs=[...sec.querySelectorAll('.tgn-ph')],svg=sec.querySelector('.tgn-lines');
+ const hasBag=!!pin.querySelector('.tumgo-bag');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(v,a,b)=>clamp((v-a)/(b-a)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
  bg.append(hero);                                   // 주인공은 배경과 함께 움직이고, 흐림은 배경 그림에만
@@ -2116,8 +2126,9 @@ void main(){
    L.g.style.opacity=(k*(1-pT*.35)).toFixed(3);
   });
   // 4. 제목
-  copy.style.opacity=pT.toFixed(3);copy.style.transform=`translate3d(0,${(30*(1-pT)).toFixed(1)}px,0)`;
-  copy.inert=pT<.5;
+  const titleProgress=hasBag?1:pT;
+  copy.style.opacity=titleProgress.toFixed(3);copy.style.transform=`translate3d(0,${(30*(1-titleProgress)).toFixed(1)}px,0)`;
+  copy.inert=titleProgress<.5;
   if(visible&&(Math.abs(target-cur)>.3||pF>0||s>A[1]-320||(lampT0>=0&&now-lampT0<700)))raf=requestAnimationFrame(frame);
  }
  const kick=()=>{measure();if(visible&&!raf)raf=requestAnimationFrame(frame)};
@@ -2139,7 +2150,7 @@ void main(){
 
  /* ================= 1. 반찬통 사진 낙하 ================= */
  const mem=document.getElementById('cl-memory');
- if(mem){
+ if(mem && !mem.hasAttribute('data-click-story')){
   const figs=[...mem.querySelectorAll('.cl-ph')],collage=mem.querySelector('.cl-collage');
   const tilt=[-2.2,1.6,-1.2,2.1,-1.6,1.2];
   const S=figs.map((f,i)=>({f,i,y:0,v:0,rot:0,on:false,hide:0,init:false}));
@@ -2303,6 +2314,7 @@ void main(){
  const curtain=document.createElement('div');curtain.className='pf-curtain';curtain.setAttribute('aria-hidden','true');document.body.append(curtain);
  let busy=false;
  document.addEventListener('click',e=>{
+  if(e.defaultPrevented)return;
   const a=e.target.closest('.ab-nav a[href^="#"], .qn a[href^="#"], a.hx-jump[href^="#"]');if(!a||busy)return;
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();

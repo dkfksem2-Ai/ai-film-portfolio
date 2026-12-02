@@ -1,0 +1,300 @@
+(() => {
+  'use strict';
+
+  const works = {
+    memory: '반찬통의 왕복',
+    tumgo: '틈GO',
+    team: '마지막 놀이시간',
+    reel: 'CG Demo Reel',
+    game: '장면 조각 담기'
+  };
+  const sequence = ['memory', 'tumgo', 'team', 'reel'];
+  const aliases = {
+    '#cl-memory': 'memory', '#memory': 'memory', '#process': 'memory',
+    '#cl-tumgo': 'tumgo', '#tumgo-start': 'tumgo', '#tumgo': 'tumgo', '#tumgo-journey': 'tumgo'
+  };
+  const main = document.querySelector('main');
+  const panel = document.getElementById('story-panel');
+  const url = new URL(location.href);
+  const content = name => document.getElementById('story-' + name).content.cloneNode(true);
+
+  function workFromHash(hash) {
+    let title;
+    try { title = decodeURIComponent(hash.slice(1)); } catch { return null; }
+    return Object.keys(works).find(key => works[key] === title) || null;
+  }
+
+  function publicURL(work) {
+    const address = new URL(location.href);
+    address.searchParams.delete('story');
+    address.hash = works[work];
+    return address;
+  }
+
+  function frameAction(type, detail) {
+    window.frameElement.dispatchEvent(new CustomEvent(type, {bubbles: true, detail}));
+  }
+
+  function mountCredits(work) {
+    const process = content('process');
+    process.querySelectorAll('[data-work]').forEach(el => {
+      if (el.dataset.work !== work) el.remove();
+    });
+    if (work === 'team') {
+      process.querySelectorAll('.pr-count,.pr-steps,.pr-notes,.seam').forEach(el => el.remove());
+    } else {
+      process.querySelectorAll('[data-open-notes]').forEach(el => {
+        if (el.dataset.openNotes !== work) el.remove();
+      });
+    }
+    if (!process.querySelector('.pr-case')) process.querySelector('.pr-sub')?.remove();
+    main.append(process);
+  }
+
+  function mountStory(work) {
+    const teamCard = work === 'team' ? main.querySelector('.hx-film--team') : null;
+    main.className = 'story-content';
+    main.removeAttribute('id');
+    main.replaceChildren();
+    if (work === 'reel') {
+      main.append(content(work));
+      document.addEventListener('DOMContentLoaded', () => {
+        main.querySelector('video').src = window.PORTFOLIO_VIDEO_URLS.reel;
+      }, {once: true});
+    } else {
+      if (teamCard) {
+        const header = document.createElement('header');
+        header.className = 'story-team-intro';
+        const thumb = teamCard.querySelector('.hx-thumb img');
+        const text = document.createElement('div');
+        const title = document.createElement('h1');
+        title.textContent = works.team;
+        const meta = document.createElement('p');
+        meta.textContent = teamCard.querySelector('.hx-film-t small').textContent;
+        text.append(title, meta);
+        header.append(thumb, text);
+        main.append(header);
+      }
+      if (work !== 'team') {
+        const story = content(work);
+        if (work === 'memory') {
+          story.querySelector('#cl-memory').classList.add('is-in');
+          const wrap = document.createElement('div');
+          wrap.className = 'cl';
+          wrap.append(story.querySelector('.cl-works'), story.querySelector('.cl-disclosure'));
+          main.append(wrap);
+        }
+        main.append(story);
+      }
+      mountCredits(work);
+    }
+
+    const next = sequence[(sequence.indexOf(work) + 1) % sequence.length];
+    const nav = document.createElement('nav');
+    nav.className = 'story-footer';
+    nav.setAttribute('aria-label', '작품 이동');
+    const link = document.createElement('a');
+    link.href = publicURL(next);
+    link.target = '_top';
+    link.dataset.story = next;
+    link.setAttribute('aria-label', '다음 작품 ' + works[next]);
+    const caption = document.createElement('small');
+    caption.textContent = '다음 작품 →';
+    const title = document.createElement('strong');
+    title.textContent = works[next];
+    link.append(caption, title);
+    nav.append(link);
+    main.append(nav);
+    main.querySelectorAll('a[href="team.html"]').forEach(a => {
+      a.href = './team.html';
+      a.target = '_top';
+    });
+  }
+
+  function mountGame() {
+    const hero = document.getElementById('hx');
+    main.replaceChildren(hero);
+    main.classList.add('game-content');
+    hero.querySelector('#qn').remove();
+    window.__hxPlayPending = true;
+    document.addEventListener('click', e => {
+      const back = e.target.closest('#hx-back');
+      const word = e.target.closest('.vh-word[data-film]');
+      if (!back && (!word || word.dataset.justDragged)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (back) frameAction('story-close');
+      else frameAction('story-navigate', word.dataset.film);
+    }, true);
+  }
+
+  const frameWork = url.searchParams.get('story');
+  // A bookmarked iframe URL opens the normal page, with the same shareable fragment.
+  if (Object.hasOwn(works, frameWork) && !window.frameElement) {
+    location.replace(publicURL(frameWork));
+    return;
+  }
+  if (window.frameElement && Object.hasOwn(works, frameWork)) {
+    document.documentElement.classList.add('story-document');
+    document.documentElement.dataset.work = frameWork;
+    document.title = works[frameWork];
+    if (frameWork === 'game') mountGame();
+    else mountStory(frameWork);
+    panel.remove();
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      frameAction('story-close');
+    }, true);
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest('a');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      const name = link.dataset.story || (aliases[href] && !document.getElementById(href.slice(1)) && aliases[href]);
+      if (!name) return;
+      e.preventDefault();
+      e.stopPropagation();
+      frameAction('story-navigate', name);
+    }, true);
+    return;
+  }
+
+  // Only the game frame needs to construct and animate the eleven collectible pieces.
+  main.querySelectorAll('#vh-words,#vh-bins,#vh-unlock').forEach(el => el.remove());
+  let currentWork = null;
+  let opener = null;
+  let originY = 0;
+  let priorRestoration;
+  let pendingAnchor = '';
+  let returningGame = false;
+  const viewport = panel.querySelector('.story-viewport');
+  const closeButton = document.getElementById('story-close');
+
+  function clearFrame() {
+    const frame = viewport.querySelector('iframe');
+    frame?.contentDocument?.querySelectorAll('video,audio').forEach(media => media.pause());
+    viewport.replaceChildren();
+  }
+
+  function show(work) {
+    if (currentWork === work) return;
+    if (!panel.open) {
+      originY = window.scrollY;
+      priorRestoration = history.scrollRestoration;
+      history.scrollRestoration = 'manual';
+      panel.showModal();
+    }
+    currentWork = work;
+    const title = work === 'game' ? works[work] : works[work] + ' 제작 이야기';
+    panel.querySelector('h2').textContent = title;
+    panel.dataset.work = work;
+    const frame = document.createElement('iframe');
+    frame.title = title;
+    const address = new URL(location.pathname, location.origin);
+    address.searchParams.set('story', work);
+    if (returningGame && work === 'game') {
+      address.searchParams.set('return', '1');
+      returningGame = false;
+    }
+    address.hash = pendingAnchor;
+    pendingAnchor = '';
+    frame.src = address.href;
+    clearFrame();
+    viewport.append(frame);
+    closeButton.focus({preventScroll: true});
+    window.scrollTo({top: originY, behavior: 'instant'});
+  }
+
+  function hide() {
+    if (!panel.open) return;
+    currentWork = null;
+    panel.close();
+    clearFrame();
+    opener?.focus({preventScroll: true});
+    window.scrollTo({top: originY, behavior: 'instant'});
+    history.scrollRestoration = priorRestoration;
+    opener = null;
+  }
+
+  function sync() {
+    const work = workFromHash(location.hash);
+    if (work) show(work);
+    else hide();
+  }
+
+  function navigate(work, trigger, anchor = '') {
+    if (!Object.hasOwn(works, work)) return;
+    pendingAnchor = anchor;
+    if (!panel.open) {
+      opener = trigger;
+      history.pushState({...history.state, storyEntry: true}, '', publicURL(work));
+    } else {
+      // A visit to several works is one panel visit. Back returns to the main.
+      history.replaceState(history.state, '', publicURL(work));
+    }
+    show(work);
+  }
+
+  function requestClose() {
+    if (!panel.open) return;
+    if (history.state?.storyEntry) {
+      history.back();
+    } else {
+      const address = new URL(location.href);
+      address.hash = '';
+      history.replaceState(history.state, '', address);
+      hide();
+    }
+  }
+
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const trigger = e.target.closest('a,button[data-story]');
+    if (!trigger) return;
+    const href = trigger.getAttribute('href');
+    const work = trigger.dataset.story || aliases[href];
+    if (!work) return;
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(work, trigger, href === '#process' ? href : '');
+  }, true);
+  panel.addEventListener('story-navigate', e => navigate(e.detail, null));
+  panel.addEventListener('story-close', requestClose);
+  closeButton.addEventListener('click', requestClose);
+  panel.addEventListener('cancel', e => { e.preventDefault(); requestClose(); });
+
+  function outside(e) {
+    const r = panel.getBoundingClientRect();
+    return e.target === panel && (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom);
+  }
+  let pressedOutside = false;
+  panel.addEventListener('pointerdown', e => { pressedOutside = outside(e); });
+  panel.addEventListener('click', e => { if (pressedOutside && outside(e)) requestClose(); pressedOutside = false; });
+  window.addEventListener('popstate', sync);
+  window.addEventListener('hashchange', sync);
+  // The two original game experiences can return via browser Back or their own exit link.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('pf-return') || 'null');
+    const fromExperience = url.searchParams.has('return') || sessionStorage.getItem('pf-return-now') ||
+      performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    if (fromExperience && saved?.panel === 'game' && Date.now() - saved.t < 21600000 && !url.searchParams.has('play')) {
+      returningGame = true;
+      const address = publicURL('game');
+      address.searchParams.delete('return');
+      history.replaceState(history.state, '', address);
+      window.scrollTo({top: saved.hostY || 0, behavior: 'instant'});
+    }
+  } catch {}
+  // A bookmarked work must also have a home entry immediately behind the panel.
+  const initialWork = workFromHash(location.hash);
+  if (initialWork && !history.state?.storyEntry) {
+    const home = new URL(location.href);
+    home.hash = '';
+    history.replaceState(history.state, '', home);
+    history.pushState({...history.state, storyEntry: true}, '', publicURL(initialWork));
+  }
+  sync();
+})();
