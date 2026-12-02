@@ -4217,15 +4217,15 @@ html.pf-cover::after { content: ""; position: fixed; inset: 0; z-index: 9999; ba
 .hx-id .r span + span::before { content: ""; display: inline-block; width: 18px; height: 1px; background: #ffffff40; vertical-align: middle; margin-right: 18px; }
 .hx.is-playing .hx-id { opacity: 0; transition: opacity .3s; }
 
-/* 2 · 작품 카드 세 장 */
-.hx-films { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; width: min(1120px, 94vw) !important; gap: clamp(10px, 1vw, 14px) !important; counter-reset: film; }
+/* 2 · 작품 카드 */
+.hx-films { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; width: min(1280px, 94vw) !important; gap: clamp(10px, 1vw, 14px) !important; counter-reset: film; }
 .hx-film, .hx-film--team { counter-increment: film; grid-column: auto !important; position: relative; isolation: isolate; overflow: hidden;
   display: grid !important; grid-template-columns: 1fr !important; grid-template-rows: auto auto 1fr !important; gap: 0 !important; align-content: start;
   padding: 0 !important; border-radius: 14px !important;
   background: #101318 !important; border: 1px solid #ffffff1f !important; box-shadow: 0 18px 40px -24px #000 !important;
   transition: border-color .3s, transform .3s cubic-bezier(.2,.7,.2,1); }
 .hx-film::before, .hx-film--team::before { content: none !important; display: none !important; }
-.hx-film--memory { --acc: #f2dfad; } .hx-film--tumgo { --acc: #22c55e; } .hx-film--team { --acc: #ff4d4f; }
+.hx-film--memory { --acc: #f2dfad; } .hx-film--tumgo { --acc: #22c55e; } .hx-film--team { --acc: #ff4d4f; } .hx-film--reel { --acc: #76d9e5; }
 .hx-thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0a0c0f; }
 .hx-thumb img, .hx-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .hx-thumb img { transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .3s; }
@@ -4243,6 +4243,8 @@ html.pf-cover::after { content: ""; position: fixed; inset: 0; z-index: 9999; ba
 .hx-film-t b { font-size: clamp(19px, 1.45vw, 25px) !important; }
 .hx-film-t small { font-size: clamp(12.5px, .84vw, 14px) !important; color: #9aa4a1 !important; }
 .hx-film-a { grid-column: 1 / -1 !important; align-self: end; display: flex; align-items: center; gap: 16px !important; margin: 12px 18px 16px; }
+
+.hx-nowrap { white-space: nowrap; }
 
 /* 3 · 버튼 통일 */
 .hx-watch, .hx-film--tumgo .hx-watch, .hx-film--team .hx-watch {
@@ -4270,20 +4272,21 @@ html.pf-cover::after { content: ""; position: fixed; inset: 0; z-index: 9999; ba
 .hx:not(.is-playing) #vh-bins { opacity: .5; }
 .hx-gate .cl-hero-lede { color: #b9c1be !important; }
 
+@media (min-width: 761px) and (max-width: 960px) {
+  .hx-films { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: min(720px, 94vw) !important; }
+}
+
 /* 휴대폰 */
 @media (max-width: 760px) {
   .hx-id { font-size: 10px; letter-spacing: .12em; top: 14px; left: 16px; right: 16px; }
   .hx-id b { font-size: 13px; margin-right: 6px; }
   .hx-id .r span:first-child { display: none; }
   .hx-gate { padding-top: 56px !important; justify-content: safe center !important; align-content: safe center !important; }
-  .hx-films { grid-template-columns: 1fr !important; width: min(100%, 400px) !important; gap: 8px !important; }
-  .hx-film, .hx-film--team { grid-template-columns: 112px 1fr !important; grid-template-rows: auto auto !important; }
-  .hx-thumb { grid-row: 1 / span 2; aspect-ratio: auto; height: 100%; min-height: 92px; }
-  .hx-thumb::after { inset: 0 0 0 auto; width: 30%; height: auto; background: linear-gradient(270deg, #101318, transparent); }
-  .hx-film-t { padding: 12px 14px 0; }
+  .hx-films { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: min(100%, 640px) !important; gap: 8px !important; }
+  .hx-film-t { padding: 10px 10px 0; overflow-wrap: anywhere; }
   .hx-film-t::before { margin-bottom: 6px; font-size: 11px; }
   .hx-film > i { top: 16px; right: 16px; }
-  .hx-film-a { margin: 8px 14px 12px; gap: 12px !important; }
+  .hx-film-a { margin: 8px 10px 12px; gap: 8px !important; }
   .hx-watch, .hx-film--tumgo .hx-watch, .hx-film--team .hx-watch { padding: 9px 14px !important; font-size: 13.5px !important; }
   .hx-jump { font-size: 13.5px !important; }
 }

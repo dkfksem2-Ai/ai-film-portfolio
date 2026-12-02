@@ -4,7 +4,8 @@ window.__noSnap=true;   /* v14: 자동 이동 끔(남은 확인 코드도 이 �
 /* ==================== video-config.js ==================== */
 ;window.PORTFOLIO_VIDEO_URLS = {
   memory: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/04.%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC%20%EC%97%90%EC%85%8B%20%ED%94%84%EB%A1%9C%EB%8D%95%EC%85%98-%EC%A0%95%EC%9E%AC%ED%99%98.mp4",
-  tumgo: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/01.AI%20%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C%26%EA%B4%91%EA%B3%A0%20%EC%9C%A4%EB%A6%AC%20%EC%A0%95%EC%9E%AC%ED%99%98_Final.mp4"
+  tumgo: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/01.AI%20%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C%26%EA%B4%91%EA%B3%A0%20%EC%9C%A4%EB%A6%AC%20%EC%A0%95%EC%9E%AC%ED%99%98_Final.mp4",
+  reel: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/JAE-HWAN_JUNG_CG_SHOWREEL_2026_1080p_Demo_REEL_v3.mp4"
 };
 
 
@@ -201,13 +202,14 @@ window.WORKS = [
   document.documentElement.classList.add('js');
   const projectData = {
     memory: {name:'반찬통의 왕복', number:'FILM 01 / THE RETURN',cuts: MEMORY_CUTS, duration:82.8, color:'#96a7c6', note:'1999 도트 → 2007 3D → 2026 실사. 시대가 바뀌어도 반찬통은 화면의 같은 자리에 두었고, 잠그는 소리는 칩튠에서 실제 녹음으로 바꿔 갔습니다.'},
-    tumgo: {name:'틈GO (TUMGO)', number:'FILM 02 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'}
+    tumgo: {name:'틈GO (TUMGO)', number:'FILM 02 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'},
+    reel: {name:'CG Demo Reel',cuts:[]}
   };
   let currentFilm='memory', currentCut=0;
   // Public film URLs are configured in video-config.js (never put a Blob token here).
   const configured=window.PORTFOLIO_VIDEO_URLS||{};
-  const publishedVideoSources={memory:configured.memory||'',tumgo:configured.tumgo||''};
-  const videoState={memory:{url:publishedVideoSources.memory||null,name:'최종 영상'},tumgo:{url:publishedVideoSources.tumgo||null,name:'최종 영상'}};
+  const publishedVideoSources={memory:configured.memory||'',tumgo:configured.tumgo||'',reel:configured.reel||''};
+  const videoState={memory:{url:publishedVideoSources.memory||null,name:'최종 영상'},tumgo:{url:publishedVideoSources.tumgo||null,name:'최종 영상'},reel:{url:publishedVideoSources.reel||null,name:'CG Demo Reel'}};
   const dialog=$('#screening-dialog'),video=$('#screen-video');
   const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`};
   const escapeHTML = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -402,6 +404,12 @@ window.WORKS = [
       synopsis:'늦은 퇴근길 계단에서 처음 마주친 배송 로봇. 빨래와 수선할 옷을 문 앞에 내놓으면 로봇이 가져갔다가 다시 가져다주는 가상의 서비스 광고다.',
       meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획 보조','ChatGPT, Claude'],['이미지','GPT Image, Nano Banana, Gemini (캐릭터·로봇·공간 기준 이미지)'],['영상','Google Flow (Veo 3.1), Kling (잡기·들기 같은 접촉 동작), Runway'],['소리','ElevenLabs (김현우 1인칭 나레이션), Suno (음악), 후반 효과음'],['편집·합성','After Effects (로봇 합성, UI·자막), Premiere Pro (편집, 색, 믹스)']],
       chapters:null
+    },
+    reel:{
+      number:'네 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
+      poster:'assets/v109/thumb-reel.webp',
+      logline:'스튜디오더블유바바 Final·Rendering · 2014–2026 · 1분 48초',
+      meta:[], chapters:null
     }
   };
   const chapEl=$('#sc-chapters');
@@ -435,6 +443,8 @@ window.WORKS = [
   function renderCuts(){
     const p=projectData[currentFilm],f=filmInfo[currentFilm],list=$('#sc-cut-list');list.replaceChildren();
     const timed=!!f.chapters;
+    $('#sc-cuts').hidden=p.cuts.length===0;
+    if(!p.cuts.length)return;
     p.cuts.forEach(c=>{
       const li=document.createElement('li');
       li.innerHTML=`<button type="button"${timed?'':' disabled'}><span class="sc-cut-time">${timed?fmtShort(c.start):''}</span><span class="sc-cut-no">${escapeHTML(c.cut)}</span><span class="sc-cut-body"><strong>${escapeHTML(c.title)}</strong><small>${escapeHTML(c.visual)}</small></span></button>`;
@@ -447,7 +457,8 @@ window.WORKS = [
   function renderInfo(){
     const f=filmInfo[currentFilm];
     $('#sc-number').textContent=f.number;$('#sc-title').textContent=projectData[currentFilm].name;
-    $('#sc-logline').textContent=f.logline;$('#sc-synopsis').textContent=f.synopsis;
+    $('#sc-logline').textContent=f.logline;$('#sc-synopsis').textContent=f.synopsis||'';
+    $('#sc-synopsis').hidden=!f.synopsis;$('#sc-meta').hidden=!f.meta.length;
     $('#sc-next-label').textContent=f.nextLabel;$('#sc-poster-img').src=f.poster;video.poster=f.poster;
     $('#sc-meta').innerHTML=f.meta.map(([k,v])=>`<div><dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd></div>`).join('');
     dialog.dataset.film=currentFilm;
@@ -458,6 +469,7 @@ window.WORKS = [
     video.pause();
     if(!state.url){video.removeAttribute('src');video.load();video.hidden=true;$('#sc-poster').hidden=false;statusEl.textContent='영상 준비 중입니다';return}
     $('#sc-poster').hidden=false;statusEl.textContent='영상을 불러오는 중입니다';
+    video.preload=currentFilm==='reel'?'none':'metadata';
     video.src=state.url;video.load();
     video.onloadeddata=()=>{video.hidden=false;$('#sc-poster').hidden=true;};
     video.onerror=()=>{
