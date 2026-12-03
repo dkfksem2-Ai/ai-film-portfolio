@@ -68,7 +68,7 @@
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       raf = requestAnimationFrame(frame);
     }
-    function start() { if (running || !visible) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+    function start() { if (document.hidden || running || !visible || (cfg.enabled && !cfg.enabled())) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(host);
     document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });

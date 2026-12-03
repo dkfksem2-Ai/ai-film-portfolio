@@ -5,6 +5,7 @@ window.__noSnap=true;   /* v14: 자동 이동 끔(남은 확인 코드도 이 �
 ;window.PORTFOLIO_VIDEO_URLS = {
   memory: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/04.%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC%20%EC%97%90%EC%85%8B%20%ED%94%84%EB%A1%9C%EB%8D%95%EC%85%98-%EC%A0%95%EC%9E%AC%ED%99%98.mp4",
   tumgo: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/01.AI%20%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C%26%EA%B4%91%EA%B3%A0%20%EC%9C%A4%EB%A6%AC%20%EC%A0%95%EC%9E%AC%ED%99%98_Final.mp4",
+  team: "assets/team/bisanggu-final-1080p.mp4",
   reel: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/JAE-HWAN_JUNG_CG_SHOWREEL_2026_1080p_Demo_REEL_v3.mp4"
 };
 
@@ -120,10 +121,10 @@ window.WORKS = [
     ],
     font: '"Pretendard Variable", Pretendard, sans-serif',
     collect: { box: 'bag', icon: 'assets/v96/bag-target.webp', name: '틈GO 수거 가방', hint: '틈GO 오브젝트를 담아 주세요', wrong: '이건 수거 가방에 안 들어가요', done: '수거 신청 완료', text: '현우의 원룸에서 빨래 다섯 개를 찾아 수거를 맡겨 보세요.' },
-    kind: '가상의 빨래·수선 수거 서비스 광고', runtime: '약 1분', cuts: '42컷 기획',
+    kind: '가상의 빨래·수선 수거 서비스 광고', runtime: '약 1분', cuts: '42컷',
     line: '늦은 퇴근길 계단에서 처음 마주친 배송 로봇.',
     navMeta: ['문 앞의 로봇', '약 1분'],
-    facts: [['무엇', '가상의 빨래·수선 수거 서비스 광고'], ['주인공', '김현우, 31세, 촬영 현장 스태프'], ['길이', '약 1분, 42컷 기획']],
+    facts: [['무엇', '가상의 빨래·수선 수거 서비스 광고'], ['주인공', '김현우, 31세, 촬영 현장 스태프'], ['길이', '약 1분, 42컷']],
     teaser: 'assets/previews/tumgo-teaser.mp4', poster: 'assets/tumgo-cover.webp',
     play: { href: 'room.html', label: '현우방 체험하러 가기 (새 화면)', note: '빨래를 모아 문 앞에 두기', thumb: 'assets/tumgo-life.webp' },
     scenes: [['assets/tumgo-cover.webp', '계단에서의 조우'], ['assets/tumgo-life.webp', '밀린 빨래 앞의 고민'], ['assets/tumgo-hallway.webp', '문 앞에서의 수거']]
@@ -171,7 +172,7 @@ window.WORKS = [
   if(unlock){W.filter(w=>w.collect).forEach(w=>{const a=el('article',`vu-panel keep-motion row-${w.tone}`);a.dataset.film=w.id;if(w.font)a.style.setProperty('--work-font',w.font);a.setAttribute('aria-label',`${w.title} 열림`);
     a.innerHTML=`<button type="button" class="vu-media" data-open="${w.id}" aria-label="${esc(w.title)} 광고 영상 보기"><video muted loop playsinline preload="none" poster="${esc(w.poster)}" data-src="${esc(w.teaser||'')}"></video></button>
       <h2 class="vu-title">${esc(w.title)}</h2><p class="vu-line">${esc(w.line)}</p>
-      <div class="vu-actions">${w.play?`<a class="btn vu-try" data-film="${w.id}" href="${esc(w.play.href)}"><span class="vu-try-label">${esc(w.play.label.replace(' (새 화면)',''))}</span><span class="vu-try-arrow" aria-hidden="true">→</span></a>`:''}<button type="button" class="btn btn--secondary vu-film" data-open="${w.id}">광고 영상 보기</button><a class="btn btn--secondary" href="#${esc(w.id)}" data-glide>제작 이야기 ↓</a><button type="button" class="btn--text vu-again">다시 담기</button></div>`;unlock.append(a)})}
+      <div class="vu-actions">${w.play?`<a class="btn vu-try" data-film="${w.id}" href="${esc(w.play.href)}"><span class="vu-try-label">${esc(w.play.label.replace(' (새 화면)',''))}</span><span class="vu-try-arrow" aria-hidden="true">→</span></a>`:''}<button type="button" class="btn btn--secondary vu-film" data-open="${w.id}">광고 영상 보기</button><a class="btn btn--secondary" href="#${esc(w.id)}" data-glide>제작 이야기</a><button type="button" class="btn--text vu-again">다시 담기</button></div>`;unlock.append(a)})}
   // 첫 화면: 작품 목록과 들어가 보기 링크
   const list=document.getElementById('vh-films');
   if(list){W.forEach(w=>{const li=el("li","vh-film keep-motion");li.dataset.tone=w.tone;li.dataset.film=w.id;
@@ -201,15 +202,17 @@ window.WORKS = [
   const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
   const projectData = {
-    memory: {name:'반찬통의 왕복', number:'FILM 01 / THE RETURN',cuts: MEMORY_CUTS, duration:82.8, color:'#96a7c6', note:'1999 도트 → 2007 3D → 2026 실사. 시대가 바뀌어도 반찬통은 화면의 같은 자리에 두었고, 잠그는 소리는 칩튠에서 실제 녹음으로 바꿔 갔습니다.'},
-    tumgo: {name:'틈GO (TUMGO)', number:'FILM 02 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'},
+    memory: {name:'반찬통의 왕복', number:'FILM 02 / THE RETURN',cuts: MEMORY_CUTS, duration:82.8, color:'#96a7c6', note:'1999 도트 → 2007 3D → 2026 실사. 시대가 바뀌어도 반찬통은 화면의 같은 자리에 두었고, 잠그는 소리는 칩튠에서 실제 녹음으로 바꿔 갔습니다.'},
+    tumgo: {name:'틈GO (TUMGO)', number:'FILM 03 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'},
+    team: {name:'비상구',cuts:[]},
     reel: {name:'CG Demo Reel',cuts:[]}
   };
   let currentFilm='memory', currentCut=0;
   // Public film URLs are configured in video-config.js (never put a Blob token here).
   const configured=window.PORTFOLIO_VIDEO_URLS||{};
-  const publishedVideoSources={memory:configured.memory||'',tumgo:configured.tumgo||'',reel:configured.reel||''};
-  const videoState={memory:{url:publishedVideoSources.memory||null,name:'최종 영상'},tumgo:{url:publishedVideoSources.tumgo||null,name:'최종 영상'},reel:{url:publishedVideoSources.reel||null,name:'CG Demo Reel'}};
+  const videoState = Object.fromEntries(Object.keys(projectData).map(key => [
+    key, {url: configured[key] || null, name: projectData[key].name}
+  ]));
   const dialog=$('#screening-dialog'),video=$('#screen-video');
   const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`};
   const escapeHTML = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -390,23 +393,29 @@ window.WORKS = [
   /* ===== Screening room (V5.2): one film, one player, quiet details ===== */
   const filmInfo={
     memory:{
-      number:'첫 번째 작품', next:'tumgo', nextLabel:'틈GO 광고 영상 보기',
+      number:'두 번째 작품', next:'tumgo', nextLabel:'틈GO 광고 영상 보기',
       poster:'assets/memory-cover.webp',
       logline:'엄마가 채워 보내던 반찬통이, 27년 만에 아들의 손으로 채워져 돌아온다.',
       synopsis:'1999년은 도트, 2007년은 3D, 2026년은 실사로 만들었다. 그림은 바뀌어도 반찬통은 같은 통이다. 엄마가 채우던 그 통을 마지막에는 아들이 채워서 돌려준다.',
-      meta:[['형식','브랜드 필름 (락앤락 비공식, 교육용)'],['러닝타임','1분 23초'],['제작','2026, 기획·연출·편집 정재환'],['기획 보조','ChatGPT, Claude'],['이미지','GPT Image (컷별 시작·끝 프레임, 도트 원화)'],['영상','Seedance 2.5'],['소리','ElevenLabs v3 (대사·나레이션), Suno (음악), Mirelo, MMAudio·ComfyUI (효과음)'],['편집·합성','After Effects (도트 애니메이션, 전환, 타이포), Photoshop (도트 원화 정리), Premiere Pro (편집, 색, 믹스)']],
+      meta:[['형식','브랜드 필름 (락앤락 비공식, 교육용)'],['러닝타임','1분 23초'],['제작','2026, 기획·연출·편집 정재환'],['기획','장면·대사·소리를 적은 제작 기준서 13쪽'],['이미지','GPT Image'],['영상','Seedance 2.5'],['소리','ElevenLabs v3 (대사·나레이션), Suno (음악), Mirelo (효과음)'],['편집·합성','After Effects (도트 애니메이션, 전환, 타이포), Photoshop (도트 원화 정리), Premiere Pro (편집, 색, 믹스)']],
       chapters:[['고지',0,3],['1999 기억',3,19.2],['전환',19.2,26.5],['2007 성장',26.5,47.6],['전환',47.6,50.4],['2026 현실',50.4,75.6],['엔딩',75.6,82.8]]
     },
     tumgo:{
-      number:'두 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
+      number:'세 번째 작품', next:'team', nextLabel:'비상구 영상 보기',
       poster:'assets/tumgo-cover.webp',
       logline:'문 앞에 두세요. 나머지는 틈GO가.',
       synopsis:'늦은 퇴근길 계단에서 처음 마주친 배송 로봇. 빨래와 수선할 옷을 문 앞에 내놓으면 로봇이 가져갔다가 다시 가져다주는 가상의 서비스 광고다.',
-      meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획 보조','ChatGPT, Claude'],['이미지','GPT Image, Nano Banana, Gemini (캐릭터·로봇·공간 기준 이미지)'],['영상','Google Flow (Veo 3.1), Kling (잡기·들기 같은 접촉 동작), Runway'],['소리','ElevenLabs (김현우 1인칭 나레이션), Suno (음악), 후반 효과음'],['편집·합성','After Effects (로봇 합성, UI·자막), Premiere Pro (편집, 색, 믹스)']],
+      meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획','GPT · 시나리오와 콘티'],['영상','Google Flow (Veo 3.1) · Kling · Seedance, 스마트워치 장면은 Runway'],['소리','ElevenLabs · 내레이션 소스'],['편집·합성','Premiere Pro · 요일 자막 마스크와 수동 트래킹']],
       chapters:null
     },
+    team:{
+      number:'네 번째 작품', next:'reel', nextLabel:'CG Demo Reel 영상 보기',
+      poster:'assets/team/poster.webp',
+      logline:'3인 팀 프로젝트 · Meta Quest 3·3S 비공식 광고 · 1분 34초',
+      meta:[], chapters:null
+    },
     reel:{
-      number:'네 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
+      number:'첫 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
       poster:'assets/v109/thumb-reel.webp',
       logline:'스튜디오더블유바바 Final·Rendering · 2014–2026 · 1분 48초',
       meta:[], chapters:null
@@ -540,11 +549,13 @@ window.WORKS = [
 
   /* ABOUT: 이메일 복사 */
   const copyBtn=$('#copy-mail');
+  let copyReset;
   if(copyBtn)copyBtn.addEventListener('click',async()=>{
     const mail=$('#about-mail').textContent.trim();
     try{await navigator.clipboard.writeText(mail);copyBtn.textContent='복사됨';}
     catch(e){const r=document.createRange();r.selectNodeContents($('#about-mail'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);copyBtn.textContent='선택됨 · Ctrl+C';}
-    setTimeout(()=>copyBtn.textContent='주소 복사',1800);
+    clearTimeout(copyReset);
+    copyReset=setTimeout(()=>copyBtn.textContent='주소 복사',1600);
   });
   /* 구간 표시: 스크롤 옆에 현재 위치 */
   const rail=$('#sec-rail');
@@ -1022,9 +1033,11 @@ window.WORKS = [
 ;(()=>{
   const slider=document.getElementById('bgm-volume'),value=document.getElementById('bgm-volume-value');
   const showVolume=()=>{value.textContent=Math.round(Number(slider.value)*100)+'%';};
-  slider.addEventListener('input',showVolume);
-  document.getElementById('bgm-toggle').addEventListener('click',()=>setTimeout(showVolume,0));
-  showVolume();
+  if(slider && value){
+    slider.addEventListener('input',showVolume);
+    document.getElementById('bgm-toggle')?.addEventListener('click',()=>setTimeout(showVolume,0));
+    showVolume();
+  }
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   document.querySelectorAll('.feature-media').forEach(button=>{
     const video=button.querySelector('video');
@@ -1136,7 +1149,7 @@ window.WORKS = [
   ss.set('pf-tv','1');
   const src=a.closest('.hx-film,.ab-nav a')||a, box=(src.querySelector('.hx-thumb')||src).getBoundingClientRect();
   const tv=document.createElement('div');tv.className='tv-go';tv.setAttribute('aria-hidden','true');
-  tv.innerHTML='<i class="tv-img"></i><i class="tv-scan"></i><span class="tv-rec">● REC&nbsp;&nbsp;CAM 01 · 해바라기 유치원</span>';
+  tv.innerHTML='<i class="tv-img"></i><i class="tv-scan"></i><span class="tv-rec">● REC&nbsp;&nbsp;CAM 01 · 해바라기 놀이학교</span>';
   const W=innerWidth,H=innerHeight;
   tv.style.setProperty('--t',Math.max(0,box.top)+'px');tv.style.setProperty('--l',Math.max(0,box.left)+'px');
   tv.style.setProperty('--r',Math.max(0,W-box.right)+'px');tv.style.setProperty('--b',Math.max(0,H-box.bottom)+'px');
@@ -1180,7 +1193,7 @@ window.WORKS = [
  addEventListener('pagehide',()=>{setTimeout(()=>{document.querySelectorAll('.tv-go').forEach(t=>t.remove())},1500)});
 
  /* ---------- 소개 커피 장면: skip ---------- */
- if(about){
+ if(about?.querySelector('.ab-pin')){
   const pin=about.querySelector('.ab-pin'),foot=about.querySelector('.ab-foot');
   const btn=document.createElement('button');btn.type='button';btn.className='ab-skip';
   btn.innerHTML='skip <span aria-hidden="true">›</span>';btn.setAttribute('aria-label','소개 애니메이션 건너뛰기');
@@ -1462,7 +1475,7 @@ window.WORKS = [
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"]');if(!a)return;
   const eaten=[...document.querySelectorAll('.vh-word.is-eaten')].map(w=>({film:w.dataset.film,word:w.dataset.word}));
-  ss.set('pf-return',JSON.stringify({y:scrollY,open:pg.open,eaten,t:Date.now()}));
+  ss.set('pf-return',JSON.stringify({y:scrollY,open:pg.open,eaten,t:Date.now(),panel:document.documentElement.dataset.work,hostY:window.frameElement ? window.parent.scrollY : scrollY}));
  },true);
 
  addEventListener('pageshow',e=>{if(e.persisted){ss.del('pf-return');ss.del('pf-return-now')}});
@@ -1470,7 +1483,10 @@ window.WORKS = [
  const params=new URLSearchParams(location.search);
  const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
  const raw=ss.get('pf-return');
- const now=ss.get('pf-return-now');ss.del('pf-return-now');
+ const now=ss.get('pf-return-now');
+ // A restored game panel owns its own collected pieces.
+ if(!window.frameElement && raw){try{if(JSON.parse(raw).panel==='game')return}catch{}}
+ ss.del('pf-return-now');
  if(raw&&(now||params.has('return')||navType==='back_forward')){
   let st=null;try{st=JSON.parse(raw)}catch(e){}
   ss.del('pf-return');
@@ -1510,6 +1526,10 @@ window.WORKS = [
  const bgm=document.getElementById('site-bgm');
  function fadeBgm(ms){if(!bgm||bgm.paused)return;const v0=bgm.volume,t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/ms);bgm.volume=Math.max(0,v0*(1-p));if(p<1)requestAnimationFrame(step);else bgm.pause()};requestAnimationFrame(step)}
 
+ function visitExperience(href){
+  const owner=window.frameElement?.closest('#story-panel') ? window.parent : window;
+  owner.location.assign(href);
+ }
  function goPicnic(a,href){
   const r=a.getBoundingClientRect(),ov=document.createElement('div'),box=document.createElement('div');
   ov.className='go-overlay';box.className='go-box';ov.append(box);document.body.append(ov);
@@ -1519,21 +1539,21 @@ window.WORKS = [
    const d=Math.hypot(innerWidth,innerHeight);
    Object.assign(box.style,{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'});
   }));
-  setTimeout(()=>{location.href=href},880);
+  setTimeout(()=>visitExperience(href),880);
  }
  function goRoom(href){
   const ov=document.createElement('div');ov.className='go-overlay';
   ov.innerHTML='<div class="go-scan"></div><div class="go-beam"><span>TUMGO SCAN · 현우의 원룸으로 이동</span></div>';
   document.body.append(ov);sfxScan();fadeBgm(900);
   requestAnimationFrame(()=>{ov.querySelector('.go-scan').classList.add('is-run');ov.querySelector('.go-beam').classList.add('is-run')});
-  setTimeout(()=>{location.href=href},1200);
+  setTimeout(()=>visitExperience(href),1200);
  }
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"]');if(!a)return;
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();
   const href=a.getAttribute('href');
-  if(reduce.matches){location.href=href;return}
+  if(reduce.matches){visitExperience(href);return}
   if(href.startsWith('room'))goRoom(href);else goPicnic(a,href);
  },true);
  // 뒤로 가기로 돌아왔을 때 전환 막이 남아 있지 않게
@@ -1615,29 +1635,7 @@ window.WORKS = [
 })();
 
 
-/* ==================== v919.js ==================== */
-;/* V9.19 — 제작한 과정: 화면을 고정한 채 스크롤 위치로 한 단계씩 바꾼다 */
-(()=>{
- 'use strict';
- const sec=document.getElementById('process');if(!sec||!sec.classList.contains('pr')||sec.classList.contains('pr--static'))return;   /* v14: 제작 과정은 고정 무대 없이 한 화면에 모두 보인다 */
- const pin=sec.querySelector('.pr-pin'),bg=[...sec.querySelectorAll('.pr-bg img')],count=sec.querySelector('.pr-count'),steps=[...sec.querySelectorAll('.pr-step')],notes=sec.querySelector('.pr-notes'),prog=sec.querySelector('.pr-progress b');
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let cur=-1;
- function set(k){if(k===cur)return;cur=k;
-  bg.forEach((im,i)=>im.classList.toggle('is-on',i===k));
-  count.classList.toggle('is-on',k===0);
-  steps.forEach((st,i)=>{st.classList.toggle('is-on',i+1===k);st.classList.toggle('is-past',i+1<k)});
-  notes.classList.toggle('is-on',k===steps.length);
-  if(prog)prog.textContent=String(k).padStart(2,'0');
- }
- function frame(){
-  if(reduce.matches){set(0);steps.forEach(s=>s.classList.add('is-on'));notes.classList.add('is-on');return}
-  const r=sec.getBoundingClientRect(),span=Math.max(1,sec.offsetHeight-pin.offsetHeight);
-  const p=Math.max(0,Math.min(.9999,-r.top/span));set(Math.floor(p*(steps.length+1)));
- }
- let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;frame()})}},{passive:true});
- addEventListener('resize',frame);frame();
-})();
+
 
 
 /* ==================== v920.js ==================== */
@@ -1664,33 +1662,7 @@ window.WORKS = [
 ;/* V9.21 — 제작 과정 숫자 카운트, 소개 카드: 물방울 낙하 → 파문 → 우유에 에스프레소처럼 번져 젖은 천 카드가 된다 */
 (()=>{
  'use strict';
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
- /* ---------- 19컷 그리고 42컷: 보일 때 0부터 센다 ---------- */
- const sec=document.getElementById('process'),count=sec&&sec.querySelector('.pr-count');
- if(count){
-  const nums=[...count.querySelectorAll('b')].map(b=>({b,to:parseInt(b.textContent,10)||0}));
-  let played=false,raf=0;
-  const show=k=>nums.forEach(n=>n.b.textContent=String(Math.round(n.to*k)));
-  function play(){
-   if(reduce.matches){show(1);return}
-   cancelAnimationFrame(raf);const t0=performance.now(),dur=1700;
-   const step=now=>{const u=clamp((now-t0)/dur),e=u===1?1:1-Math.pow(2,-10*u);show(e);if(u<1)raf=requestAnimationFrame(step)};
-   raf=requestAnimationFrame(step);
-  }
-  function check(){
-   const r=count.getBoundingClientRect(),H=innerHeight,mobile=innerWidth<=760;
-   const visible=(mobile||sec.classList.contains('pr--static')||count.classList.contains('is-on'))&&r.top<H*.8&&r.bottom>H*.15;
-   if(visible&&!played){played=true;play()}
-   // 다음 단계로 넘어가거나 아래로 지나갈 때는 19컷·42컷을 그대로 둔 채 사라진다.
-   // 위로 다시 올라가 이 구간 앞으로 돌아갔을 때만 0으로 되돌려 다음에 다시 센다.
-   else if(!visible&&played&&sec.getBoundingClientRect().top>H*.6){played=false;cancelAnimationFrame(raf);show(0)}
-  }
-  show(0);
-  let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;check()})}},{passive:true});
-  addEventListener('resize',check);check();
- }
 
  /* ---------- 소개 문장: '혼자'를 크게 ---------- */
  const row2=document.querySelector('#about .ab-row2 > span');
@@ -2050,6 +2022,7 @@ void main(){
  const pin=sec.querySelector('.tgn-pin'),bg=sec.querySelector('.tgn-bg'),bgImg=sec.querySelector('.tgn-bg-img'),hero=sec.querySelector('.tgn-hero');
  const bgOff=sec.querySelector('.tgn-bg-off'),capA=sec.querySelector('.tgn-cap--a'),capB=sec.querySelector('.tgn-cap--b'),copy=sec.querySelector('.tgn-copy'),cue=sec.querySelector('.tgn-scroll');
  const phs=[...sec.querySelectorAll('.tgn-ph')],svg=sec.querySelector('.tgn-lines');
+ const hasBag=!!pin.querySelector('.tumgo-bag');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),seg=(v,a,b)=>clamp((v-a)/(b-a)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
  bg.append(hero);                                   // 주인공은 배경과 함께 움직이고, 흐림은 배경 그림에만
@@ -2116,8 +2089,9 @@ void main(){
    L.g.style.opacity=(k*(1-pT*.35)).toFixed(3);
   });
   // 4. 제목
-  copy.style.opacity=pT.toFixed(3);copy.style.transform=`translate3d(0,${(30*(1-pT)).toFixed(1)}px,0)`;
-  copy.inert=pT<.5;
+  const titleProgress=hasBag?1:pT;
+  copy.style.opacity=titleProgress.toFixed(3);copy.style.transform=`translate3d(0,${(30*(1-titleProgress)).toFixed(1)}px,0)`;
+  copy.inert=titleProgress<.5;
   if(visible&&(Math.abs(target-cur)>.3||pF>0||s>A[1]-320||(lampT0>=0&&now-lampT0<700)))raf=requestAnimationFrame(frame);
  }
  const kick=()=>{measure();if(visible&&!raf)raf=requestAnimationFrame(frame)};
@@ -2154,14 +2128,10 @@ void main(){
    if(wide.matches&&mobileObs){figs.forEach(f=>io.unobserve(f));mobileObs=false}
   }
   let last=0,raf=0;
-  function step(now){
-   raf=0;const dt=Math.min(.033,(now-(last||now))/1000)||.016;last=now;
-   if(wide.matches)targetsPinned();
-   let moving=false;
-   S.forEach(s=>{
-    const hid=wide.matches?hiddenOffset(s):-160;
+  function integrate(s,hid,dt,still){
+    let moving=false;
     if(!s.init){s.y=s.on?0:hid;s.locked=!s.on;s.init=true}
-    if(reduce.matches){s.y=0;s.v=0}
+    if(still){s.y=0;s.v=0}
     else{
      const tgt=s.on?0:hid,k=s.on?95:170,c=s.on?9.5:26;
      if(!s.on&&s.locked){s.y=tgt;s.v=0}              // 숨어 있는 동안은 화면 밖에 붙여 둔다
@@ -2172,6 +2142,15 @@ void main(){
      }
     }
     s.rot=clamp(s.v*.011,-7,7);
+    return moving;
+  }
+  function step(now){
+   raf=0;const dt=Math.min(.033,(now-(last||now))/1000)||.016;last=now;
+   if(wide.matches)targetsPinned();
+   let moving=false;
+   S.forEach(s=>{
+    const hid=wide.matches?hiddenOffset(s):-160;
+    if(integrate(s,hid,dt,reduce.matches))moving=true;
     s.f.style.translate=`0 ${s.y.toFixed(1)}px`;
     s.f.style.rotate=`${(tilt[s.i]+s.rot).toFixed(2)}deg`;
     s.f.style.setProperty('--cord',s.on?'1':'0');
@@ -2180,10 +2159,102 @@ void main(){
    if(moving)raf=requestAnimationFrame(step);else last=0;
   }
   function kick(){if(!raf)raf=requestAnimationFrame(step)}
-  addEventListener('scroll',kick,{passive:true});
-  addEventListener('resize',()=>{mode();S.forEach(s=>s.init=false);kick()});
-  wide.addEventListener('change',()=>{mode();S.forEach(s=>s.init=false);kick()});
-  mode();kick();
+  if(mem.hasAttribute('data-click-story')){
+   // Replay af29d14's spring at a fixed simulation rate. Seeking these same samples
+   // backwards, including between bounces, never resets a card's position or tilt.
+   const duration=6500, sweep=6000, frames=390, dt=duration/frames/1000;
+   const distance=FIRST+STEP*figs.length+260;
+   // The CTA toggles play/rewind; the lunchbox only ever plays forward when it is dropped.
+   const lunchbox=mem.querySelector('#memory-drop'), controls=[mem.querySelector('#memory-drop-cta')];
+   const tracks=[];
+   let position=0, direction=0, previousTime=null, playerFrame=0;
+   function cordTiming(down){
+    figs[0].classList.toggle('is-down',down);
+    const css=getComputedStyle(figs[0],'::before');
+    return {duration:parseFloat(css.transitionDuration)*1000,delay:parseFloat(css.transitionDelay)*1000,easing:css.transitionTimingFunction};
+   }
+   const appear=cordTiming(false), fade=cordTiming(true);
+   figs[0].classList.remove('is-down');
+   function addTrack(figure,keyframes){
+    const track=figure.animate(keyframes,{duration,fill:'both'});
+    track.pause(); track.currentTime=position; tracks.push(track);
+   }
+   function prepare(){
+    tracks.forEach(track=>track.cancel());tracks.length=0;
+    figs.forEach((f,i)=>{
+     const state={i,f,y:0,v:0,on:false,init:false};
+     // In the old pinned scene the collage stayed at 8svh for the entire drop.
+     const hid=wide.matches?-(innerHeight*.08+f.offsetTop+f.offsetHeight+90):-160;
+     const poses=[];
+     let release=0,settled=0;
+     for(let frame=0;frame<=frames;frame++){
+      const ms=frame*dt*1000, wasOn=state.on;
+      state.on=Math.min(ms/sweep,1)*distance>FIRST+i*STEP;
+      if(state.on&&!wasOn)release=ms;
+      integrate(state,hid,dt,false);
+      if(state.on&&Math.abs(state.y)>=1)settled=ms+dt*1000;
+      poses.push({translate:'0 '+state.y.toFixed(1)+'px',rotate:(tilt[i]+state.rot).toFixed(2)+'deg',visibility:state.on?'visible':'hidden'});
+     }
+     addTrack(f,poses);
+     // Use the original pseudo-elements and their authored fade-in, hold and fade-out.
+     const cord=(ms,value,easing='linear')=>({offset:clamp(ms/duration),'--cord':String(value),easing});
+     addTrack(f,[cord(0,0),cord(release,0,appear.easing),cord(release+appear.duration,1),
+      cord(settled+fade.delay,1,fade.easing),cord(settled+fade.delay+fade.duration,0),cord(duration,0)]);
+    });
+   }
+   function stateLabel(){
+    mem.dataset.playback=direction>0?'forward':direction<0?'reverse':position===0?'ready':'complete';
+    const rewind=direction>0||(!direction&&position===duration);
+    controls.forEach(button=>button.setAttribute('aria-pressed',String(rewind)));
+   }
+   function render(ms){
+    position=clamp(ms,0,duration);
+    tracks.forEach(track=>{track.currentTime=position});
+   }
+   function advance(now){
+    if(previousTime!==null)render(position+direction*(now-previousTime));
+    previousTime=now;
+   }
+   function tick(now){
+    playerFrame=0;advance(now);
+    if((direction>0&&position<duration)||(direction<0&&position>0))playerFrame=requestAnimationFrame(tick);
+    else{direction=0;previousTime=null;stateLabel()}
+   }
+   function toggle(){
+    const now=performance.now();
+    if(direction)advance(now);
+    direction=direction?-direction:position===duration?-1:1;
+    if(reduce.matches){render(direction>0?duration:0);direction=0}
+    previousTime=now;stateLabel();
+    if(direction&&!playerFrame)playerFrame=requestAnimationFrame(tick);
+   }
+   function forward(){
+    if(direction>0||position===duration)return;
+    const now=performance.now();
+    if(direction)advance(now);
+    direction=1;
+    if(reduce.matches){render(duration);direction=0}
+    previousTime=now;stateLabel();
+    if(direction&&!playerFrame)playerFrame=requestAnimationFrame(tick);
+   }
+   controls.forEach(button=>button.addEventListener('click',toggle));
+   lunchbox?.addEventListener('memory-drop-release',forward);
+   lunchbox?.addEventListener('click',e=>{if(!e.detail)forward()});
+   reduce.addEventListener('change',()=>{
+    if(reduce.matches&&direction){
+     cancelAnimationFrame(playerFrame);playerFrame=0;
+     render(direction>0?duration:0);direction=0;previousTime=null;stateLabel();
+    }
+   });
+   // ResizeObserver also catches a panel resize or a font changing the mobile grid.
+   new ResizeObserver(prepare).observe(collage);
+   prepare();stateLabel();
+  }else{
+   addEventListener('scroll',kick,{passive:true});
+   addEventListener('resize',()=>{mode();S.forEach(s=>s.init=false);kick()});
+   wide.addEventListener('change',()=>{mode();S.forEach(s=>s.init=false);kick()});
+   mode();kick();
+  }
  }
 
  /* ================= 2. 틈GO 화면 전환 ================= */
@@ -2303,6 +2374,7 @@ void main(){
  const curtain=document.createElement('div');curtain.className='pf-curtain';curtain.setAttribute('aria-hidden','true');document.body.append(curtain);
  let busy=false;
  document.addEventListener('click',e=>{
+  if(e.defaultPrevented)return;
   const a=e.target.closest('.ab-nav a[href^="#"], .qn a[href^="#"], a.hx-jump[href^="#"]');if(!a||busy)return;
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();

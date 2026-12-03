@@ -2,23 +2,24 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"/>
+<link rel="stylesheet" href="korean-type.css"/>
 <script>try{if(sessionStorage.getItem("pf-curtain-in")==="1")document.documentElement.classList.add("pf-cover")}catch(e){};document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>마지막 놀이시간 — 해바라기 유치원 · 팀 프로젝트 · 정재환</title>
-<meta name="description" content="D조 우정망가 · Meta Quest 3·3S 비공식 콘셉트 광고 〈마지막 놀이시간〉. 정재환은 기획 스케줄·스토리보드·총괄 감독과 제품·엔딩·쿠키 기획을 맡았습니다."/>
+<title>비상구, 해바라기 놀이학교 · 팀 프로젝트 · 정재환</title>
+<meta name="description" content="D조 우정망가 · Meta Quest 3·3S 비공식 콘셉트 광고 〈비상구, 해바라기 놀이학교〉. 정재환은 조장으로 기획서·기획 스케줄·총괄 감독과 제품·엔딩·쿠키 기획을 맡았습니다."/>
 <meta name="theme-color" content="#0A0A09"/>
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=933"/>
 <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=933"/>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=933"/>
-<link rel="preload" href="assets/team/fonts/BlackAndWhitePicture-sub.woff2" as="font" type="font/woff2" crossorigin/>
-<link rel="preload" href="assets/team/fonts/Pretendard-400-sub.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="assets/team/fonts/BlackAndWhitePicture-sub.woff2?v=2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="assets/team/fonts/Pretendard-400-sub.woff2?v=2" as="font" type="font/woff2" crossorigin/>
 <link rel="preload" as="image" href="assets/team/cam-ballpit-1280.webp" imagesrcset="assets/team/cam-ballpit-800.webp 800w, assets/team/cam-ballpit-1280.webp 1280w, assets/team/cam-ballpit.webp 2400w" imagesizes="100vw" fetchpriority="high"/>
 <script>try{if(sessionStorage.getItem('pf-tv')==='1')document.documentElement.classList.add('tv-cover')}catch(e){}</script>
 <style>
 /* ===== v7 · 해바라기 유치원 — 공포 서체(Black And White Picture) · 간판 서체(개구) · 본문(프리텐다드) ===== */
-@font-face{font-family:"BWP";src:url("assets/team/fonts/BlackAndWhitePicture-sub.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"PTD";src:url("assets/team/fonts/Pretendard-400-sub.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"PTD";src:url("assets/team/fonts/Pretendard-600-sub.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"BWP";src:url("assets/team/fonts/BlackAndWhitePicture-sub.woff2?v=2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"PTD";src:url("assets/team/fonts/Pretendard-400-sub.woff2?v=2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"PTD";src:url("assets/team/fonts/Pretendard-600-sub.woff2?v=2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
 :root{
   --bg:#0a0908;--ink:#ece4d4;--dim:rgba(236,228,212,.66);--faint:rgba(236,228,212,.36);--line:rgba(236,228,212,.16);--red:#e3271d;--blood:#8f1610;--sun:#e2b33a;
   --disp:"BWP","Black And White Picture",serif;
@@ -57,6 +58,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hud-tl{left:16px;top:12px}.hud-tr{right:16px;top:12px}.hud-br{right:16px;bottom:12px}
 .hud a,.hud button{pointer-events:auto}
 .hud .lab{color:var(--ink);opacity:.82}
+.hud:has(.hud-nav a[href="#mine"].on) #hud-where,
+.hud-nav a[href="#mine"] span,
+#t-mine .f-head > span:first-child{text-transform:none}
 .hud a.lab:hover{opacity:1}
 .rec{display:inline-flex;align-items:center;gap:8px}
 .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:rec 1.2s steps(1) infinite}
@@ -145,8 +149,28 @@ main{position:relative}
 .hero.static #scene{display:none}
 .hero-static{position:absolute;inset:0;display:none}
 .hero.static .hero-static{display:block}
-.hero-static img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;filter:brightness(.62) saturate(.8)}
+.hero-static img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;filter:brightness(.62) saturate(.8);pointer-events:none}
 .hero-static img.on{opacity:1}
+.hero-static .real-still{filter:none;pointer-events:none;transition:opacity .2s}
+.hero.is-held .real-still{opacity:1}
+.hero:not(.fx-off) .real-still{clip-path:circle(clamp(80px,11vw,180px) at var(--lens-x,60%) var(--lens-y,50%))}
+.hero.fx-off, .hero.fx-off #scene{cursor:default}
+.hero.fx-off .hero-static img{filter:none}
+.hero.fx-off .motes,.hero.fx-off .cam-flash,body.in-hero.hero-fx-off :is(.grain,.scan){display:none}
+.hero.fx-off .hero-copy :is(.hh,.sign,.hot){animation:none;filter:none}
+.hero.fx-off .hero-shade{background:linear-gradient(0deg,#080807b3,transparent 58%)}
+.lens-note{position:absolute;top:calc(var(--hud) + 64px);left:50%;transform:translateX(-50%);z-index:6;
+  max-width:calc(100% - 2 * var(--pad));width:max-content;padding:12px 20px;border:1px solid #cdd7d64d;
+  background:#10171ceb;color:#ece8de;text-align:center;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .2s,visibility 0s .2s;font:400 15px/1.5 var(--ui);word-break:keep-all}
+.hero.is-held .lens-note{opacity:1;visibility:visible;transition-delay:0s}
+.lens-note strong,.lens-note small{display:block}
+.lens-note strong{color:white;margin-bottom:3px}
+.lens-note small{margin-top:5px;color:#a8d5e4;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.ai-gate:not([hidden]))) .hold-hint{animation:hold-pulse 1.6s ease-in-out 2}
+  @keyframes hold-pulse{50%{color:#fff4d8;text-shadow:0 0 9px #edc78b;}}
+}
 .motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .hero-shade{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.18) 34%,transparent 60%),linear-gradient(90deg,rgba(0,0,0,.4) 0%,transparent 45%)}
 .hero-copy{position:absolute;left:var(--pad);bottom:clamp(104px,15vh,170px);z-index:4;pointer-events:none;transform:translate3d(var(--hx,0),var(--hy,0),0)}
@@ -162,7 +186,7 @@ main{position:relative}
 .logline .hot{color:var(--red);display:inline-block;text-shadow:0 0 14px rgba(227,39,29,.55)}
 .logline.done .hot{animation:hot 2.6s steps(1) infinite}
 @keyframes hot{0%{transform:none}2%{transform:translate(2px,-1px) skewX(-6deg)}4%{transform:translate(-2px,1px)}6%{transform:none}47%{transform:none}48%{transform:translate(-3px,0);filter:blur(.6px)}50%{transform:translate(2px,1px)}52%{transform:none;filter:none}100%{transform:none}}
-.cams{position:absolute;right:var(--pad);bottom:clamp(104px,15vh,170px);z-index:5;display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cams{position:absolute;right:var(--pad);bottom:clamp(104px,15vh,170px);z-index:5;display:grid;grid-template-columns:minmax(140px,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
 .cams button{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px 18px 16px;background:rgba(8,8,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left;transition:background .25s}
 .cams button:hover{background:rgba(20,19,17,.85)}
 .cams button b{font:600 15px/1.2 var(--ui);color:var(--dim)}
@@ -179,15 +203,31 @@ main{position:relative}
 .cam-flash .lab{color:var(--ink);font-size:13px;background:rgba(0,0,0,.55);padding:8px 14px}
 @keyframes flash{0%{opacity:1}12%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .hero-ui{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--hud) + 30px);z-index:5;display:flex;gap:26px;align-items:center;white-space:nowrap}
-.hero-ui .lab span+span::before{content:"/";margin:0 12px;color:var(--faint)}
-.hero-ui button.lab{border-bottom:1px solid var(--faint);padding-bottom:2px;color:var(--dim)}
-.hero-ui button.lab:hover{color:var(--ink)}
+/* 7차: 조작 안내 바 — 반투명 패널, 아이콘 + 굵은 조작 이름, 세로 구분선, 효과 스위치 */
+.hero-ui{gap:0;padding:7px 8px 7px 16px;border:1px solid rgba(112,216,221,.26);border-radius:999px;background:rgb(0 0 0 / .75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.hero-ui .lab{display:flex;align-items:center;color:var(--dim);text-transform:none;letter-spacing:.01em;font-size:13px;font-weight:400}
+.hero-ui .hint-item{display:inline-flex;align-items:center;gap:7px}
+.hero-ui .hint-item b{font-weight:700;color:var(--ink)}
+.hero-ui .hint-item svg{flex:none;width:16px;height:16px;color:#8fe0e4}
+.hero-ui .hint-item+.hint-item::before,.hero-ui .fx-switch::before{content:"";display:block;width:1px;height:14px;margin:0 14px;background:rgba(112,216,221,.35)}
+.hero-ui .fx-switch{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 6px 0 0;border:0;background:none;color:var(--ink);font:600 13px/1 var(--ui);cursor:pointer}
+.fx-switch .fx-track{position:relative;width:34px;height:20px;border-radius:999px;border:1px solid rgba(112,216,221,.55);background:rgba(112,216,221,.28);transition:background-color .2s ease,border-color .2s ease}
+.fx-switch .fx-knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#dff9fa;transform:translateX(14px);transition:transform .2s ease}
+.fx-switch .fx-state{min-width:1.6em;font-weight:500;color:#a4e5e5}
+.fx-switch[aria-checked="false"] .fx-track{background:rgba(236,228,212,.08);border-color:rgba(236,228,212,.36)}
+.fx-switch[aria-checked="false"] .fx-knob{transform:none;background:rgba(236,228,212,.66)}
+.fx-switch[aria-checked="false"] .fx-state{color:var(--dim)}
+.fx-switch:hover .fx-track{border-color:#8fe0e4}
+.fx-switch:focus-visible{outline:2px solid #8fe0e4;outline-offset:3px;border-radius:999px}
+@media (prefers-reduced-motion: reduce){.fx-switch .fx-track,.fx-switch .fx-knob{transition:none}}
 @media (max-width: 900px){
   .hero-copy{bottom:auto;top:calc(var(--hud) + 60px)}
-  .cams{left:var(--pad);right:var(--pad);bottom:calc(var(--hud) + 66px);grid-template-columns:repeat(4,1fr)}
+  .cams{right:var(--pad);bottom:calc(var(--hud) + 66px);grid-template-columns:minmax(104px,1fr)}
   .cams button{padding:10px 9px 12px}.cams button b{font-size:12px;word-break:keep-all}
-  .cams button .lab{font-size:9.5px;letter-spacing:.06em;white-space:nowrap}.cams button .lab::before{display:none}
-  .hero-ui{bottom:calc(var(--hud) + 26px)}.hero-ui .lab span:nth-child(n+2){display:none}
+  .cams button .lab{font-size:10px;letter-spacing:.06em;white-space:nowrap}
+  .hero-ui{bottom:calc(var(--hud) + 12px);gap:0;padding:5px 6px 5px 13px}
+  .hero-ui .lab span:not(.hold-hint),.hero-ui .lab .hold-hint::before{display:none}
+  .lens-note{top:clamp(calc(var(--hud) + 42px),calc(var(--lens-y,40%) + 76px),calc(100% - var(--hud) - 350px));padding:9px 12px;font-size:14px}
   .logline{font-size:17px}
 }
 
@@ -273,7 +313,7 @@ main{position:relative}
   .lift .f-shade,.mclip .f-shade{background:linear-gradient(0deg,rgba(5,5,4,.98) 0%,rgba(5,5,4,.88) 40%,transparent 64%)}
 }
 
-/* ----- 내 담당 ----- */
+/* ----- Role Position ----- */
 .mclip .f-media>video{background:#000}
 .mclip .f-shade{background:linear-gradient(0deg,rgba(5,5,4,.94) 0%,rgba(5,5,4,.5) 34%,transparent 60%),linear-gradient(90deg,rgba(5,5,4,.6),transparent 52%)}
 .f-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:42em;counter-reset:n}
@@ -419,7 +459,7 @@ figcaption.lab{margin-top:10px;color:var(--faint)}
 .why .src{margin-top:40px;color:var(--faint)}
 @media (max-width: 900px){.wrow,.wrow:nth-child(even){grid-template-columns:1fr}.wrow:nth-child(even) .wcopy{order:0}.wimgs.n3{grid-template-columns:1fr 1fr 1fr}}
 
-/* ----- 팀 프로젝트 팀원들 ----- */
+/* ----- 소환송 ----- */
 .credits{position:relative;z-index:30;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding:0 var(--pad) clamp(80px,12vh,140px)}
 .cr-bg{position:absolute;inset:0}
 .cr-bg img{width:100%;height:100%;object-fit:cover;transform:scale(var(--cz,1.12));filter:brightness(.52) saturate(.65)}
@@ -428,11 +468,9 @@ figcaption.lab{margin-top:10px;color:var(--faint)}
 .team{list-style:none;margin:46px 0 0;padding:30px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid var(--line)}
 .team li{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .team li.in{opacity:1;transform:none}
-.team li .lab{display:block;margin-bottom:12px}
 .team li .hh{margin:0 0 14px}
 .team li ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .team li ul li{opacity:1;transform:none;font:600 13.5px/1 var(--ui);color:var(--ink);border:1px solid var(--line);background:rgba(0,0,0,.35);padding:9px 12px}
-.team li.me>.lab{color:var(--red)}
 @media (max-width: 900px){.team{grid-template-columns:1fr;gap:18px;margin-top:26px}.credits{padding-top:calc(var(--hud) + 80px);align-items:flex-start}.credits .hh.l{font-size:44px}}
 
 .foot{position:relative;z-index:30;background:#050505;border-top:1px solid var(--line);padding:26px var(--pad) 70px}
@@ -628,12 +666,9 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 .zmr .en,body.mr .en{color:#9fc6d8}
 .hero-en{margin-top:16px;color:#b8ad9c}
 
-/* 간판(해바라기 유치원)도 공포 제목체로 — 굵기 합성 방지 */
+/* 간판(해바라기 놀이학교)도 공포 제목체로 — 굵기 합성 방지 */
 .sign{font-weight:400}
 
-/* 첫 화면: 3D가 붙기 전에는 정지 사진을 바로 보여 준다 */
-.hero.pre-gl .hero-static{display:block}
-.hero.pre-gl #scene{opacity:0}
 #scene{transition:opacity .6s}
 
 /* 01 본편: 제목 옆에 한 줄 소개 + 핵심 정보 */
@@ -652,12 +687,14 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
   .film-facts div:last-child{display:none}
 }
 
-/* 03 내 담당: 소개 문단과 엔딩 연출을 한 칸에 */
-.mclip .mine-intro{max-width:34em;margin:14px 0 16px;color:#e6eef2}
+/* 03 Role Position: 소개 문단과 엔딩 연출을 한 칸에 */
+.mclip .mine-intro{max-width:none;margin:14px 0 16px;color:#e6eef2;word-break:keep-all}
+@media(min-width:768px){.mclip .mine-intro span{display:block}}
+@media(min-width:768px) and (max-width:930px){.mclip .mine-intro{font-size:clamp(13px,1.65vw,15px);letter-spacing:-.014em}}
 .mclip .mine-sub{margin:0 0 8px;color:#9fc6d8;text-transform:none;letter-spacing:.02em}
 .mclip .mine-sub b{color:#fff;font-weight:600}
 .mclip .f-list li{font-size:clamp(13px,.95vw,15px)}
-@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} /* v14: 휴대폰에서도 내 담당 항목을 모두 보인다(3번째부터 숨기던 규칙 삭제) */ }
+@media (max-width:760px){ .mclip .mine-intro{font-size:14px;margin:10px 0 12px} /* v14: 휴대폰에서도 Role Position 항목을 모두 보인다(3번째부터 숨기던 규칙 삭제) */ }
 
 /* 03 제품 & 쿠키: 제품 두 장 + 쿠키 영상 */
 .endc .insets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;max-width:620px}
@@ -677,6 +714,7 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 .cast-track{display:block;height:auto;transform:none!important;will-change:auto}
 .cast-prog{display:none}
 .cast-head{max-width:640px;margin-bottom:20px}
+.cast-head .hg::after{left:min(var(--hp),calc(100% - 2px))}
 .cast-head .txt{margin-top:14px}
 .cast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
 .cast .cp{width:auto;height:auto;overflow:hidden;border:1px solid rgba(110,205,255,.22);background:rgba(8,14,18,.72);border-radius:4px;display:flex;flex-direction:column}
@@ -721,6 +759,43 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 .pf-curtain.is-in{pointer-events:all;transition:transform .5s cubic-bezier(.7,0,.3,1);transform:scaleX(1)}
 .pf-curtain.is-out{transform-origin:right center;transition:transform .5s cubic-bezier(.7,0,.3,1);transform:scaleX(0)}
 .pf-curtain::after{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:#22c55e;box-shadow:0 0 18px #22c55e;opacity:.8}
+/* Readable timecode and navigation over changing film frames. */
+.hud .hud-pct { inset: auto 16px 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 5px 16px; padding: 6px 10px 4px; background: linear-gradient(transparent, rgba(7,10,11,.88)); }
+.hud-pct .note { position: static; width: auto; transform: none; text-align: left; white-space: normal; color: #d0d5cf; }
+.hud-pct #hud-pct { display: block; color: #e0e8e5; opacity: 1; }
+.hud .hud-pct .meter { grid-column: 1/-1; width: 100%; height: 1px; background: #4c5558; }
+.hud-nav { right: clamp(60px,5vw,88px); padding: 5px 8px; background: #171c20; border-radius: 5px; }
+.hud .hud-nav a { color: #7c878a; opacity: 1 !important; }
+.hud-nav a::before { background: transparent; border: 1px solid currentColor; box-sizing: border-box; opacity: 1; }
+.hud-nav a.on { color: #eef4f2; }
+.hud-nav a.on span { font: 600 13px/1.35 var(--ui); letter-spacing: .03em; }
+.hud-nav a.on::before { background: currentColor; }
+.cast-head #h-cast { animation: none; mask: none; text-shadow: 0 0 1px #fff, 0 0 5px #8dd6fba8, 0 0 14px #48a6df83, 0 0 30px #216fac77; }
+.cast-head #h-cast::after { inset: auto 0 -5px; width: auto; height: 1px; opacity: 1; box-shadow: none; background: linear-gradient(90deg,#96def6,#6ac8e488 46%,transparent); }
+.cast-sheet-hint { margin: .65em 0 0; font-size: 14px; color: #b0d8e1; }
+.cast .cp { position: relative; }
+.cast .cp-img { position: relative; }
+.cast .cp-sheet { position: absolute; inset: 0; z-index: 1; background: #172127; opacity: 0; transition: opacity .2s ease-out; }
+.cast .cp-sheet img { object-fit: contain; object-position: center; }
+.cast .cp.is-sheet .cp-sheet { opacity: 1; }
+.sheet-toggle { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; text-align: right; }
+.sheet-toggle span { position: absolute; top: 10px; right: 10px; color: #dbf6ff; border: 1px solid #89b3bd; background: #101b20ed; border-radius: 3px; width: 24px; height: 24px; display: grid; place-items: center; }
+.sheet-toggle:focus-visible { outline: 2px solid #b0ebf0; outline-offset: -3px; }
+.team .member-title { margin: -4px 0 14px; font: 600 15px/1.4 var(--ui); color: #dae3df; }
+.credits .team-origin { color: #c8d1c9; margin: 12px 0 0; font: 400 clamp(14px,1.3vw,18px)/1.65 var(--ui); }
+.foot .wrap { align-items: center; }
+.foot .footer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.foot .team-pill { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border: 1px solid #79ccdb; border-radius: 99px; color: #d7faff; background: #0d191d; box-shadow: 0 0 10px #43b4cf35; text-decoration: none; }
+.foot .team-pill:is(:hover,:focus-visible) { background: #b9eff4; color: #0a1e25; }
+@media(max-width:900px) { .hud .hud-pct { right: 0; left: 0; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; } }
+@media(prefers-reduced-motion:reduce) { .cast .cp-sheet { transition: none; } }
+/* 7차: 06 제목 — 'Meta Quest 3 & 3S'만 크게 한 줄, 기획서 단추 */
+#h-why .why-k{white-space:nowrap;font-size:min(1em,calc((100vw - 2 * var(--pad)) / 8.4))}
+#h-why .why-s{font-size:.5em;letter-spacing:-.01em}
+.why-deck{display:inline-flex;align-items:center;gap:8px;height:46px;margin:20px 0 4px;padding:0 20px;border:1px solid color-mix(in srgb,#70d8dd 60%,transparent);border-radius:999px;background:#10252a;color:#a4e5e5;text-decoration:none;font:600 15px/1.12 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:0}
+.why-deck small{font-size:13px;font-weight:500;opacity:.7}
+.why-deck:is(:hover,:focus-visible){background:color-mix(in srgb,#10252a 85%,#70d8dd);box-shadow:0 0 14px color-mix(in srgb,#70d8dd 32%,transparent)}
+.why-deck:focus-visible{outline:2px solid #8fe0e4;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -754,40 +829,41 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 <div class="hud" id="hud">
   <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
   <div class="hud-tl">
-    <a class="lab pf-back" href="index.html">← 포트폴리오</a>
+    <a class="lab pf-back" href="index.html#team-film-card">← 포트폴리오</a>
     <span class="lab rec"><i></i>REC</span>
     <span class="lab" id="hud-where">CAM 01 · 볼풀장</span>
   </div>
-  <div class="hud-tr"><span class="lab hide-s">해바라기 유치원</span><span class="lab" id="hud-clock">00:00:00</span></div>
+  <div class="hud-tr"><span class="lab hide-s">해바라기 놀이학교</span><span class="lab" id="hud-clock">00:00:00</span></div>
   <nav class="hud-nav" aria-label="페이지 안 이동">
     <a class="lab" href="#film"><b>01</b><span>본편</span></a>
     <a class="lab" href="#reveal"><b>02</b><span>반전</span></a>
-    <a class="lab" href="#mine"><b>03</b><span>내 담당</span></a>
+    <a class="lab" href="#mine"><b>03</b><span>Role Position</span></a>
     <a class="lab" href="#process"><b>04</b><span>체험</span></a>
     <a class="lab" href="#cast"><b>05</b><span>등장인물</span></a>
     <a class="lab" href="#why"><b>06</b><span>왜 Quest 3·3S</span></a>
     <a class="lab" href="#credits"><b>07</b><span>팀원</span></a>
   </nav>
-  <div class="hud-br hud-pct"><span class="lab" id="hud-pct">TAPE 01 · 000%</span><span class="meter"><i></i></span></div>
+  <div class="hud-br hud-pct"><p class="note" id="t-note" role="note"></p><span class="lab" id="hud-pct">TAPE 01 · 000%</span><span class="meter"><i></i></span></div>
 </div>
 
 <main id="main">
   <span class="anchor" id="top"></span>
   <section class="hero" data-stack aria-labelledby="t-title">
     <div class="stack-in">
-      <canvas id="scene" role="img" aria-label="해바라기 유치원 감시 카메라 화면. 손전등으로 비추고, 누르고 있으면 렌즈 안쪽에 같은 놀이 시설의 현실 체험관이 보입니다."></canvas>
+      <canvas id="scene" role="img" aria-label="해바라기 놀이학교 감시 카메라 화면. 손전등으로 비추고, 누르고 있으면 렌즈 안쪽에 같은 놀이 시설의 현실 체험관이 보입니다."></canvas>
       <div class="hero-static" id="hero-static"></div>
       <div class="hero-shade"></div>
+      <div class="lens-note" id="lens-note" aria-hidden="true"><strong>헤드셋 너머 현실</strong>헤드셋 안에서는 공포의 해바라기 놀이학교, 벗으면 밝은 MR 체험관입니다.<small id="lens-place"></small></div>
       <div class="cam-flash" id="cam-flash" aria-hidden="true"><span class="lab"></span></div>
       <div class="hero-copy" id="hero-copy">
         <p class="kicker" id="t-label"></p>
         <h1 class="hh xl" id="t-title"><span class="l1"></span><span class="l2"></span></h1>
         <p class="sign" id="t-sub"></p>
         <p class="logline" id="t-logline"></p>
-        <p class="en hero-en">The Last Playtime — an unofficial Meta Quest 3 · 3S concept film</p>
+        <p class="en hero-en">An unofficial Meta Quest 3 · 3S concept film</p>
       </div>
       <div class="cams" id="cams" role="group" aria-label="감시 카메라 고르기"></div>
-      <div class="hero-ui"><p class="lab" id="t-hint"></p><button type="button" class="lab" id="fx-toggle" aria-pressed="true">효과 끄기</button></div>
+      <div class="hero-ui"><p class="lab" id="t-hint"></p><button type="button" class="fx-switch" id="fx-toggle" role="switch" aria-checked="true"><span class="fx-label">효과</span><span class="fx-track" aria-hidden="true"><span class="fx-knob"></span></span><span class="fx-state" aria-hidden="true">켬</span></button></div>
     </div>
   </section>
 
@@ -817,6 +893,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
     <div class="wrap">
       <p class="lab f-head"><span><span class="dot"></span>06 · 기획 자료</span><span id="why-cap" style="color:var(--faint)"></span></p>
       <h2 class="hg l" id="h-why"></h2><p class="en">Why Meta Quest 3 &amp; 3S</p>
+      <a class="why-deck" href="assets/docs/jeong-jaehwan-team-quest-plan.pdf" target="_blank" rel="noopener"><span>↗ 팀 기획서 PDF</span><small>· 23쪽</small></a>
       <p class="lead" id="why-lead"></p>
       <div id="why-rows"></div>
       <p class="lab src">근거: 팀 기획안 수정반영(11/27) · 노션 페르소나 · 반납 안내 데스크 작업 기록(11/25)</p>
@@ -827,8 +904,8 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   <section class="credits" aria-labelledby="h-credits">
     <div class="cr-bg" id="cr-bg"></div>
     <div class="wrap">
-      <p class="lab"><span class="dot"></span>07 · 팀 소환송</p>
-      <h2 class="hh l" id="h-credits">팀 프로젝트 팀원들</h2><p class="en">Team · TEAM 소환송, D조 우정망가</p>
+      <p class="lab"><span class="dot"></span>07 · 팀</p>
+      <h2 class="hh l" id="h-credits">소환송</h2><p class="team-origin">D조 우정망가 · 세 사람 이름에서 한 글자씩 — 박소망의 '소', 정재환의 '환', 정가송의 '송'</p>
       <ul class="team" id="t-credits"></ul>
     </div>
   </section>
@@ -836,15 +913,15 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
 <footer class="foot">
   <div class="wrap">
-    <span class="lab">수업 과제로 만든 팀 작업입니다.</span>
-    <a class="lab pf-back" href="index.html">← 포트폴리오로 돌아가기</a>
+    <span class="lab">수업 과제 · 팀 프로젝트</span>
+    <div class="footer-actions"><a class="lab pf-back team-pill" href="index.html#team-film-card">← 포트폴리오로 돌아가기</a><a class="lab team-pill" hidden href="index.html#마지막%20놀이시간" data-team-presentation>팀 발표 자료</a></div>
   </div>
 </footer>
-<p class="note" id="t-note" role="note"></p>
 
-<script src="team-data.js"></script>
-<script src="assets/team/fx-scene.js"></script>
-<script src="assets/team/fx-motes.js"></script>
+
+<script src="team-data.js?v=1210"></script>
+<script src="assets/team/fx-scene.js?v=1203"></script>
+<script src="assets/team/fx-motes.js?v=1203"></script>
 <script src="assets/team/lenis.min.js"></script>
 <script>
 /* 장막 전환: 들어올 때 걷고, 돌아갈 때 덮은 뒤 포트폴리오의 누른 자리로 */
@@ -857,14 +934,30 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   c.style.transition='none';c.className='pf-curtain is-in';void c.offsetWidth;c.style.transition='';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('is-in');c.classList.add('is-out');setTimeout(()=>c.classList.remove('is-out'),560)}));
  }
+ // Chapter changes stay in the team history entry, so Back returns to the film card.
+ document.addEventListener('click',e=>{
+   const link=e.target.closest('a[href^="#"]');
+   if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+   const target=document.getElementById(link.hash.slice(1));
+   if(!target)return;
+   e.preventDefault();e.stopPropagation();
+   history.replaceState(history.state,'',link.hash);
+   if(window.__lenis)window.__lenis.scrollTo(target);else target.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
+   if(link.classList.contains('skip')){target.tabIndex=-1;target.focus({preventScroll:true})}
+ },true);
  if(ss.get('pf-curtain-in')==='1'){ss.del('pf-curtain-in');reveal()}
  addEventListener('pageshow',e=>{if(e.persisted&&c.classList.contains('is-in'))reveal()});
  document.addEventListener('click',e=>{
   const a=e.target.closest('a.pf-back');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();
-  const fromSite=!!ss.get('pf-team');
+  const ref=document.referrer?new URL(document.referrer):null;
+  const fromSite=ref&&ref.origin===location.origin&&/\/(?:index\.html)?$/.test(ref.pathname);
   ss.set('pf-curtain-in','1');
-  const go=()=>{if(fromSite&&history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html'};
+  const go=()=>{
+    if(fromSite&&history.length>1){ history.back(); return; }
+    ss.del('pf-team');
+    location.href=a.href;
+  };
   if(reduce.matches){go();return}
   c.classList.remove('is-out');void c.offsetWidth;c.classList.add('is-in');setTimeout(go,520);
  });
@@ -907,7 +1000,13 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  titleEl.querySelector('.l1').textContent=TT[0]||''; titleEl.querySelector('.l2').textContent=TT[1]||''; titleEl.setAttribute('aria-label',TT.join(' '));
  subEl.textContent=D.subtitle||'';
  $('t-note').textContent=D.notice||'';
- $('t-hint').innerHTML=(mqTouch.matches?(D.hintTouch||[]):(D.hint||[])).map(h=>`<span>${esc(h)}</span>`).join('');
+ const hintIcon=t=>{const svg=d=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+   if(/마우스/.test(t)) return svg('<rect x="4.2" y="1.8" width="7.6" height="12.4" rx="3.8"/><path d="M8 4.2v2.4"/>');
+   if(/누르/.test(t)) return svg('<circle cx="8" cy="8" r="2.4"/><circle cx="8" cy="8" r="5.6" stroke-dasharray="2.2 2.2"/>');
+   if(/1.3/.test(t)) return svg('<rect x="1.8" y="4.6" width="9" height="7.2" rx="1.4"/><path d="M10.8 7.2l3.4-2v6.2l-3.4-2"/>');
+   return svg('<path d="M2.4 6.2h3.4l6.6-3.4v10.4l-6.6-3.4H2.4z"/>'); };
+ $('t-hint').innerHTML=(mqTouch.matches?(D.hintTouch||[]):(D.hint||[])).map((h,i)=>{const [k,d]=h.split(' · ');
+   return `<span class="hint-item${i===1?' hold-hint':''}">${hintIcon(h)}${d===undefined?esc(k):`<b>${esc(k)}</b> ${esc(d)}`}</span>`;}).join('');
  // 로그라인: 한 글자씩 찍히고, ‘진짜 공포였다.’만 빨갛게 떨린다
  const LL=$('t-logline'), LT=D.logline||'', hotAt=has(D.loglineHot)?LT.indexOf(D.loglineHot):-1;
  LL.removeAttribute('aria-label');
@@ -921,21 +1020,53 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  const t0=performance.now(), clock=$('hud-clock'), where=$('hud-where'), pct=$('hud-pct'), meter=document.querySelector('.hud-pct .meter');
  setInterval(()=>{ const s=Math.floor((performance.now()-t0)/1000); clock.textContent=`${two(Math.floor(s/3600))}:${two(Math.floor(s/60)%60)}:${two(s%60)}`; },1000);
 
- // ---------- 감시 카메라 4대 + 셰이더 제목 + 부유물 ----------
+ // ---------- 감시 카메라 + 셰이더 제목 + 부유물 ----------
  const CAMS=(D.cams||[]).filter(c=>c.dark&&c.lit), camsEl=$('cams'), flash=$('cam-flash');
  const CYCLE=7;
  camsEl.style.setProperty('--dur',CYCLE+'s');
  camsEl.innerHTML=CAMS.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}" class="${i===0?'on':''}"><span class="lab">CAM ${esc(c.id)}</span><b>${esc(c.name)}</b><i></i></button>`).join('');
  const camBtns=$$('button',camsEl);
- let scene=null, curCam=0, fxOn=true, manualUntil=0, heroVisible=true;
+ let scene=null, motes=null, curCam=0, fxOn=motion&&!saveData, manualUntil=0, heroVisible=true;
+ const effectsActive=()=>fxOn&&heroVisible;
+ const lensPlace=$('lens-place'), lensNote=$('lens-note'), fxToggle=$('fx-toggle');
+ const realPlace=i=>CAMS[i].lit.displayLabel||CAMS[i].lit.label.replace(/\s*\(영상 배경 레퍼런스\)$/, '');
+ let holdTimer=0;
+ function endHold(){
+   clearTimeout(holdTimer);
+   hero.classList.remove('is-held');
+   lensNote.setAttribute('aria-hidden','true');
+ }
+ function pointLens(e){
+   const r=heroIn.getBoundingClientRect();
+   hero.style.setProperty('--lens-x', (e.clientX-r.left)+'px');
+   hero.style.setProperty('--lens-y', (e.clientY-r.top)+'px');
+ }
+ hero.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||e.target.closest('button,a')) return;
+   endHold();pointLens(e);
+   const show=()=>{hero.classList.add('is-held');lensNote.setAttribute('aria-hidden','false');};
+   if(e.pointerType==='mouse') show();else holdTimer=setTimeout(show,220);
+ });
+ hero.addEventListener('pointermove',e=>{if(hero.classList.contains('is-held')&&(hero.classList.contains('static')||innerWidth<=900))pointLens(e);});
+ hero.addEventListener('pointerleave',endHold);
+ window.addEventListener('pointerup',endHold);
+ window.addEventListener('pointercancel',endHold);
+ window.addEventListener('blur',endHold);
+ function updateReality(i){
+   const im=$('hero-reality');
+   const url=CAMS[i].lit.img+(innerWidth<=800?'-800':'')+'.webp';
+   if(im.getAttribute('src')!==url)im.src=url;
+   lensPlace.textContent=realPlace(i);
+ }
  const camLabel=i=>`CAM ${CAMS[i].id} · ${CAMS[i].name}`;
  const markCam=i=>{ curCam=i; camBtns.forEach((b,k)=>{ b.classList.remove('on'); b.setAttribute('aria-pressed',String(k===i)); }); void camsEl.offsetWidth; camBtns[i]&&camBtns[i].classList.add('on');
    if(heroVisible) where.textContent=camLabel(i);
+   updateReality(i);
    const fl=flash.querySelector('.lab'); fl.innerHTML=`<span class="dot"></span>${esc(camLabel(i))} — ${esc(CAMS[i].dark.label.split(' · ').pop())}`; flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); };
  let staticBuilt=false;
- const buildStatic=()=>{ if(staticBuilt) return; staticBuilt=true; $('hero-static').innerHTML=CAMS.map((c,i)=>(i===curCam&&i===0?`<img class="on" src="${esc(c.dark.img)}-1280.webp" srcset="${esc(c.dark.img)}-800.webp 800w, ${esc(c.dark.img)}-1280.webp 1280w, ${esc(c.dark.img)}.webp 2400w" sizes="100vw" alt="${esc(c.dark.label)}" decoding="async" fetchpriority="high"/>`:`<img class="${i===curCam?'on':''}" ${i===curCam?'src':'data-src'}="${esc(c.dark.img)}.webp" alt="${esc(c.dark.label)}" decoding="async"/>`)).join(''); };
- const showStatic=i=>{ buildStatic(); $$('#hero-static img').forEach((im,k)=>{ if(k===i&&im.dataset.src){ im.src=im.dataset.src; im.removeAttribute('data-src'); } im.classList.toggle('on',k===i); }); };
- const toStatic=()=>{ hero.classList.add('static'); hero.classList.remove('gl-title'); showStatic(curCam); };
+ const buildStatic=()=>{ if(staticBuilt) return; staticBuilt=true; $('hero-static').innerHTML=CAMS.map((c,i)=>(i===0?`<img class="on" src="${esc(c.dark.img)}-1280.webp" srcset="${esc(c.dark.img)}-800.webp 800w, ${esc(c.dark.img)}-1280.webp 1280w, ${esc(c.dark.img)}.webp 2400w" sizes="100vw" alt="${esc(c.dark.label)}" decoding="async" fetchpriority="high"/>`:`<img data-src="${esc(c.dark.img)}.webp" alt="${esc(c.dark.label)}" decoding="async"/>`)).join('')+'<img class="real-still" id="hero-reality" alt="" />'; };
+ const showStatic=i=>{ buildStatic(); $$('#hero-static img:not(.real-still)').forEach((im,k)=>{ if(k===i&&im.dataset.src){ im.src=im.dataset.src; im.removeAttribute('data-src'); } im.classList.toggle('on',k===i); }); updateReality(i); };
+ const toStatic=()=>{ hero.classList.add('static'); hero.classList.remove('gl-title'); showStatic(curCam); scene?.stop(); };
  const goCam=(i,manual)=>{ i=(i+CAMS.length)%CAMS.length; if(manual) manualUntil=performance.now()+14000;
    if(scene&&!hero.classList.contains('static')) scene.setCam(i); else { showStatic(i); markCam(i); } };
  camBtns.forEach(b=>b.addEventListener('click',()=>goCam(+b.dataset.i,true)));
@@ -960,29 +1091,48 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    titleState={canvas:c, ver:titleVer, rect:[(L-cr.left)/cr.width, 1-(B-cr.top)/cr.height, (R-L)/cr.width, (B-T)/cr.height]};
    return titleState;
  }
- const initScene=()=>{
-   if(!motion||saveData||!window.HorrorScene){ toStatic(); return; }
-   { scene=HorrorScene($('scene'),{ host:hero, cams:CAMS.map(c=>({dark:c.dark.img+'.webp',lit:c.lit.img+'.webp',darkDepth:c.dark.depth,litDepth:c.lit.depth})),
-       lensEnabled:()=>fxOn, lightOn:()=>fxOn, onSwitch:i=>markCam(i), title:()=>titleState,
-       onFrame:st=>{ camsEl.classList.toggle('paused',st.down); if(st.down) manualUntil=performance.now()+6000; } });
-     if(!scene) toStatic();
-     else{ scene.ready.then(()=>{ const go=()=>{ if(buildTitle()) hero.classList.add('gl-title'); };
-         (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 120px BWP')]):Promise.resolve()).then(()=>document.fonts.ready).then(go,go); hero.classList.remove('pre-gl'); }).catch(toStatic); }
-   }
- };
- // v11: 첫 화면은 정지 사진으로 바로 보이고, 3D 효과는 페이지가 다 뜬 다음에 붙인다
- if(CAMS.length){ if(!motion||saveData||!window.HorrorScene) toStatic();
-   else { hero.classList.add('pre-gl'); buildStatic(); showStatic(0);
-     const kick=()=>{ (window.requestIdleCallback||((f)=>setTimeout(f,200)))(initScene,{timeout:1200}); };
-     if(document.readyState==='complete') kick(); else addEventListener('load',kick,{once:true}); } }
+ function useShader(){
+   if(!fxOn||!scene?.state.ready)return;
+   hero.classList.remove('static');scene.setCam(curCam);scene.start();
+   const renderTitle=()=>{if(fxOn&&!hero.classList.contains('static')&&buildTitle())hero.classList.add('gl-title');};
+   (document.fonts?.load('400 120px BWP')||Promise.resolve()).then(()=>document.fonts?.ready).then(renderTitle,renderTitle);
+ }
+ let sceneAttempted=false;
+ function initScene(){
+   if(!fxOn||!CAMS.length)return;
+   if(sceneAttempted){useShader();return;}
+   sceneAttempted=true;
+   if(saveData||!window.HorrorScene)return;
+   scene=HorrorScene($('scene'),{host:hero, enabled:effectsActive,
+     cams:CAMS.map(c=>({dark:c.dark.img+'.webp',lit:c.lit.img+'.webp',darkDepth:c.dark.depth,litDepth:c.lit.depth})),
+     lensEnabled:()=>fxOn,lightOn:()=>fxOn,onSwitch:i=>markCam(i),title:()=>titleState,
+     onFrame:st=>{camsEl.classList.toggle('paused',st.down);}
+   });
+   if(scene)scene.ready.then(useShader).catch(toStatic);
+ }
  let rtT=0; addEventListener('resize',()=>{ clearTimeout(rtT); rtT=setTimeout(()=>{ if(hero.classList.contains('gl-title')) buildTitle(); },150); });
  // 공기 중 부유물: 손전등 빛 안에서만 반짝인다
- let motes=null;
- if(motion&&!saveData&&window.MotesFX){ let px=.6,py=.5; hero.addEventListener('pointermove',e=>{ const r=heroIn.getBoundingClientRect(); px=(e.clientX-r.left)/r.width; py=(e.clientY-r.top)/r.height; });
-   motes=MotesFX(heroIn,{ light:()=>{ if(scene&&!hero.classList.contains('static')){ const st=scene.state; return {x:st.mx,y:1-st.my,on:fxOn?1:.3}; } return {x:px,y:py,on:.6}; } }); }
- if(motion && CAMS.length>1) setInterval(()=>{ if(!heroVisible||document.hidden) return; if(performance.now()<manualUntil) return; goCam(curCam+1,false); },CYCLE*1000);
- $('fx-toggle').addEventListener('click',e=>{ fxOn=!fxOn; const b=e.currentTarget; b.textContent=fxOn?'효과 끄기':'효과 켜기'; b.setAttribute('aria-pressed',String(fxOn));
-   if(fxOn&&scene){ hero.classList.remove('static'); if(titleState) hero.classList.add('gl-title'); scene.setCam(curCam); scene.start(); } else { toStatic(); scene&&scene.stop(); } });
+ function setEffects(on){
+   fxOn=on; endHold();
+   hero.classList.toggle('fx-off',!on);document.body.classList.toggle('hero-fx-off',!on);
+   fxToggle.setAttribute('aria-checked',String(on));fxToggle.querySelector('.fx-state').textContent=on?'켬':'끔';
+   camsEl.classList.toggle('paused',!on);
+   if(!on){toStatic();motes?.stop();return;}
+   if(!motes&&!saveData&&window.MotesFX){
+     motes=MotesFX(heroIn,{enabled:effectsActive,light:()=>scene&&!hero.classList.contains('static')?{x:scene.state.mx,y:1-scene.state.my,on:1}:{x:.6,y:.5,on:.6}});
+   }
+   motes?.start();
+ }
+ if(CAMS.length){
+   toStatic();setEffects(fxOn);
+   const kick=()=>(window.requestIdleCallback||((f)=>setTimeout(f,200)))(initScene,{timeout:1200});
+   if(document.readyState==='complete')kick();else addEventListener('load',kick,{once:true});
+ }
+ if(CAMS.length>1)setInterval(()=>{
+   if(effectsActive()&&!document.hidden&&!hero.classList.contains('is-held')&&performance.now()>=manualUntil)goCam(curCam+1,false);
+ },CYCLE*1000);
+ fxToggle.addEventListener('click',()=>{setEffects(!fxOn);if(fxOn)initScene();});
+ mqReduce.addEventListener('change',e=>{if(e.matches)setEffects(false);});
 
  // ---------- 01 본편 옆: 로그라인 한 줄 + 핵심 정보 (예전 '개요' 칸을 합침) ----------
  const O=D.overview||{};
@@ -1039,15 +1189,15 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    }
  }
 
- // ---------- 03 내 담당 (소개 + 엔딩 연출 한 칸 · 제품과 쿠키 한 칸) ----------
+ // ---------- 03 Role Position (소개 + 엔딩 연출 한 칸 · 제품과 쿠키 한 칸) ----------
  const mine=(D.mine||[]).filter(m=>m.kind!=='credits'), MI=D.mineIntro||{}, COOK=(D.mine||[]).find(m=>m.kind==='credits');
  const EC=(D.process||[]).find(x=>x.kind==='endcard');
  $('t-mine').innerHTML=mine.map((m,i)=>`<section class="mclip zmr" data-stack aria-labelledby="h-mine"><div class="stack-in">
      <div class="f-media"><video muted playsinline preload="none" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="${esc(m.title)}"></video></div><div class="f-shade"></div>
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
-     <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 내 담당</span><span>${esc(MI.span||m.tag||'')}</span></p>
-       <h2 class="hg l" id="h-mine">내 담당</h2><p class="en">My Part — lead director · ending, product &amp; cookie</p>
-       <p class="txt mine-intro">${esc(MI.text||'')}</p>
+     <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · Role Position</span><span>${esc(MI.span||m.tag||'')}</span></p>
+       <h2 class="hg l" id="h-mine">Role Position</h2><p class="en">MY PART — LEAD DIRECTOR · ENDING · PRODUCT · COOKIE</p>
+       <p class="txt mine-intro">${(MI.text||'').split('\n').map(line=>`<span>${esc(line)}</span>`).join(' ')}</p>
        <p class="lab mine-sub"><b>${esc(m.title)}</b> · ${esc(m.tag||'')}</p>
        <ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
        <button type="button" class="lab replay">다시 보기 ↺</button></div>
@@ -1055,7 +1205,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    +(EC?(()=>{ const H=EC.holoClip;
      const ov=H?((!motion||isSafari)?`<img class="holo-ov" src="${esc(H.still)}.webp" alt="화면 속으로 한 걸음" decoding="async" loading="lazy"/>`:`<video class="holo-ov" muted playsinline preload="none" src="${esc(H.webm)}" data-hold="${H.hold||2.5}" aria-label="화면 속으로 한 걸음"></video>`):'';
      return `<section class="fx endc kin zmr" data-stack aria-label="${esc(EC.title)}"><div class="stack-in"><div class="f-media">${pic(EC.main,EC.main.caption,'100vw')}${ov}</div><div class="f-shade"></div><span class="lab f-tag">${esc(EC.main.caption)}</span>
-       <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · 내 담당 · 제품 &amp; 쿠키</span><span>${esc(EC.label||'')}</span></p><h3 class="hg m">${esc(EC.title)}</h3><p class="en">Product last, the copy as a hologram</p><p class="txt">${keyify(EC.text,EC.keys)}</p>
+       <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · Role Position · 제품 &amp; 쿠키</span><span>${esc(EC.label||'')}</span></p><h3 class="hg m">${esc(EC.title)}</h3><p class="en">Product last, the copy as a hologram</p><p class="txt">${keyify(EC.text,EC.keys)}</p>
          <div class="insets">${(EC.side||[]).map(m=>fig(m,'200px')).join('')}${COOK?`<figure class="cookie"><div class="fig-img"><video muted loop playsinline preload="none" poster="${esc(COOK.poster)}.webp" src="${esc(COOK.mp4)}" aria-label="쿠키 장면"></video></div><figcaption class="lab">${esc(COOK.label||'')}</figcaption></figure>`:''}</div></div></div></section>`; })():'');
  const playOnce=(sec,v,onEnd)=>{ v.loop=false; const st=sec.querySelector('.st'), bar=sec.querySelector('.clip-bar');
    const set=s=>{ if(st) st.textContent=s; sec.classList.toggle('hold',s!=='재생 중'); };
@@ -1143,25 +1293,49 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
  // ---------- 05 등장인물 (한 화면, 세 장) ----------
  const CA=D.cast||{}, castTrack=$('cast-track'), castSec=$('cast');
- const card3=(p,img,alt,lines)=>`<article class="cp kin zmr" aria-label="${esc(p.name)}"><figure class="cp-img">${pic(img,alt,'(max-width: 760px) 90vw, 30vw')}</figure>
-   <div class="cp-txt"><p class="lab f-head"><span>${esc(p.no)}</span><span>${esc(p.tag)}</span></p><h3 class="hg m">${esc(p.name)}</h3><div class="chips">${(p.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div><p class="txt">${esc(lines)}</p>${p.credit?`<p class="lab cp-credit">${esc(p.credit)}</p>`:''}</div></article>`;
+ const card3=(person, portrait, portraitAlt, sheet, description)=>`<article class="cp kin zmr" aria-label="${esc(person.name)}">
+   <figure class="cp-img">${pic(portrait,portraitAlt,'(max-width: 760px) 90vw, 30vw')}<span class="cp-sheet" aria-hidden="true">${pic(sheet,person.name+' 캐릭터 시트','(max-width: 760px) 90vw, 30vw')}</span></figure>
+   <div class="cp-txt"><p class="lab f-head"><span>${esc(person.no)}</span><span>${esc(person.tag)}</span></p><h3 class="hg m">${esc(person.name)}</h3><div class="chips">${(person.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div><p class="txt">${esc(description)}</p>${person.credit?`<p class="lab cp-credit">${esc(person.credit)}</p>`:''}</div>
+   <button type="button" class="sheet-toggle" aria-label="${esc(person.name)} 캐릭터 시트" aria-pressed="false"><span aria-hidden="true">▣</span></button></article>`;
  const VL=CA.villain;
- castTrack.innerHTML=`<div class="cast-head"><p class="lab f-head"><span><span class="dot"></span>05 · 등장인물</span><span>${two((CA.people||[]).length+(VL?1:0))}명</span></p><h2 class="hg l" id="h-cast">${esc(CA.title||'')}</h2><p class="en">Characters</p><p class="txt">${esc(CA.text||'')}</p></div>
-   <div class="cast-grid">${(CA.people||[]).map(p=>card3(p,p.face,p.name+' 얼굴 레퍼런스',p.story)).join('')}${VL?card3(VL,VL.head,'해바라기 얼굴',VL.story):''}</div>`;
+ castTrack.innerHTML=`<div class="cast-head"><p class="lab f-head"><span><span class="dot"></span>05 · 등장인물 (${(CA.people||[]).length+(VL?1:0)})</span></p><h2 class="hg l" id="h-cast">${esc(CA.title||'')}</h2><p class="en">Characters</p><p class="txt">${esc(CA.text||'')}</p><p class="cast-sheet-hint"></p></div>
+   <div class="cast-grid">${(CA.people||[]).map(p=>card3(p,p.face,p.name+' 얼굴 레퍼런스',p.body,p.story)).join('')}${VL?card3(VL,VL.head,'해바라기 얼굴',VL.sheet,VL.story):''}</div>`;
+ const hoverDevice=matchMedia('(hover:hover) and (pointer:fine)');
+ function updateSheetHint(){
+   castTrack.querySelector('.cast-sheet-hint').textContent=hoverDevice.matches?'카드에 마우스를 올리면 캐릭터 시트가 보입니다':'카드를 누르면 캐릭터 시트가 보입니다';
+ }
+ updateSheetHint();
+ hoverDevice.addEventListener('change',updateSheetHint);
+ castTrack.querySelectorAll('.cp').forEach(card=>{
+   const toggle=card.querySelector('.sheet-toggle'),sheet=card.querySelector('.cp-sheet');
+   let pinned=false,hovered=false;
+   function show(){
+     const visible=pinned||hovered;
+     card.classList.toggle('is-sheet',visible);
+     sheet.setAttribute('aria-hidden',String(!visible));
+     toggle.setAttribute('aria-pressed',String(visible));
+   }
+   card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&hoverDevice.matches){hovered=true;show()}});
+   card.addEventListener('pointerleave',()=>{hovered=false;show()});
+   toggle.addEventListener('click',()=>{pinned=!pinned;show()});
+   toggle.addEventListener('keydown',event=>{if(event.key==='Escape'){pinned=false;hovered=false;show()}});
+ });
  const castPanels=$$('.cp',castTrack);
  const castLayout=()=>{ castSec.style.height=''; castSec._extra=0; };
 
  // ---------- 06 왜 Meta Quest 3 & 3S ----------
  const W=D.why;
- if(W){ $('h-why').textContent=W.title; $('why-lead').textContent=W.lead||''; if(W.bg){ $('why-bg').innerHTML=pic(W.bg,'','100vw'); $('why-cap').textContent=W.bg.label||''; }
+ if(W){ const key='Meta Quest 3 & 3S', at=W.title.indexOf(key);
+   if(at<0) $('h-why').textContent=W.title;
+   else $('h-why').innerHTML=`${at?`<span class="why-s">${esc(W.title.slice(0,at).trim())}</span> `:''}<span class="why-k">${esc(key)}</span>${at+key.length<W.title.length?`<span class="why-s">${esc(W.title.slice(at+key.length))}</span>`:''}`; $('why-lead').textContent=W.lead||''; if(W.bg){ $('why-bg').innerHTML=pic(W.bg,'','100vw'); $('why-cap').textContent=W.bg.label||''; }
    $('why-rows').innerHTML=`<div class="why-grid">${(W.items||[]).map(it=>`<div class="wcell kin zmr"><span class="no">${esc(it.no)}</span><h3 class="hg s">${esc(it.title)}</h3><p class="txt">${esc(it.text)}</p></div>`).join('')}</div>`; }
 
  // ---------- 07 팀원 ----------
  if(D.creditsBg) $('cr-bg').innerHTML=pic(D.creditsBg,'','100vw');
- $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><span class="lab">${p.me?'이 페이지 · 정재환':'팀원'}</span><h3 class="hh l">${esc(p.name)}</h3><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
+ $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><h3 class="hh l">${esc(p.name)}</h3><p class="member-title">${esc(p.position)}</p><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
 
  // ---------- 제목 떨림(SVG 잡음 씨앗을 계속 바꾼다) · 제목 등장 · 사건 파일 등장 ----------
- if(motion){ const turb=$('hh-turb'); let sd=1; setInterval(()=>{ if(document.hidden) return; sd=sd%5+1; turb.setAttribute('seed',sd); },1400); }  // v9: 제목 질감 떨림을 0.12초 → 1.4초 간격으로
+ if(motion){ const turb=$('hh-turb'); let sd=1; setInterval(()=>{ if(document.hidden||(!fxOn&&heroVisible)) return; sd=sd%5+1; turb.setAttribute('seed',sd); },1400); }  // v9: 제목 질감 떨림을 0.12초 → 1.4초 간격으로
  // 한 번 들어오면 재생하고, 화면에서 완전히 사라졌을 때만 되돌린다(경계에서 반복 재시작 방지)
  if('IntersectionObserver' in window && motion){
    const hio=new IntersectionObserver(es=>es.forEach(e=>{ const h=e.target;
@@ -1181,7 +1355,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  // ---------- 스크롤: 쌓이고 접히는 칸 · 가로 등장인물 · HUD ----------
  const stacks=$$('main [data-stack]').filter(el=>!el.hidden);
  const layout=()=>{ const vh=innerHeight; stacks.forEach((el,i)=>{ el.style.zIndex=String(i+1); el.style.top=motion?Math.min(0,vh-el.offsetHeight)+'px':''; }); castLayout(); };
- const secs=[['film','01','본편'],['reveal','02','반전'],['mine','03','내 담당'],['process','04','체험'],['cast','05','등장인물'],['why','06','왜 Quest 3·3S'],['credits','07','팀원']].map(([id,n,l])=>[id,n,l,$(id)]);
+ const secs=[['film','01','본편'],['reveal','02','반전'],['mine','03','Role Position'],['process','04','체험'],['cast','05','등장인물'],['why','06','왜 Quest 3·3S'],['credits','07','팀원']].map(([id,n,l])=>[id,n,l,$(id)]);
  const links=$$('.hud-nav a'), crBg=$('cr-bg'), credits=document.querySelector('.credits'), castProg=document.querySelector('.cast-prog');
  // 각 칸을 덮으며 올라오는 다음 칸(등장인물 · '왜' 칸 포함, 문서 순서대로)
  const flow=[...stacks,castSec,$('why-sec')].sort((a,b)=>(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);

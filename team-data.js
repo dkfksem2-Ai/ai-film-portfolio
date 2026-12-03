@@ -6,19 +6,19 @@
    C07 반납 안내 데스크 작업 기록(11/25), 최종본 D조_소환송_제출용v3.mp4(장면 시각·스틸·클립). */
 window.TEAM = {
   // ---------- 첫 화면 ----------
-  title: ['마지막', '놀이시간'],
-  subtitle: '해바라기 유치원',
+  title: ['비상구', ''],
+  subtitle: '해바라기 놀이학교',
   label: '팀 프로젝트 Ai 컨텐츠제작 광고영상',
   logline: '헤드셋을 벗기 전까지는, 진짜 공포였다.',
   loglineHot: '진짜 공포였다.',          // 이 부분만 빨갛게 떨린다
-  hint: ['마우스 · 손전등', '누르고 있기 · 헤드셋 너머 현실', '1–4 · 카메라'],
+  hint: ['마우스 · 손전등', '누르고 있기 · 헤드셋 너머 현실', '1–3 · 카메라'],
   hintTouch: ['손전등이 저절로 움직입니다', '길게 누르기 · 헤드셋 너머 현실'],
 
   // 감시 카메라 3대(v11: R1 홀을 잘라 키운 흐린 CAM 02는 뺌): dark = 게임 속 공간(고정 배경 세트 11/16 · 확정 로비), lit = 렌즈 안에 보이는 현실 체험관(MR 체험관 배경 11/17 · 로비 매치컷 레퍼런스)
   cams: [
     { id: '01', name: '볼풀장',
       dark: { img: 'assets/team/cam-ballpit', depth: 'assets/team/cam-ballpit-depth.png', w: 2400, label: '게임 속 · 볼풀장' },
-      lit: { img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', w: 2048, label: '현실 · R1 홀 (영상 배경 레퍼런스)' } },
+      lit: { img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', w: 2048, label: '현실 · R1 홀 (영상 배경 레퍼런스)', displayLabel: '현실 · MR 체험관 R1 홀' } },
     { id: '02', name: '정글짐 통로',
       dark: { img: 'assets/team/cam-jungle', depth: 'assets/team/cam-jungle-depth.png', w: 2400, label: '게임 속 · 정글짐 통로' },
       lit: { img: 'assets/team/hall-r2', depth: 'assets/team/hall-r2-depth.png', w: 1671, label: '현실 · R2 반납 안내 데스크 (영상 배경 레퍼런스)' } },
@@ -31,7 +31,7 @@ window.TEAM = {
   overviewBg: { img: 'assets/team/frame-entrance', w: 1920, label: '0:02 · 입구' },
   overview: {
     facts: [
-      ['작품', '마지막 놀이시간'],
+      ['작품', '비상구, 해바라기 놀이학교'],
       ['종류', 'Meta Quest 3·3S 비공식 콘셉트 광고 · 공포 반전'],
       ['길이', '1분 34초'],
       ['타깃', '주말 체험을 찾는 24세 친구 — 구매 전에 친구와 직접 써 보고 싶은 사람들'],
@@ -63,7 +63,7 @@ window.TEAM = {
     mp4: 'assets/team/bisanggu-final-1080p.mp4',   // 최종본 웹용(1920×1080, 1분 34초)
     poster: 'assets/team/poster.webp',
     duration: 94.2,
-    chapters: [[0, '해바라기 유치원'], [66, 'GAME OVER'], [68, '헤드셋을 올리면'], [70, '어깨 위의 손'], [76, '혼합현실'], [80, '반납'], [86, '제품'], [91.6, '쿠키']]
+    chapters: [[0, '해바라기 놀이학교'], [66, 'GAME OVER'], [68, '헤드셋을 올리면'], [70, '어깨 위의 손'], [76, '혼합현실'], [80, '반납'], [86, '제품'], [91.6, '쿠키']]
   },
 
   // ---------- 반전 ----------
@@ -78,10 +78,15 @@ window.TEAM = {
            virtual: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png' } }
   },
 
-  // ---------- 내 담당 ----------
+  // ---------- Role Position ----------
   mineIntro: {
     bg: { img: 'assets/team/ending-hand-first', w: 1920 }, span: '1:05 – 1:34',
-    text: '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다. 강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 지크Cut으로 오프닝을 직접 편집했습니다. 아래는 그중 엔딩 연출과 편집을 보여주는 대표 사례입니다.'
+    text: [
+      '3인 팀의 총괄 감독으로 기획 일정과 스토리보드를 맡았고,',
+      '엔딩·제품·쿠키 구간(1:05–1:34)을 기획하고 연출했습니다.',
+      '강사님 피드백을 적극 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 오프닝은 지크Cut으로 직접 편집했습니다.',
+      '아래는 그중 엔딩 연출과 편집의 대표 사례입니다.'
+    ].join('\n')
   },
   mine: [
     {
@@ -129,21 +134,21 @@ window.TEAM = {
     title: '등장인물',
     text: '팀 기획용 가상 페르소나. 주말 체험을 찾는 24세 친구 두 사람과, 두 사람을 쫓는 해바라기.',
     people: [
-      { no: '01', name: '한도윤', tag: '피험자 01', meta: ['남 · 24세', '180cm', 'Quest 3'],
+      { no: '01', name: '한도윤', tag: '체험자 01', meta: ['남 · 24세', '180cm', 'Quest 3'],
         persona: '서아의 제안을 받으면 같은 시간대에 체험할 수 있는지, 대여비와 이용 시간부터 확인한다. Quest 3와 3S는 직접 착용해 보고 싶어 한다.',
         story: '출구를 찾다 해바라기 트랩을 두 번 밟고, 노란 구멍을 지나 볼풀로 떨어진다. 헤드셋을 벗은 뒤 어깨에 손이 얹힌다.',
         quote: '야, 진짜 간 떨어질 뻔했잖아.',
         face: { img: 'assets/team/dy-face', w: 618, h: 652 }, body: { img: 'assets/team/dy-full', w: 574, h: 1437 },
         bg: { img: 'assets/team/cam-ballpit', w: 2400 } },
-      { no: '02', name: '윤서아', tag: '피험자 02', meta: ['여 · 24세', '163cm', 'Quest 3S'],
+      { no: '02', name: '윤서아', tag: '체험자 02', meta: ['여 · 24세', '163cm', 'Quest 3S'],
         persona: '새로운 주말 체험을 발견하면 도윤에게 먼저 보낸다. 헤드셋 체험이었다는 걸 알게 되는 순간 “우리도 해볼까?”라고 생각한다.',
         story: '불이 꺼질 때마다 CCTV 복도를 혼자 걷고, 해바라기가 바로 뒤까지 다가온다. 쿠키에서 드러난다 — 서아는 처음부터 현실에 없었다.',
         quote: '진짜… 갖고 싶다.',
         face: { img: 'assets/team/sa-face', w: 921, h: 1146 }, body: { img: 'assets/team/duo-sheet', w: 1105, h: 1424 },
         bg: { img: 'assets/team/cam-jungle', w: 2400 } }
     ],
-    villain: { no: '03', name: '해바라기', tag: '공포 캐릭터', meta: ['유치원 마스코트', '빌런'],
-      concept: '캐릭터 컨셉: 파피 플레이타임에 나오는 빌런들을 참고해, 유치원 마스코트였던 해바라기를 공포 캐릭터로 설계했습니다.',
+    villain: { no: '03', name: '해바라기', tag: '공포 캐릭터', meta: ['놀이학교 마스코트', '빌런'],
+      concept: '캐릭터 컨셉: 파피 플레이타임에 나오는 빌런들을 참고해, 놀이학교 마스코트였던 해바라기를 공포 캐릭터로 설계했습니다.',
       story: '바닥의 해바라기 트랩, 불이 켜질 때마다 가까워지는 실루엣, 손 모양으로 변해 덮치는 그림자.',
       credit: '캐릭터 시트 · 박소망',
       sheet: { img: 'assets/team/vil-sheet', w: 1448, h: 1086 }, head: { img: 'assets/team/vil-head', w: 1920, h: 1920 }, glove: { img: 'assets/team/vil-glove', w: 1920, h: 1072 },
@@ -174,7 +179,7 @@ window.TEAM = {
       hint: ['마우스 · 손전등', '클릭 · 현실 ↔ 가상'], hintTouch: ['손전등이 저절로 움직입니다', '누르기 · 현실 ↔ 가상'],
       maps: [
         { id: '01', name: '로비',
-          game: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '가상 · 해바라기 유치원 로비' },
+          game: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '가상 · 해바라기 놀이학교 로비' },
           real: { img: 'assets/team/lobby-real', depth: 'assets/team/lobby-real-depth.png', w: 1920, label: '현실 · 같은 자리의 체험장' },
           pairs: [['녹슨 회전판', '흰 회전판'], ['주황 튜브 미끄럼틀', '흰 미끄럼틀'], ['2층 철제 통로 · 계단', '같은 자리의 회색 통로 · 계단'], ['오락기 · 인형', '회색 대역 소품']] }
       ]
@@ -232,9 +237,9 @@ window.TEAM = {
 
   // ---------- 팀 프로젝트 팀원들 ----------
   credits: [
-    { name: '정재환', roles: ['기획 스케줄', '스토리보드', '총괄 감독', '제품 & 엔딩 & 쿠키 기획'], me: true },
-    { name: '박소망', roles: ['공포 컨셉 캐릭터 아티스트', '소품 및 디테일', '스토리보드', '배경음 & 효과음'] },
-    { name: '정가송', roles: ['공포 컨셉 배경디자인 아티스트', '총 편집자', '기획서', '스토리보드'] }
+    { name: '정재환', position: 'Team Leader', roles: ['조장 · 기획서', '기획 스케줄', '스토리보드', '총괄 감독', '제품 & 엔딩 & 쿠키 기획'], me: true },
+    { name: '박소망', position: 'Character Artist', roles: ['시나리오 · 콘티', '공포 컨셉 캐릭터 아티스트', '소품 및 디테일', '배경음 & 효과음'] },
+    { name: '정가송', position: 'Background Artist · Editor', roles: ['공포 컨셉 배경디자인 아티스트', '배경 합성', '총 편집자', '스토리보드'] }
   ],
   creditsBg: { img: 'assets/team/real-hall', w: 2400, h: 1350 },
 
