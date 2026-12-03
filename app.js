@@ -5,6 +5,7 @@ window.__noSnap=true;   /* v14: 자동 이동 끔(남은 확인 코드도 이 �
 ;window.PORTFOLIO_VIDEO_URLS = {
   memory: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/04.%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC%20%EC%97%90%EC%85%8B%20%ED%94%84%EB%A1%9C%EB%8D%95%EC%85%98-%EC%A0%95%EC%9E%AC%ED%99%98.mp4",
   tumgo: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/01.AI%20%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C%26%EA%B4%91%EA%B3%A0%20%EC%9C%A4%EB%A6%AC%20%EC%A0%95%EC%9E%AC%ED%99%98_Final.mp4",
+  team: "assets/team/bisanggu-final-1080p.mp4",
   reel: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/JAE-HWAN_JUNG_CG_SHOWREEL_2026_1080p_Demo_REEL_v3.mp4"
 };
 
@@ -201,15 +202,17 @@ window.WORKS = [
   const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
   const projectData = {
-    memory: {name:'반찬통의 왕복', number:'FILM 01 / THE RETURN',cuts: MEMORY_CUTS, duration:82.8, color:'#96a7c6', note:'1999 도트 → 2007 3D → 2026 실사. 시대가 바뀌어도 반찬통은 화면의 같은 자리에 두었고, 잠그는 소리는 칩튠에서 실제 녹음으로 바꿔 갔습니다.'},
-    tumgo: {name:'틈GO (TUMGO)', number:'FILM 02 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'},
+    memory: {name:'반찬통의 왕복', number:'FILM 02 / THE RETURN',cuts: MEMORY_CUTS, duration:82.8, color:'#96a7c6', note:'1999 도트 → 2007 3D → 2026 실사. 시대가 바뀌어도 반찬통은 화면의 같은 자리에 두었고, 잠그는 소리는 칩튠에서 실제 녹음으로 바꿔 갔습니다.'},
+    tumgo: {name:'틈GO (TUMGO)', number:'FILM 03 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'},
+    team: {name:'마지막 놀이시간',cuts:[]},
     reel: {name:'CG Demo Reel',cuts:[]}
   };
   let currentFilm='memory', currentCut=0;
   // Public film URLs are configured in video-config.js (never put a Blob token here).
   const configured=window.PORTFOLIO_VIDEO_URLS||{};
-  const publishedVideoSources={memory:configured.memory||'',tumgo:configured.tumgo||'',reel:configured.reel||''};
-  const videoState={memory:{url:publishedVideoSources.memory||null,name:'최종 영상'},tumgo:{url:publishedVideoSources.tumgo||null,name:'최종 영상'},reel:{url:publishedVideoSources.reel||null,name:'CG Demo Reel'}};
+  const videoState = Object.fromEntries(Object.keys(projectData).map(key => [
+    key, {url: configured[key] || null, name: projectData[key].name}
+  ]));
   const dialog=$('#screening-dialog'),video=$('#screen-video');
   const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`};
   const escapeHTML = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -390,23 +393,29 @@ window.WORKS = [
   /* ===== Screening room (V5.2): one film, one player, quiet details ===== */
   const filmInfo={
     memory:{
-      number:'첫 번째 작품', next:'tumgo', nextLabel:'틈GO 광고 영상 보기',
+      number:'두 번째 작품', next:'tumgo', nextLabel:'틈GO 광고 영상 보기',
       poster:'assets/memory-cover.webp',
       logline:'엄마가 채워 보내던 반찬통이, 27년 만에 아들의 손으로 채워져 돌아온다.',
       synopsis:'1999년은 도트, 2007년은 3D, 2026년은 실사로 만들었다. 그림은 바뀌어도 반찬통은 같은 통이다. 엄마가 채우던 그 통을 마지막에는 아들이 채워서 돌려준다.',
-      meta:[['형식','브랜드 필름 (락앤락 비공식, 교육용)'],['러닝타임','1분 23초'],['제작','2026, 기획·연출·편집 정재환'],['기획 보조','ChatGPT, Claude'],['이미지','GPT Image (컷별 시작·끝 프레임, 도트 원화)'],['영상','Seedance 2.5'],['소리','ElevenLabs v3 (대사·나레이션), Suno (음악), Mirelo, MMAudio·ComfyUI (효과음)'],['편집·합성','After Effects (도트 애니메이션, 전환, 타이포), Photoshop (도트 원화 정리), Premiere Pro (편집, 색, 믹스)']],
+      meta:[['형식','브랜드 필름 (락앤락 비공식, 교육용)'],['러닝타임','1분 23초'],['제작','2026, 기획·연출·편집 정재환'],['기획','장면·대사·소리를 적은 제작 기준서 13쪽'],['이미지','GPT Image'],['영상','Seedance 2.5'],['소리','ElevenLabs v3 (대사·나레이션), Suno (음악), Mirelo (효과음)'],['편집·합성','After Effects (도트 애니메이션, 전환, 타이포), Photoshop (도트 원화 정리), Premiere Pro (편집, 색, 믹스)']],
       chapters:[['고지',0,3],['1999 기억',3,19.2],['전환',19.2,26.5],['2007 성장',26.5,47.6],['전환',47.6,50.4],['2026 현실',50.4,75.6],['엔딩',75.6,82.8]]
     },
     tumgo:{
-      number:'두 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
+      number:'세 번째 작품', next:'team', nextLabel:'마지막 놀이시간 영상 보기',
       poster:'assets/tumgo-cover.webp',
       logline:'문 앞에 두세요. 나머지는 틈GO가.',
       synopsis:'늦은 퇴근길 계단에서 처음 마주친 배송 로봇. 빨래와 수선할 옷을 문 앞에 내놓으면 로봇이 가져갔다가 다시 가져다주는 가상의 서비스 광고다.',
-      meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획 보조','ChatGPT, Claude'],['이미지','GPT Image, Nano Banana, Gemini (캐릭터·로봇·공간 기준 이미지)'],['영상','Google Flow (Veo 3.1), Kling (잡기·들기 같은 접촉 동작), Runway'],['소리','ElevenLabs (김현우 1인칭 나레이션), Suno (음악), 후반 효과음'],['편집·합성','After Effects (로봇 합성, UI·자막), Premiere Pro (편집, 색, 믹스)']],
+      meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획','GPT · 시나리오와 콘티'],['영상','Runway · 스마트워치 장면'],['소리','ElevenLabs · 내레이션 소스'],['편집·합성','Premiere Pro · 요일 자막 마스크와 수동 트래킹']],
       chapters:null
     },
+    team:{
+      number:'네 번째 작품', next:'reel', nextLabel:'CG Demo Reel 영상 보기',
+      poster:'assets/team/poster.webp',
+      logline:'3인 팀 프로젝트 · Meta Quest 3·3S 비공식 광고 · 1분 34초',
+      meta:[], chapters:null
+    },
     reel:{
-      number:'네 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
+      number:'첫 번째 작품', next:'memory', nextLabel:'반찬통의 왕복 광고 영상 보기',
       poster:'assets/v109/thumb-reel.webp',
       logline:'스튜디오더블유바바 Final·Rendering · 2014–2026 · 1분 48초',
       meta:[], chapters:null

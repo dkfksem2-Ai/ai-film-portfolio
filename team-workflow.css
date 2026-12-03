@@ -1,15 +1,13 @@
-/* Five production stages; discrete credits remain readable in the project panel. */
-.team-workflow { padding: clamp(32px,5vw,68px) max(5vw,calc((100% - 1180px)/2)); color: #ece8df; background: #101715; font-family: var(--ll-body,sans-serif); }
-.team-workflow h2 { margin: 0 0 24px; font: 500 clamp(26px,3.2vw,42px)/1.16 var(--ll-body,sans-serif); color: #ece8df; }
-.team-workflow table { width: 100%; border-collapse: collapse; table-layout: fixed; word-break: keep-all; }
+/* Four stages share the existing per-shot and per-person credits. */
+.team-workflow { width: 100%; border-collapse: collapse; table-layout: fixed; word-break: keep-all; color: #ece8df; font-family: var(--ll-body,sans-serif); }
 .team-workflow :is(th,td) { border-bottom: 1px solid #424c46; padding: 12px 10px; text-align: left; vertical-align: top; line-height: 1.55; font-size: 15px; white-space: pre-line; }
-.team-workflow th { color: #e9d8b0; }
+.team-workflow th { color: #afe4e5; }
 .team-workflow thead th { padding-top: 9px; border-top: 1px solid #69746e; font-size: 14px; }
 .team-workflow th:first-child { width: 11%; padding-left: 0; }
 .team-workflow th:nth-child(2) { width: 19%; }
 .team-workflow th:nth-child(4) { width: 25%; }
 @media(max-width:620px) {
-  .team-workflow { padding-inline: 14px; }
+  .team-workflow { overflow-wrap: anywhere; }
   .team-workflow :is(th,td) { font-size: 13px; line-height: 1.46; padding: 10px 4px; }
   .team-workflow th:first-child { width: 14%; }
   .team-workflow th:nth-child(2) { width: 20%; }

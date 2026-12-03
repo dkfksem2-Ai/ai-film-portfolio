@@ -8,7 +8,7 @@
 
   const presentations = {
     memory: {
-      title: '개인 발표 자료 · 반찬통의 왕복 제작 기준서',
+      title: '반찬통의 왕복 · 제작 기준서',
       pdf: 'assets/docs/jeong-jaehwan-bancheon-presentation.pdf',
       folder: 'assets/v1204/pdf/bancheon/',
       pages: ['반찬통의 왕복', '기획 의도', '열여덟 컷, 세 시대', '기억', '도트가 3D로 자란다', '성장',
@@ -32,7 +32,7 @@
     <header class="pv-head"><h2 id="presentation-title"></h2><a class="pv-source" target="_blank" rel="noopener">PDF 원본 열기 ↗</a></header>
     <button type="button" class="pv-page" aria-haspopup="dialog"><img width="1600" height="900" draggable="false"><span aria-hidden="true" class="pv-expand">⛶</span></button>
     <div class="pv-toolbar"><button type="button" class="pv-shortcut"></button><div class="pv-controls"></div></div>
-    <div class="pv-thumbs" role="group" aria-label="발표 자료 쪽 선택"></div>
+    <div class="pv-thumbs" role="group" aria-label="제작 기준서 쪽 선택"></div>
   </div>`;
   section.setAttribute('aria-labelledby','presentation-title');
   section.querySelector('h2').textContent = deck.title;

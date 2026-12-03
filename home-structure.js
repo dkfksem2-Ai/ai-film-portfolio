@@ -8,7 +8,7 @@
     reel: 'CG Demo Reel',
     game: '장면 조각 담기'
   };
-  const sequence = ['memory', 'tumgo', 'team', 'reel'];
+  const sequence = ['reel', 'memory', 'tumgo', 'team'];
   const aliases = {
     '#cl-memory': 'memory', '#memory': 'memory', '#process': 'memory',
     '#cl-tumgo': 'tumgo', '#tumgo-start': 'tumgo', '#tumgo': 'tumgo', '#tumgo-journey': 'tumgo'

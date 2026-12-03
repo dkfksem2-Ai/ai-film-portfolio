@@ -1,0 +1,63 @@
+/* This desktop belongs to the reel screening sheet. */
+.ww { --ww-accent: var(--v109-lime, #22c55e); --ww-panel: var(--color-paper-2, #171b1d); --ww-line: var(--color-rule, #39413e); --ww-muted: var(--color-muted, #a9b5ae); color: var(--color-ink); padding-block: clamp(24px, 3vw, 46px); }
+.ww [hidden], .ww[hidden] { display: none !important; }
+.ww h3 { margin: 0 0 20px; font: inherit; font-size: clamp(18px, 2vw, 29px); font-weight: 700; line-height: 1.35; letter-spacing: -.045em; }
+.ww button, .ww a { font: inherit; color: inherit; }
+.ww button { cursor: pointer; }
+.ww button:focus-visible, .ww a:focus-visible { outline: 2px solid var(--ww-accent); outline-offset: 2px; }
+.ww-desktop { padding: clamp(12px, 2vw, 26px); border: 1px solid var(--ww-line); border-radius: 16px; background-color: var(--color-paper); background-image: radial-gradient(color-mix(in srgb, var(--ww-muted) 19%, transparent) .7px, transparent .9px); background-size: 16px 16px; }
+.ww-folders { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px; }
+.ww-folder { width: 100%; height: 100%; padding: 12px 5px 10px; display: flex; align-items: center; flex-direction: column; gap: 6px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: center; }
+.ww-folder:hover, .ww-folder[aria-expanded="true"] { border-color: var(--ww-line); background-color: var(--ww-panel); }
+.ww-folder[aria-expanded="true"] { border-color: color-mix(in srgb, var(--ww-accent) 50%, var(--ww-line)); }
+.ww-folder-name { font-weight: 650; font-size: 14px; line-height: 1.4; word-break: keep-all; }
+.ww-folder-meta, .ww-role { font-size: 12px; line-height: 1.4; color: var(--ww-muted); }
+.ww-icon { --folder-color: var(--ww-accent); position: relative; display: inline-block; flex: none; width: 46px; height: 35px; margin: 2px 0; }
+.ww-folder--pending .ww-icon { --folder-color: var(--ww-muted); }
+.ww-icon::before, .ww-icon::after { content: ""; position: absolute; box-sizing: border-box; }
+.ww-icon::before { inset: 0 2px 3px 1px; clip-path: polygon(0 0,39% 0,48% 14%,100% 14%,100% 100%,0 100%); border-radius: 4px; background: color-mix(in srgb, var(--folder-color) 72%, var(--ww-panel)); }
+.ww-icon::after { inset: 10px 0 0; border: 1px solid color-mix(in srgb, var(--folder-color) 82%, var(--color-paper)); border-radius: 3px 4px 5px 5px; background: linear-gradient(145deg, color-mix(in srgb, var(--folder-color) 56%, var(--ww-panel)), color-mix(in srgb, var(--folder-color) 27%, var(--ww-panel))); }
+.ww-space { position: relative; isolation: isolate; height: clamp(480px, 64vh, 620px); margin-top: 15px; border-top: 1px solid var(--ww-line); }
+.ww-window { box-sizing: border-box; position: absolute; top: 0; left: 0; width: min(535px, 88%); border: 1px solid var(--ww-line); border-radius: 12px; overflow: hidden; background: var(--ww-panel); box-shadow: 0 10px 35px #0007; }
+.ww-window.is-front { border-color: color-mix(in srgb, var(--ww-accent) 48%, var(--ww-line)); }
+.ww-window-head, .ww-view header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 12px; border-bottom: 1px solid var(--ww-line); background: var(--color-paper-3, #222a28); }
+.ww-window-head { touch-action: none; cursor: grab; user-select: none; }
+.ww-window-head h4, .ww-view h4 { margin: 0; font-size: 15px; font-weight: 700; }
+.ww-close { flex: none; width: 32px; height: 32px; display: grid; place-content: center; padding: 0; font-size: 23px !important; line-height: 1; border: 1px solid var(--ww-line); border-radius: 7px; background: var(--ww-panel); }
+.ww-close:hover { border-color: var(--ww-muted); }
+.ww-path { margin: 0; padding: 7px 13px; color: var(--ww-muted); font-size: 12px; letter-spacing: .025em; border-bottom: 1px solid var(--ww-line); }
+.ww-body { overflow: auto; overscroll-behavior: contain; max-height: 326px; scrollbar-color: var(--ww-line) transparent; }
+.ww-canvas { display: grid; position: relative; isolation: isolate; align-content: start; align-items: start; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 12px; min-height: 205px; box-sizing: border-box; }
+.ww-tile { position: relative; min-width: 0; padding: 0; text-align: left; border: 1px solid var(--ww-line); background: var(--color-paper); border-radius: 8px; overflow: hidden; display: grid; touch-action: none; user-select: none; }
+.ww-tile:hover { border-color: var(--ww-muted); }
+.ww-tile video { display: block; width: 100%; aspect-ratio: 16/9; background: var(--color-paper); object-fit: contain; pointer-events: none; }
+.ww-note, .ww-role { display: block; padding-inline: 8px; }
+.ww-note { padding-block: 7px; font-size: 13px; line-height: 1.45; }
+.ww-role { padding-bottom: 7px; font-size: 11px; }
+.ww-pending { padding: 20px; }
+.ww-pending p { margin: 0; }
+.ww-pending a { display: inline-block; margin-top: 10px; color: var(--ww-accent); text-decoration: underline; text-underline-offset: 4px; }
+.ww-status { padding: 12px; }
+.ww-view { box-sizing: border-box; position: fixed; inset: 0; margin: auto; width: min(94vw, var(--ww-view-width, 1600px)); height: fit-content; max-height: 95dvh; overflow: auto; padding: 0; border: 1px solid var(--ww-line); border-radius: 12px; background: var(--ww-panel); color: var(--color-ink); }
+.ww-view::backdrop { background: #000c; }
+.ww-view video { display: block; width: 100%; max-height: 75dvh; object-fit: contain; background: #000; }
+.ww-view-note { margin: 0; padding: 10px 14px; font-size: 14px; }
+@media (min-width: 761px) and (max-width: 950px) { .ww-folders { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .ww-desktop { padding: 6px 10px; }
+  .ww-folders { grid-template-columns: 1fr; gap: 0; }
+  .ww-entry + .ww-entry { border-top: 1px solid var(--ww-line); }
+  .ww-folder { flex-direction: row; min-height: 50px; height: auto; gap: 9px; padding: 8px 4px; text-align: left; }
+  .ww-icon { width: 29px; height: 23px; }
+  .ww-icon::after { top: 7px; }
+  .ww-folder-meta { flex: none; margin-left: auto; font-size: 11px; }
+  .ww-folder[aria-expanded="true"] { border-color: transparent; }
+  .ww-space { display: none; }
+  .ww-window { position: relative; width: 100%; margin-bottom: 8px; transform: none !important; box-shadow: none; }
+  .ww-window-head { touch-action: auto; cursor: default; }
+  .ww-body { max-height: none; overflow: visible; }
+  .ww-canvas { min-height: 0; gap: 6px; padding: 6px; }
+  .ww-tile { transform: none !important; touch-action: auto; }
+  .ww-note, .ww-role { padding-inline: 6px; }
+  .ww-role { overflow-wrap: anywhere; }
+}

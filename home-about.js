@@ -12,7 +12,7 @@
       if (!entries[0].isIntersecting) return;
       intro.classList.remove('await-reveal');
       intro.classList.add('is-entering');
-      intro.querySelector('.about-line:last-child > span').addEventListener('animationend', () => {
+      intro.querySelector('.about-words b').addEventListener('animationend', () => {
         intro.classList.remove('is-entering');
       }, {once: true});
       io.disconnect();
@@ -22,6 +22,11 @@
       if (motion.matches) { intro.classList.remove('await-reveal','is-entering'); io.disconnect(); }
     });
   }
+
+  const remote = document.getElementById('qn');
+  new ResizeObserver(() => {
+    about.style.setProperty('--remote-height', remote.offsetHeight + 'px');
+  }).observe(remote);
 
   const marquee = about.querySelector('.about-marquee');
   const track = marquee.firstElementChild;

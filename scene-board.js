@@ -145,7 +145,7 @@
   function enlarge(item) {
     for (const tile of tiles) tile.video?.pause();
     if (primary && !primary.paused) primary.pause();
-    detailTitle.textContent = item.title + ' · ' + (item.number || item.time);
+    detailTitle.textContent = item.label || item.title + ' · ' + (item.number || item.time);
     note.textContent = item.note || '';
     note.hidden = !item.note;
     picture.hidden = !!item.clip;
@@ -214,10 +214,9 @@
     const el = node('button','scene-tile');
     const label = node('span','scene-tile-label');
     const number = node('span','scene-tile-number',item.number || String(index+1).padStart(2,'0'));
-    const name = node('strong','scene-tile-name',item.title);
+    const name = node('strong','scene-tile-name',item.label || item.title);
     const time = node('span','scene-tile-time',item.time);
     label.append(number,name);
-    if (item.role) label.append(node('span','scene-tile-role',item.role));
     label.append(time);
     const art = node(item.clip ? 'video' : 'img', 'scene-tile-art');
     if (item.clip) {
@@ -226,7 +225,7 @@
       art.src = item.poster; art.alt = ''; art.loading = 'lazy'; art.draggable = false;
     }
     art.setAttribute('aria-hidden','true');
-    el.setAttribute('aria-label',[item.title,item.number,item.role,item.time,'크게 보기'].filter(Boolean).join(' · '));
+    el.setAttribute('aria-label',[item.label || item.title,item.number,item.time,'크게 보기'].filter(Boolean).join(' · '));
     el.setAttribute('aria-haspopup','dialog');
     el.dataset.cut = item.id || String(index+1);
     if (work === 'reel' && items[index-1]?.title !== item.title) el.dataset.first = '';
@@ -305,7 +304,8 @@
         reelDetails(cuts);
         items = cuts.map(cut => ({
           id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초',
-          clip:base+cut.clip, poster:base+cut.poster, resolution:cut.resolution, role:cut.role, note:cut.note
+          label:[cut.work,cut.note].filter(Boolean).join(' · '),
+          clip:base+cut.clip, poster:base+cut.poster, resolution:cut.resolution
         }));
       }
       items.forEach(addTile);
