@@ -59,15 +59,18 @@
 .about-marquee, .about-signature, .about-links a > span, .seoul-clock {
   font-family: "Bricolage Grotesque","Pretendard Variable",sans-serif;
 }
-/* 10차: 소개 첫머리 — 위아래 여백을 넉넉히, 큰 문장 + 오른쪽 설명, 아래에 편집 타임라인처럼 IN → OUT */
-.about-opening { margin: 0; padding-top: clamp(96px,17vh,210px); }
+/* 12차: 소개 첫머리 — 큰 문장 + 숫자 네 칸(Grail 참고) + 경력 줄 목록(bastian gasser 참고) */
+.about-opening { margin: 0; padding-top: clamp(88px,14vh,170px); }
+.about-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap;
+  margin: 0 0 clamp(26px,4.4vh,52px);
+}
 .about-kicker {
-  display: flex; align-items: center; gap: 14px; margin: 0 0 clamp(28px,4.6vh,56px);
+  display: flex; align-items: center; gap: 14px; margin: 0;
   font: 500 clamp(12.5px,.9vw,14px)/1 "Bricolage Grotesque","Pretendard Variable",sans-serif;
   letter-spacing: .2em; text-transform: uppercase; color: #8f9a92;
 }
 .about-kicker::before { content: ""; width: 32px; height: 1px; background: #f2dfad; }
-.about-kicker b { padding-left: 14px; border-left: 1px solid var(--about-rule); font: 600 13px/1 "Pretendard Variable",Pretendard,sans-serif; letter-spacing: .02em; text-transform: none; color: #ece8df; }
 .about-head {
   display: grid; grid-template-columns: minmax(0,1fr) minmax(0,25em);
   align-items: end; gap: clamp(32px,6vw,120px);
@@ -81,40 +84,172 @@
   clip-path: inset(50%); white-space: nowrap;
 }
 .about-words {
-  display: grid; justify-items: start; row-gap: .06em; font-size: clamp(72px,11.4vw,198px);
+  display: grid; justify-items: start; row-gap: .06em; font-size: clamp(66px,10vw,176px);
   line-height: .98; letter-spacing: -.06em;
 }
 .about-words strong { font-weight: 700; }
 .about-words b { font-weight: 300; padding-left: .5em; color: #f2dfad; }
 .about-range {
-  display: grid; grid-template-columns: auto minmax(48px,1fr) auto; align-items: center; gap: clamp(16px,2.2vw,36px);
-  margin-top: clamp(48px,8vh,96px); padding-block: clamp(18px,2.8vh,30px); border-block: 1px solid var(--about-rule);
-  font-size: clamp(17px,1.55vw,25px); line-height: 1.1; letter-spacing: -.03em; color: #ece8df;
+  display: grid; grid-template-columns: auto minmax(90px,clamp(120px,16vw,260px)) auto; align-items: center; gap: 16px;
+  font-size: clamp(14px,1.05vw,17px); line-height: 1.1; letter-spacing: -.02em; color: #ece8df;
 }
 .about-range > span:not(.about-rule) { white-space: nowrap; }
-.about-range em, .about-range .tc-em { font-style: normal; font-size: .64em; font-weight: 600; letter-spacing: .16em; color: #f2dfad; }
+.about-range em, .about-range .tc-em { font-style: normal; font-size: .7em; font-weight: 600; letter-spacing: .16em; color: #f2dfad; }
 .about-in { font-weight: 700; }
 .about-out { font-weight: 300; letter-spacing: -.02em; }
 .about-rule {
-  position: relative; display: block; height: 12px; margin: 0 4px; transform-origin: left center;
+  position: relative; display: block; height: 10px; margin: 0 4px; transform-origin: left center;
   background:
     linear-gradient(#f2dfad,#f2dfad) center / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, rgb(242 223 173 / .38) 0 1px, transparent 1px 22px) center / 100% 9px no-repeat;
+    repeating-linear-gradient(90deg, rgb(242 223 173 / .38) 0 1px, transparent 1px 14px) center / 100% 7px no-repeat;
 }
 .about-rule::before, .about-rule::after {
-  content: ""; position: absolute; top: 50%; width: 10px; height: 10px;
+  content: ""; position: absolute; top: 50%; width: 9px; height: 9px;
   box-sizing: border-box; border: 2px solid #f2dfad; border-radius: 50%;
   transform: translateY(-50%);
 }
-.about-rule::before { left: -5px; background: #f2dfad; }
-.about-rule::after { right: -5px; background: var(--color-paper); }
+.about-rule::before { left: -4px; background: #f2dfad; }
+.about-rule::after { right: -4px; background: var(--color-paper); }
+/* 배경: 네 작품 화면을 흐리게 깔고 천천히 바꿔 보여 준다. 경력 줄에 마우스를 올리면 그 작품이 앞으로 */
+#about.home-contact { position: relative; isolation: isolate; }
+.about-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #0d1210; }
+.about-bg img {
+  position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover;
+  opacity: 0; filter: blur(34px) saturate(1.2); transform: scale(1.06);
+  transition: opacity 1.6s ease, filter 1.2s ease;
+}
+.about-bg img.is-on { opacity: .42; animation: about-drift 18s ease-in-out infinite alternate; }
+#about[data-focus] .about-bg img.is-on { opacity: 0; }
+#about[data-focus="reel"] .about-bg img[data-work="reel"],
+#about[data-focus="memory"] .about-bg img[data-work="memory"],
+#about[data-focus="tumgo"] .about-bg img[data-work="tumgo"],
+#about[data-focus="team"] .about-bg img[data-work="team"] { opacity: .62; filter: blur(12px) saturate(1.1); }
+.about-bg::before {   /* 글자가 읽히도록 가운데·아래를 어둡게 */
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(110% 75% at 26% 30%, rgb(16 22 19 / .22), rgb(16 22 19 / .7) 72%),
+    linear-gradient(180deg, rgb(16 22 19 / .05) 0%, rgb(16 22 19 / .4) 62%, #101613 100%);
+}
+.about-bg::after {   /* 필름 그레인 */
+  content: ""; position: absolute; inset: -50%; z-index: 2; opacity: .13; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: about-grain .9s steps(4) infinite;
+}
+@keyframes about-drift { from { transform: scale(1.06) translate3d(-1.5%,-1%,0); } to { transform: scale(1.14) translate3d(1.5%,1.2%,0); } }
+@keyframes about-grain { 0% { transform: translate(0,0); } 25% { transform: translate(-3%,2%); } 50% { transform: translate(2%,-3%); } 75% { transform: translate(-2%,-1%); } }
+#about .about-signature, #about .about-marquee { position: relative; z-index: 1; }
+
+/* 숫자 네 칸 (Grail 참고): 칸마다 작품 색 공이 떨어져 쌓인다. 공 개수 = 숫자 */
+.about-stats-wrap { position: relative; margin-top: clamp(44px,7vh,84px); }
+.about-stats-wrap::before {   /* 위 가로선: 왼쪽에서 그려진다 */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--about-rule);
+  transform-origin: left; transition: transform 1.1s cubic-bezier(.65,0,.2,1);
+}
+.about-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.about-stats li {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px;
+  min-height: clamp(300px,40vh,400px); padding: clamp(18px,2.2vw,28px) clamp(16px,2vw,28px) 0;
+}
+.about-stats li:first-child { padding-left: 0; }
+.about-stats li + li::before {   /* 세로선: 위에서 아래로 */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--about-rule);
+  transform-origin: top; transition: transform 1s cubic-bezier(.65,0,.2,1) var(--d,.2s);
+}
+.about-stats li:nth-child(3) { --d: .32s; } .about-stats li:nth-child(4) { --d: .44s; }
+.about-stats .as-label { display: flex; align-items: center; gap: 8px; color: #a9b4ab; font-size: clamp(13px,.95vw,15px); letter-spacing: -.01em; }
+.about-stats .as-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); flex: none; }
+.about-stats strong {
+  font: 600 clamp(36px,3.9vw,66px)/1 "Pretendard Variable",Pretendard,sans-serif; letter-spacing: -.05em; color: #ece8df; white-space: nowrap;
+}
+.about-stats strong b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.about-stats li:first-child strong { color: #f2dfad; }
+.about-stats .as-note { color: #7f8a82; font-size: clamp(12.5px,.88vw,14px); line-height: 1.4; word-break: keep-all; }
+.about-orbs { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* 경력 줄 목록 + 오른쪽 도구 목록 (bastian gasser 참고) */
+.about-lower {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,24%); gap: clamp(28px,4vw,72px);
+  align-items: start; margin-top: clamp(40px,6.5vh,80px);
+}
+.about-career { list-style: none; margin: 0; padding: 0; }
+.about-career li { position: relative; }
+.about-career li::before {   /* 줄마다 위 가로선이 그려진다 */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--about-rule);
+  transform-origin: left; transition: transform .9s cubic-bezier(.65,0,.2,1) var(--d,0s);
+}
+.about-career li:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--about-rule); }
+.about-career li:nth-child(2) { --d: .1s; } .about-career li:nth-child(3) { --d: .2s; } .about-career li:nth-child(4) { --d: .3s; }
+.about-career a {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,38%) minmax(0,1fr) 6.5em 1.2em;
+  align-items: baseline; gap: 10px clamp(14px,2vw,32px); padding: clamp(16px,2.2vh,22px) 4px;
+  color: #ece8df; text-decoration: none; transition: color .25s ease, padding .35s cubic-bezier(.22,.68,.25,1), opacity .7s ease var(--d,0s), translate .8s cubic-bezier(.2,.8,.2,1) var(--d,0s);
+}
+.about-career a::before {
+  content: ""; position: absolute; inset: 1px 0 0; z-index: -1; background: #ece8df;
+  transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.22,.68,.25,1);
+}
+.about-career .ac-name { font-size: clamp(19px,1.75vw,28px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
+.about-career .ac-role { color: #a9b4ab; font-size: clamp(13.5px,1vw,16px); line-height: 1.4; transition: color .25s ease; }
+.about-career .ac-year { font: 500 clamp(14px,1.05vw,17px)/1 "Bricolage Grotesque","Pretendard Variable",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: #d9d4c8; text-align: right; transition: color .25s ease; }
+.about-career i { justify-self: end; font-style: normal; color: #17231c; opacity: 0; translate: -8px 0; transition: opacity .25s, translate .35s; }
+@media (any-hover: hover) {
+  .about-career a:hover { color: #17231c; padding-inline: 18px 14px; }
+  .about-career a:hover::before { transform: scaleY(1); }
+  .about-career a:hover :is(.ac-role,.ac-year) { color: #33402f; }
+  .about-career a:hover i { opacity: 1; translate: 0 0; }
+}
+.about-career a:focus-visible { outline: 2px solid #f2dfad; outline-offset: 2px; }
+.about-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; padding-top: 18px; transition: opacity .8s ease .35s, translate .9s cubic-bezier(.2,.8,.2,1) .35s; }
+.about-tools .at-h { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 1px solid #f2dfad66; color: #f2dfad; font-size: 13px; font-weight: 600; letter-spacing: .01em; width: fit-content; }
+.about-tools ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.about-tools li { color: #c9d0c8; font-size: clamp(13px,.92vw,15px); line-height: 1.35; }
+/* 경력 줄 위에서 따라다니는 작품 화면 */
+.about-peek {
+  position: fixed; left: 0; top: 0; z-index: 30; width: clamp(200px,17vw,300px); height: auto; aspect-ratio: 16/9; object-fit: cover;
+  border-radius: 6px; box-shadow: 0 20px 50px -18px #000; pointer-events: none;
+  opacity: 0; scale: .7; rotate: -4deg; transition: opacity .25s ease, scale .35s cubic-bezier(.2,.8,.2,1), rotate .35s ease;
+}
+.about-peek.is-on { opacity: 1; scale: 1; rotate: 0deg; }
+
+/* 화면에 들어올 때: 큰 문장은 아래에서 올라오고, 선이 그려지고, 줄이 차례로 */
+.js #about .about-words strong { transition: clip-path 1.1s cubic-bezier(.2,.8,.2,1), translate 1.1s cubic-bezier(.2,.8,.2,1); }
+.js #about .about-opening.await-reveal .about-words strong { clip-path: inset(0 0 100% 0); translate: 0 .35em; }
+.js #about .about-stats-wrap:not(.is-in)::before { transform: scaleX(0); }
+.js #about .about-stats-wrap:not(.is-in) .about-stats li::before { transform: scaleY(0); }
+.js #about .about-stats-wrap:not(.is-in) .about-stats li > * { opacity: 0; translate: 0 14px; }
+.about-stats li > * { transition: opacity .7s ease calc(var(--d,.1s) + .2s), translate .8s cubic-bezier(.2,.8,.2,1) calc(var(--d,.1s) + .2s); }
+.js #about .about-lower:not(.is-in) .about-career li::before { transform: scaleX(0); }
+.js #about .about-lower:not(.is-in) .about-career a { opacity: 0; translate: 0 18px; }
+.js #about .about-lower:not(.is-in) .about-tools { opacity: 0; translate: 0 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .about-bg img.is-on, .about-bg::after { animation: none; }
+  .js #about .about-opening.await-reveal .about-words strong,
+  .js #about .about-stats-wrap:not(.is-in) .about-stats li > *,
+  .js #about .about-lower:not(.is-in) :is(.about-career a,.about-tools) { opacity: 1; translate: none; clip-path: none; }
+  .js #about .about-stats-wrap:not(.is-in)::before, .js #about .about-stats-wrap:not(.is-in) .about-stats li::before, .js #about .about-lower:not(.is-in) .about-career li::before { transform: none; }
+  .about-peek { display: none; }
+}
 @media (max-width:899.98px) {
   .about-head { grid-template-columns: 1fr; gap: clamp(22px,4vh,34px); }
   .about-words { font-size: clamp(64px,17vw,120px); }
+  .about-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .about-stats li { min-height: 250px; }
+  .about-stats li:nth-child(3) { padding-left: 0; }
+  .about-stats li:nth-child(3)::before { display: none; }
+  .about-stats li:nth-child(n+3) { border-top: 1px solid var(--about-rule); }
+  .about-lower { grid-template-columns: 1fr; }
+  .about-career a { grid-template-columns: minmax(0,1fr) auto; }
+  .about-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .about-career .ac-role { grid-column: 1; grid-row: 2; }
+  .about-career .ac-year { grid-column: 2; grid-row: 1; }
+  .about-career i { display: none; }
 }
 @media (max-width:599px) {
   .about-opening { padding-top: 72px; }
-  .about-range { gap: 12px; font-size: 15.5px; margin-top: 40px; }
+  .about-top { gap: 18px; }
+  .about-range { gap: 12px; font-size: 14px; grid-template-columns: auto minmax(60px,1fr) auto; width: 100%; }
+  .about-stats li { min-height: 220px; gap: 8px; padding: 16px 12px 0 14px; }
+  .about-stats strong { font-size: 30px; }
 }
 .about-range .tc-ch { display: inline-block; text-align: center; font-variant-numeric: tabular-nums; }
 .about-range .tc-em { color: #f2dfad; }
@@ -126,10 +261,10 @@
   .about-opening.tc-play:not(.tc-out) .about-out,
   .about-opening.tc-play:not(.tc-words) .about-words b { opacity: 0; }
   .about-opening.tc-rule .about-rule { animation: about-rule-draw .8s ease-out both; }
-  .about-opening.tc-words .about-words b { animation: about-out-appear .3s ease-out both; }
+  .about-opening.tc-words .about-words b { animation: about-out-appear .9s cubic-bezier(.2,.8,.2,1) both; }
 }
 @keyframes about-rule-draw { from { transform: var(--about-rule-start,scaleX(0)); } to { transform: none; } }
-@keyframes about-out-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes about-out-appear { from { opacity: 0; clip-path: inset(0 0 100% 0); translate: 0 .35em; } to { opacity: 1; clip-path: inset(-10% -6% -14% -6%); translate: 0 0; } }
 .about-marquee {
   container-type: inline-size; overflow: hidden; margin-block: clamp(12px,1.2vw,20px);
   border-block: 1px solid var(--about-rule); color: #b8c5b6; direction: ltr;

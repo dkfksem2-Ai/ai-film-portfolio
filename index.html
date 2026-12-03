@@ -40,8 +40,8 @@
 
 
 <link rel="stylesheet" href="home-structure.css?v=4"/>
-<link rel="stylesheet" href="home-about.css?v=8"/>
-<script defer src="home-about.js?v=7"></script>
+<link rel="stylesheet" href="home-about.css?v=10"/>
+<script defer src="home-about.js?v=8"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=7"/>
@@ -170,9 +170,22 @@
   </div>
 </section>
 <section id="about" class="home-contact" aria-labelledby="about-title">
+  <div class="about-bg" aria-hidden="true">
+    <img src="assets/v109/thumb-reel.webp" data-work="reel" alt="" width="720" height="405" loading="lazy" decoding="async"/>
+    <img src="assets/v109/thumb-memory.webp" data-work="memory" alt="" width="720" height="405" loading="lazy" decoding="async"/>
+    <img src="assets/v109/thumb-tumgo.webp" data-work="tumgo" alt="" width="720" height="405" loading="lazy" decoding="async"/>
+    <img src="assets/v109/thumb-team.webp" data-work="team" alt="" width="720" height="405" loading="lazy" decoding="async"/>
+  </div>
   <div class="home-inner about-editorial">
     <header class="about-opening">
-      <p class="about-kicker"><span lang="en">About</span><b>정재환</b></p>
+      <div class="about-top">
+        <p class="about-kicker" lang="en">About</p>
+        <div class="about-range" aria-hidden="true">
+          <span class="about-in"><em>IN</em> 광고 MOV</span>
+          <span class="about-rule"></span>
+          <span class="about-out"><em>OUT</em> HTML</span>
+        </div>
+      </div>
       <div class="about-head">
         <h2 id="about-title">
           <span class="about-accessible">광고 MOV부터 HTML까지, 혼자, AI로 만들었습니다.</span>
@@ -180,11 +193,30 @@
         </h2>
         <p class="about-bridge">11년 8개월 동안 라이팅·렌더링·합성과 최종 검수를 맡아 온 기준으로, AI가 만든 장면도 컷 사이 색, 화면 연결, 손·물체 오류를 검수해 마감했습니다.</p>
       </div>
-      <div class="about-range" aria-hidden="true">
-        <span class="about-in"><em>IN</em> 광고 MOV</span>
-        <span class="about-rule"></span>
-        <span class="about-out"><em>OUT</em> HTML</span>
+      <div class="about-stats-wrap">
+        <ul class="about-stats" aria-label="숫자로 보는 경력">
+          <li style="--c:#76d9e5"><span class="as-label">라이팅·렌더링·합성</span><strong><b data-count="11">11</b>년 <b data-count="8">8</b>개월</strong><span class="as-note">스튜디오더블유바바 · 3D 애니메이션</span></li>
+          <li style="--c:#f2dfad"><span class="as-label">혼자 만든 AI 광고</span><strong><b data-count="2">2</b>편</strong><span class="as-note">반찬통의 왕복 · 틈GO</span></li>
+          <li style="--c:#ff4d4f"><span class="as-label">팀 프로젝트 총괄 감독</span><strong><b data-count="1">1</b>편</strong><span class="as-note">비상구, 해바라기 놀이학교</span></li>
+          <li style="--c:#ece8df"><span class="as-label">직접 만든 사이트</span><strong><b data-count="1">1</b>개</strong><span class="as-note">광고 MOV부터 HTML까지</span></li>
+        </ul>
+        <canvas class="about-orbs" aria-hidden="true"></canvas>
       </div>
+      <div class="about-lower">
+        <ol class="about-career" aria-label="경력과 작품">
+          <li><a href="#CG Demo Reel" data-story="reel" data-work="reel"><span class="ac-name">스튜디오더블유바바</span><span class="ac-role">3D 애니메이션 라이팅·렌더링·합성</span><span class="ac-year">2014–2026</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="#반찬통의 왕복" data-story="memory" data-work="memory"><span class="ac-name">반찬통의 왕복</span><span class="ac-role">락앤락 비공식 브랜드 필름 · 기획·연출·편집</span><span class="ac-year">2026</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="#틈GO" data-story="tumgo" data-work="tumgo"><span class="ac-name">틈GO</span><span class="ac-role">가상 서비스 광고 · 기획·연출·편집</span><span class="ac-year">2026</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="team.html" data-work="team"><span class="ac-name">비상구, 해바라기 놀이학교</span><span class="ac-role">Meta Quest 3·3S 팀 프로젝트 · 총괄 감독·엔딩 연출</span><span class="ac-year">2026</span><i aria-hidden="true">→</i></a></li>
+        </ol>
+        <div class="about-tools" aria-label="쓰는 도구">
+          <div><p class="at-h">3D · 합성</p><ul><li>Maya</li><li>Redshift</li><li>Nuke</li><li>Deadline</li></ul></div>
+          <div><p class="at-h">편집 · 모션</p><ul><li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li></ul></div>
+          <div><p class="at-h">생성 AI</p><ul><li>GPT Image</li><li>Google Flow (Veo 3.1)</li><li>Kling</li><li>Seedance</li><li>Runway</li><li>Nano Banana</li></ul></div>
+          <div><p class="at-h">소리</p><ul><li>ElevenLabs</li><li>Suno</li><li>Mirelo</li></ul></div>
+        </div>
+      </div>
+      <img class="about-peek" alt="" aria-hidden="true" width="720" height="405" decoding="async"/>
     </header>
     <footer class="about-footer">
       <div class="contact-bio">
