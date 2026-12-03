@@ -4,7 +4,7 @@
   const works = {
     memory: '반찬통의 왕복',
     tumgo: '틈GO',
-    team: '마지막 놀이시간',
+    team: '비상구',
     reel: 'CG Demo Reel',
     game: '장면 조각 담기'
   };

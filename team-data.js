@@ -6,8 +6,8 @@
    C07 반납 안내 데스크 작업 기록(11/25), 최종본 D조_소환송_제출용v3.mp4(장면 시각·스틸·클립). */
 window.TEAM = {
   // ---------- 첫 화면 ----------
-  title: ['마지막', '놀이시간'],
-  subtitle: '해바라기 유치원',
+  title: ['비상구', ''],
+  subtitle: '해바라기 놀이학교',
   label: '팀 프로젝트 Ai 컨텐츠제작 광고영상',
   logline: '헤드셋을 벗기 전까지는, 진짜 공포였다.',
   loglineHot: '진짜 공포였다.',          // 이 부분만 빨갛게 떨린다
@@ -31,7 +31,7 @@ window.TEAM = {
   overviewBg: { img: 'assets/team/frame-entrance', w: 1920, label: '0:02 · 입구' },
   overview: {
     facts: [
-      ['작품', '마지막 놀이시간'],
+      ['작품', '비상구, 해바라기 놀이학교'],
       ['종류', 'Meta Quest 3·3S 비공식 콘셉트 광고 · 공포 반전'],
       ['길이', '1분 34초'],
       ['타깃', '주말 체험을 찾는 24세 친구 — 구매 전에 친구와 직접 써 보고 싶은 사람들'],
@@ -63,7 +63,7 @@ window.TEAM = {
     mp4: 'assets/team/bisanggu-final-1080p.mp4',   // 최종본 웹용(1920×1080, 1분 34초)
     poster: 'assets/team/poster.webp',
     duration: 94.2,
-    chapters: [[0, '해바라기 유치원'], [66, 'GAME OVER'], [68, '헤드셋을 올리면'], [70, '어깨 위의 손'], [76, '혼합현실'], [80, '반납'], [86, '제품'], [91.6, '쿠키']]
+    chapters: [[0, '해바라기 놀이학교'], [66, 'GAME OVER'], [68, '헤드셋을 올리면'], [70, '어깨 위의 손'], [76, '혼합현실'], [80, '반납'], [86, '제품'], [91.6, '쿠키']]
   },
 
   // ---------- 반전 ----------
@@ -147,8 +147,8 @@ window.TEAM = {
         face: { img: 'assets/team/sa-face', w: 921, h: 1146 }, body: { img: 'assets/team/duo-sheet', w: 1105, h: 1424 },
         bg: { img: 'assets/team/cam-jungle', w: 2400 } }
     ],
-    villain: { no: '03', name: '해바라기', tag: '공포 캐릭터', meta: ['유치원 마스코트', '빌런'],
-      concept: '캐릭터 컨셉: 파피 플레이타임에 나오는 빌런들을 참고해, 유치원 마스코트였던 해바라기를 공포 캐릭터로 설계했습니다.',
+    villain: { no: '03', name: '해바라기', tag: '공포 캐릭터', meta: ['놀이학교 마스코트', '빌런'],
+      concept: '캐릭터 컨셉: 파피 플레이타임에 나오는 빌런들을 참고해, 놀이학교 마스코트였던 해바라기를 공포 캐릭터로 설계했습니다.',
       story: '바닥의 해바라기 트랩, 불이 켜질 때마다 가까워지는 실루엣, 손 모양으로 변해 덮치는 그림자.',
       credit: '캐릭터 시트 · 박소망',
       sheet: { img: 'assets/team/vil-sheet', w: 1448, h: 1086 }, head: { img: 'assets/team/vil-head', w: 1920, h: 1920 }, glove: { img: 'assets/team/vil-glove', w: 1920, h: 1072 },
@@ -179,7 +179,7 @@ window.TEAM = {
       hint: ['마우스 · 손전등', '클릭 · 현실 ↔ 가상'], hintTouch: ['손전등이 저절로 움직입니다', '누르기 · 현실 ↔ 가상'],
       maps: [
         { id: '01', name: '로비',
-          game: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '가상 · 해바라기 유치원 로비' },
+          game: { img: 'assets/team/lobby-horror', depth: 'assets/team/lobby-horror-depth.png', w: 1920, label: '가상 · 해바라기 놀이학교 로비' },
           real: { img: 'assets/team/lobby-real', depth: 'assets/team/lobby-real-depth.png', w: 1920, label: '현실 · 같은 자리의 체험장' },
           pairs: [['녹슨 회전판', '흰 회전판'], ['주황 튜브 미끄럼틀', '흰 미끄럼틀'], ['2층 철제 통로 · 계단', '같은 자리의 회색 통로 · 계단'], ['오락기 · 인형', '회색 대역 소품']] }
       ]
@@ -237,9 +237,9 @@ window.TEAM = {
 
   // ---------- 팀 프로젝트 팀원들 ----------
   credits: [
-    { name: '정재환', position: 'Team Leader', roles: ['기획 스케줄', '스토리보드', '총괄 감독', '제품 & 엔딩 & 쿠키 기획'], me: true },
-    { name: '박소망', position: 'Character Artist', roles: ['공포 컨셉 캐릭터 아티스트', '소품 및 디테일', '스토리보드', '배경음 & 효과음'] },
-    { name: '정가송', position: 'Background Artist · Editor', roles: ['공포 컨셉 배경디자인 아티스트', '총 편집자', '기획서', '스토리보드'] }
+    { name: '정재환', position: 'Team Leader', roles: ['조장 · 기획서', '기획 스케줄', '스토리보드', '총괄 감독', '제품 & 엔딩 & 쿠키 기획'], me: true },
+    { name: '박소망', position: 'Character Artist', roles: ['시나리오 · 콘티', '공포 컨셉 캐릭터 아티스트', '소품 및 디테일', '배경음 & 효과음'] },
+    { name: '정가송', position: 'Background Artist · Editor', roles: ['공포 컨셉 배경디자인 아티스트', '배경 합성', '총 편집자', '스토리보드'] }
   ],
   creditsBg: { img: 'assets/team/real-hall', w: 2400, h: 1350 },
 

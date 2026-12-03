@@ -121,10 +121,10 @@ window.WORKS = [
     ],
     font: '"Pretendard Variable", Pretendard, sans-serif',
     collect: { box: 'bag', icon: 'assets/v96/bag-target.webp', name: '틈GO 수거 가방', hint: '틈GO 오브젝트를 담아 주세요', wrong: '이건 수거 가방에 안 들어가요', done: '수거 신청 완료', text: '현우의 원룸에서 빨래 다섯 개를 찾아 수거를 맡겨 보세요.' },
-    kind: '가상의 빨래·수선 수거 서비스 광고', runtime: '약 1분', cuts: '42컷 기획',
+    kind: '가상의 빨래·수선 수거 서비스 광고', runtime: '약 1분', cuts: '42컷',
     line: '늦은 퇴근길 계단에서 처음 마주친 배송 로봇.',
     navMeta: ['문 앞의 로봇', '약 1분'],
-    facts: [['무엇', '가상의 빨래·수선 수거 서비스 광고'], ['주인공', '김현우, 31세, 촬영 현장 스태프'], ['길이', '약 1분, 42컷 기획']],
+    facts: [['무엇', '가상의 빨래·수선 수거 서비스 광고'], ['주인공', '김현우, 31세, 촬영 현장 스태프'], ['길이', '약 1분, 42컷']],
     teaser: 'assets/previews/tumgo-teaser.mp4', poster: 'assets/tumgo-cover.webp',
     play: { href: 'room.html', label: '현우방 체험하러 가기 (새 화면)', note: '빨래를 모아 문 앞에 두기', thumb: 'assets/tumgo-life.webp' },
     scenes: [['assets/tumgo-cover.webp', '계단에서의 조우'], ['assets/tumgo-life.webp', '밀린 빨래 앞의 고민'], ['assets/tumgo-hallway.webp', '문 앞에서의 수거']]
@@ -204,7 +204,7 @@ window.WORKS = [
   const projectData = {
     memory: {name:'반찬통의 왕복', number:'FILM 02 / THE RETURN',cuts: MEMORY_CUTS, duration:82.8, color:'#96a7c6', note:'1999 도트 → 2007 3D → 2026 실사. 시대가 바뀌어도 반찬통은 화면의 같은 자리에 두었고, 잠그는 소리는 칩튠에서 실제 녹음으로 바꿔 갔습니다.'},
     tumgo: {name:'틈GO (TUMGO)', number:'FILM 03 / TUMGO',cuts:TUMGO_CUTS,duration:62.04,color:'#a8e7b8',note:'서울의 야간 계단, 현관, 4족 서비스 로봇. 인물과 장소가 컷마다 달라지지 않는지 계속 확인했고, 로봇의 걸음, QR 스캔, 가방 싣기는 컷을 나눠 만들었습니다.'},
-    team: {name:'마지막 놀이시간',cuts:[]},
+    team: {name:'비상구',cuts:[]},
     reel: {name:'CG Demo Reel',cuts:[]}
   };
   let currentFilm='memory', currentCut=0;
@@ -401,11 +401,11 @@ window.WORKS = [
       chapters:[['고지',0,3],['1999 기억',3,19.2],['전환',19.2,26.5],['2007 성장',26.5,47.6],['전환',47.6,50.4],['2026 현실',50.4,75.6],['엔딩',75.6,82.8]]
     },
     tumgo:{
-      number:'세 번째 작품', next:'team', nextLabel:'마지막 놀이시간 영상 보기',
+      number:'세 번째 작품', next:'team', nextLabel:'비상구 영상 보기',
       poster:'assets/tumgo-cover.webp',
       logline:'문 앞에 두세요. 나머지는 틈GO가.',
       synopsis:'늦은 퇴근길 계단에서 처음 마주친 배송 로봇. 빨래와 수선할 옷을 문 앞에 내놓으면 로봇이 가져갔다가 다시 가져다주는 가상의 서비스 광고다.',
-      meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획','GPT · 시나리오와 콘티'],['영상','Runway · 스마트워치 장면'],['소리','ElevenLabs · 내레이션 소스'],['편집·합성','Premiere Pro · 요일 자막 마스크와 수동 트래킹']],
+      meta:[['형식','서비스 광고 (가상 서비스)'],['러닝타임','약 1분'],['제작','2026, 기획·연출·편집 정재환'],['주인공','김현우, 31세, 촬영 현장 스태프'],['기획','GPT · 시나리오와 콘티'],['영상','Google Flow (Veo 3.1) · Kling · Seedance, 스마트워치 장면은 Runway'],['소리','ElevenLabs · 내레이션 소스'],['편집·합성','Premiere Pro · 요일 자막 마스크와 수동 트래킹']],
       chapters:null
     },
     team:{
@@ -1149,7 +1149,7 @@ window.WORKS = [
   ss.set('pf-tv','1');
   const src=a.closest('.hx-film,.ab-nav a')||a, box=(src.querySelector('.hx-thumb')||src).getBoundingClientRect();
   const tv=document.createElement('div');tv.className='tv-go';tv.setAttribute('aria-hidden','true');
-  tv.innerHTML='<i class="tv-img"></i><i class="tv-scan"></i><span class="tv-rec">● REC&nbsp;&nbsp;CAM 01 · 해바라기 유치원</span>';
+  tv.innerHTML='<i class="tv-img"></i><i class="tv-scan"></i><span class="tv-rec">● REC&nbsp;&nbsp;CAM 01 · 해바라기 놀이학교</span>';
   const W=innerWidth,H=innerHeight;
   tv.style.setProperty('--t',Math.max(0,box.top)+'px');tv.style.setProperty('--l',Math.max(0,box.left)+'px');
   tv.style.setProperty('--r',Math.max(0,W-box.right)+'px');tv.style.setProperty('--b',Math.max(0,H-box.bottom)+'px');

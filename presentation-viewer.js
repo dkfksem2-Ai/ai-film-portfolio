@@ -17,7 +17,8 @@
       thumbsLabel: '제작 기준서 쪽 선택'
     },
     tumgo: {
-      title: '틈GO · 60초 광고 기획서 (최종 영상 기준)',
+      title: '틈GO · 60초 광고 기획서 (이전 편집본 기준)',
+      note: '이 기획서(V.0919)는 9월 18일 편집본(37컷 · 61.9초)을 기준으로 썼습니다. 사이트에서 재생되는 영상은 그 뒤에 다시 편집한 최종본(42컷)이라 컷 번호와 시각이 기획서와 다릅니다.',
       pdf: 'assets/docs/jeong-jaehwan-tumgo-storyboard.pdf',
       folder: 'assets/v1208/pdf/tumgo/',
       pages: ['표지', '목차', '홍보 대상 개요', '대표 사용자 · 김현우', '현우의 하루와 해결되지 않는 것', '불만이 해소되는 지점',
@@ -27,7 +28,7 @@
       thumbsLabel: '기획서 쪽 선택'
     },
     team: {
-      title: '팀 기획서 · Meta Quest 3·3S 콘셉트 광고',
+      title: '팀 기획서 · 비상구, 해바라기 놀이학교',
       pdf: 'assets/docs/jeong-jaehwan-team-quest-plan.pdf',
       folder: 'assets/v1207/pdf/team/',
       pages: ['표지', '한 장으로 보는 기획', '친구와 주말에 찾아가는 공포 체험', '반전 한 번으로 남기는 세 가지',
@@ -62,6 +63,12 @@
   section.querySelector('h2').textContent = deck.title;
   section.querySelector('.pv-thumbs').setAttribute('aria-label', deck.thumbsLabel);
   section.querySelector('.pv-source').href = deck.pdf;
+  if (deck.note) {
+    const note = document.createElement('p');
+    note.className = 'pv-note';
+    note.textContent = deck.note;
+    section.querySelector('.pv-head').after(note);
+  }
   const openButton = section.querySelector('.pv-page');
   const pageImage = openButton.querySelector('img');
   const strip = section.querySelector('.pv-thumbs');

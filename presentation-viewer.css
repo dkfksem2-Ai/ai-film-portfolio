@@ -10,6 +10,7 @@
 .presentation-reader .pv-head h2 { margin: 0; font: 500 clamp(22px,2.4vw,36px)/1.2 var(--ll-body,sans-serif); color: var(--pv-ink); letter-spacing: -.045em; }
 .pv-source, .pv-shortcut, .pv-arrow, .pv-close { cursor: pointer; font: 600 15px/1.25 var(--ll-body,sans-serif); }
 .presentation-reader .pv-source { flex-shrink: 0; color: var(--pv-ink); text-underline-offset: .25em; }
+.presentation-reader .pv-note { margin: -4px 0 16px; max-width: 62em; color: var(--pv-muted); font: 400 15px/1.6 var(--ll-body,sans-serif); word-break: keep-all; }
 .pv-page { display: block; position: relative; width: 100%; aspect-ratio: 16/9; max-height: 55svh; border: 1px solid var(--pv-rule); padding: 0; background: #0a0e0b; cursor: zoom-in; touch-action: pan-y pinch-zoom; }
 .pv-page img, .pv-full-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pv-expand { position: absolute; bottom: 8px; right: 8px; color: white; background: #101913db; border: 1px solid #aab7ae; border-radius: 4px; font: 22px/1.12 sans-serif; padding: 1px 5px; }
