@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"/>
+<link rel="stylesheet" href="korean-type.css"/>
 <script>try{if(sessionStorage.getItem("pf-curtain-in")==="1")document.documentElement.classList.add("pf-cover")}catch(e){};document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>마지막 놀이시간 — 해바라기 유치원 · 팀 프로젝트 · 정재환</title>
@@ -148,8 +149,28 @@ main{position:relative}
 .hero.static #scene{display:none}
 .hero-static{position:absolute;inset:0;display:none}
 .hero.static .hero-static{display:block}
-.hero-static img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;filter:brightness(.62) saturate(.8)}
+.hero-static img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;filter:brightness(.62) saturate(.8);pointer-events:none}
 .hero-static img.on{opacity:1}
+.hero-static .real-still{filter:none;pointer-events:none;transition:opacity .2s}
+.hero.is-held .real-still{opacity:1}
+.hero:not(.fx-off) .real-still{clip-path:circle(clamp(80px,11vw,180px) at var(--lens-x,60%) var(--lens-y,50%))}
+.hero.fx-off, .hero.fx-off #scene{cursor:default}
+.hero.fx-off .hero-static img{filter:none}
+.hero.fx-off .motes,.hero.fx-off .cam-flash,body.in-hero.hero-fx-off :is(.grain,.scan){display:none}
+.hero.fx-off .hero-copy :is(.hh,.sign,.hot){animation:none;filter:none}
+.hero.fx-off .hero-shade{background:linear-gradient(0deg,#080807b3,transparent 58%)}
+.lens-note{position:absolute;top:calc(var(--hud) + 64px);left:50%;transform:translateX(-50%);z-index:6;
+  max-width:calc(100% - 2 * var(--pad));width:max-content;padding:12px 20px;border:1px solid #cdd7d64d;
+  background:#10171ceb;color:#ece8de;text-align:center;pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .2s,visibility 0s .2s;font:400 15px/1.5 var(--ui);word-break:keep-all}
+.hero.is-held .lens-note{opacity:1;visibility:visible;transition-delay:0s}
+.lens-note strong,.lens-note small{display:block}
+.lens-note strong{color:white;margin-bottom:3px}
+.lens-note small{margin-top:5px;color:#a8d5e4;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(:has(.ai-gate:not([hidden]))) .hold-hint{animation:hold-pulse 1.6s ease-in-out 2}
+  @keyframes hold-pulse{50%{color:#fff4d8;text-shadow:0 0 9px #edc78b;}}
+}
 .motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .hero-shade{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.18) 34%,transparent 60%),linear-gradient(90deg,rgba(0,0,0,.4) 0%,transparent 45%)}
 .hero-copy{position:absolute;left:var(--pad);bottom:clamp(104px,15vh,170px);z-index:4;pointer-events:none;transform:translate3d(var(--hx,0),var(--hy,0),0)}
@@ -165,7 +186,7 @@ main{position:relative}
 .logline .hot{color:var(--red);display:inline-block;text-shadow:0 0 14px rgba(227,39,29,.55)}
 .logline.done .hot{animation:hot 2.6s steps(1) infinite}
 @keyframes hot{0%{transform:none}2%{transform:translate(2px,-1px) skewX(-6deg)}4%{transform:translate(-2px,1px)}6%{transform:none}47%{transform:none}48%{transform:translate(-3px,0);filter:blur(.6px)}50%{transform:translate(2px,1px)}52%{transform:none;filter:none}100%{transform:none}}
-.cams{position:absolute;right:var(--pad);bottom:clamp(104px,15vh,170px);z-index:5;display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cams{position:absolute;right:var(--pad);bottom:clamp(104px,15vh,170px);z-index:5;display:grid;grid-template-columns:minmax(140px,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
 .cams button{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:14px 18px 16px;background:rgba(8,8,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left;transition:background .25s}
 .cams button:hover{background:rgba(20,19,17,.85)}
 .cams button b{font:600 15px/1.2 var(--ui);color:var(--dim)}
@@ -187,10 +208,12 @@ main{position:relative}
 .hero-ui button.lab:hover{color:var(--ink)}
 @media (max-width: 900px){
   .hero-copy{bottom:auto;top:calc(var(--hud) + 60px)}
-  .cams{left:var(--pad);right:var(--pad);bottom:calc(var(--hud) + 66px);grid-template-columns:repeat(4,1fr)}
+  .cams{right:var(--pad);bottom:calc(var(--hud) + 66px);grid-template-columns:minmax(104px,1fr)}
   .cams button{padding:10px 9px 12px}.cams button b{font-size:12px;word-break:keep-all}
-  .cams button .lab{font-size:9.5px;letter-spacing:.06em;white-space:nowrap}.cams button .lab::before{display:none}
-  .hero-ui{bottom:calc(var(--hud) + 26px)}.hero-ui .lab span:nth-child(n+2){display:none}
+  .cams button .lab{font-size:10px;letter-spacing:.06em;white-space:nowrap}
+  .hero-ui{bottom:calc(var(--hud) + 26px);gap:16px}
+  .hero-ui .lab span:not(.hold-hint),.hero-ui .lab .hold-hint::before{display:none}
+  .lens-note{top:clamp(calc(var(--hud) + 42px),calc(var(--lens-y,40%) + 76px),calc(100% - var(--hud) - 350px));padding:9px 12px;font-size:14px}
   .logline{font-size:17px}
 }
 
@@ -632,9 +655,6 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 /* 간판(해바라기 유치원)도 공포 제목체로 — 굵기 합성 방지 */
 .sign{font-weight:400}
 
-/* 첫 화면: 3D가 붙기 전에는 정지 사진을 바로 보여 준다 */
-.hero.pre-gl .hero-static{display:block}
-.hero.pre-gl #scene{opacity:0}
 #scene{transition:opacity .6s}
 
 /* 01 본편: 제목 옆에 한 줄 소개 + 핵심 정보 */
@@ -654,7 +674,8 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 }
 
 /* 03 Role Position: 소개 문단과 엔딩 연출을 한 칸에 */
-.mclip .mine-intro{max-width:34em;margin:14px 0 16px;color:#e6eef2}
+.mclip .mine-intro{max-width:none;margin:14px 0 16px;color:#e6eef2;word-break:keep-all}
+@media(min-width:768px){.mclip .mine-intro span{display:block}}
 .mclip .mine-sub{margin:0 0 8px;color:#9fc6d8;text-transform:none;letter-spacing:.02em}
 .mclip .mine-sub b{color:#fff;font-weight:600}
 .mclip .f-list li{font-size:clamp(13px,.95vw,15px)}
@@ -780,6 +801,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
       <canvas id="scene" role="img" aria-label="해바라기 유치원 감시 카메라 화면. 손전등으로 비추고, 누르고 있으면 렌즈 안쪽에 같은 놀이 시설의 현실 체험관이 보입니다."></canvas>
       <div class="hero-static" id="hero-static"></div>
       <div class="hero-shade"></div>
+      <div class="lens-note" id="lens-note" aria-hidden="true"><strong>헤드셋 너머 현실</strong>헤드셋 안에서는 공포의 해바라기 유치원, 벗으면 밝은 MR 체험관입니다.<small id="lens-place"></small></div>
       <div class="cam-flash" id="cam-flash" aria-hidden="true"><span class="lab"></span></div>
       <div class="hero-copy" id="hero-copy">
         <p class="kicker" id="t-label"></p>
@@ -844,9 +866,9 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 </footer>
 <p class="note" id="t-note" role="note"></p>
 
-<script src="team-data.js"></script>
-<script src="assets/team/fx-scene.js"></script>
-<script src="assets/team/fx-motes.js"></script>
+<script src="team-data.js?v=1203"></script>
+<script src="assets/team/fx-scene.js?v=1203"></script>
+<script src="assets/team/fx-motes.js?v=1203"></script>
 <script src="assets/team/lenis.min.js"></script>
 <script>
 /* 장막 전환: 들어올 때 걷고, 돌아갈 때 덮은 뒤 포트폴리오의 누른 자리로 */
@@ -909,7 +931,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  titleEl.querySelector('.l1').textContent=TT[0]||''; titleEl.querySelector('.l2').textContent=TT[1]||''; titleEl.setAttribute('aria-label',TT.join(' '));
  subEl.textContent=D.subtitle||'';
  $('t-note').textContent=D.notice||'';
- $('t-hint').innerHTML=(mqTouch.matches?(D.hintTouch||[]):(D.hint||[])).map(h=>`<span>${esc(h)}</span>`).join('');
+ $('t-hint').innerHTML=(mqTouch.matches?(D.hintTouch||[]):(D.hint||[])).map((h,i)=>`<span${i===1?' class="hold-hint"':''}>${esc(h)}</span>`).join('');
  // 로그라인: 한 글자씩 찍히고, ‘진짜 공포였다.’만 빨갛게 떨린다
  const LL=$('t-logline'), LT=D.logline||'', hotAt=has(D.loglineHot)?LT.indexOf(D.loglineHot):-1;
  LL.removeAttribute('aria-label');
@@ -923,21 +945,53 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  const t0=performance.now(), clock=$('hud-clock'), where=$('hud-where'), pct=$('hud-pct'), meter=document.querySelector('.hud-pct .meter');
  setInterval(()=>{ const s=Math.floor((performance.now()-t0)/1000); clock.textContent=`${two(Math.floor(s/3600))}:${two(Math.floor(s/60)%60)}:${two(s%60)}`; },1000);
 
- // ---------- 감시 카메라 4대 + 셰이더 제목 + 부유물 ----------
+ // ---------- 감시 카메라 + 셰이더 제목 + 부유물 ----------
  const CAMS=(D.cams||[]).filter(c=>c.dark&&c.lit), camsEl=$('cams'), flash=$('cam-flash');
  const CYCLE=7;
  camsEl.style.setProperty('--dur',CYCLE+'s');
  camsEl.innerHTML=CAMS.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}" class="${i===0?'on':''}"><span class="lab">CAM ${esc(c.id)}</span><b>${esc(c.name)}</b><i></i></button>`).join('');
  const camBtns=$$('button',camsEl);
- let scene=null, curCam=0, fxOn=true, manualUntil=0, heroVisible=true;
+ let scene=null, motes=null, curCam=0, fxOn=motion&&!saveData, manualUntil=0, heroVisible=true;
+ const effectsActive=()=>fxOn&&heroVisible;
+ const lensPlace=$('lens-place'), lensNote=$('lens-note'), fxToggle=$('fx-toggle');
+ const realPlace=i=>CAMS[i].lit.displayLabel||CAMS[i].lit.label.replace(/\s*\(영상 배경 레퍼런스\)$/, '');
+ let holdTimer=0;
+ function endHold(){
+   clearTimeout(holdTimer);
+   hero.classList.remove('is-held');
+   lensNote.setAttribute('aria-hidden','true');
+ }
+ function pointLens(e){
+   const r=heroIn.getBoundingClientRect();
+   hero.style.setProperty('--lens-x', (e.clientX-r.left)+'px');
+   hero.style.setProperty('--lens-y', (e.clientY-r.top)+'px');
+ }
+ hero.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||e.target.closest('button,a')) return;
+   endHold();pointLens(e);
+   const show=()=>{hero.classList.add('is-held');lensNote.setAttribute('aria-hidden','false');};
+   if(e.pointerType==='mouse') show();else holdTimer=setTimeout(show,220);
+ });
+ hero.addEventListener('pointermove',e=>{if(hero.classList.contains('is-held')&&(hero.classList.contains('static')||innerWidth<=900))pointLens(e);});
+ hero.addEventListener('pointerleave',endHold);
+ window.addEventListener('pointerup',endHold);
+ window.addEventListener('pointercancel',endHold);
+ window.addEventListener('blur',endHold);
+ function updateReality(i){
+   const im=$('hero-reality');
+   const url=CAMS[i].lit.img+(innerWidth<=800?'-800':'')+'.webp';
+   if(im.getAttribute('src')!==url)im.src=url;
+   lensPlace.textContent=realPlace(i);
+ }
  const camLabel=i=>`CAM ${CAMS[i].id} · ${CAMS[i].name}`;
  const markCam=i=>{ curCam=i; camBtns.forEach((b,k)=>{ b.classList.remove('on'); b.setAttribute('aria-pressed',String(k===i)); }); void camsEl.offsetWidth; camBtns[i]&&camBtns[i].classList.add('on');
    if(heroVisible) where.textContent=camLabel(i);
+   updateReality(i);
    const fl=flash.querySelector('.lab'); fl.innerHTML=`<span class="dot"></span>${esc(camLabel(i))} — ${esc(CAMS[i].dark.label.split(' · ').pop())}`; flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); };
  let staticBuilt=false;
- const buildStatic=()=>{ if(staticBuilt) return; staticBuilt=true; $('hero-static').innerHTML=CAMS.map((c,i)=>(i===curCam&&i===0?`<img class="on" src="${esc(c.dark.img)}-1280.webp" srcset="${esc(c.dark.img)}-800.webp 800w, ${esc(c.dark.img)}-1280.webp 1280w, ${esc(c.dark.img)}.webp 2400w" sizes="100vw" alt="${esc(c.dark.label)}" decoding="async" fetchpriority="high"/>`:`<img class="${i===curCam?'on':''}" ${i===curCam?'src':'data-src'}="${esc(c.dark.img)}.webp" alt="${esc(c.dark.label)}" decoding="async"/>`)).join(''); };
- const showStatic=i=>{ buildStatic(); $$('#hero-static img').forEach((im,k)=>{ if(k===i&&im.dataset.src){ im.src=im.dataset.src; im.removeAttribute('data-src'); } im.classList.toggle('on',k===i); }); };
- const toStatic=()=>{ hero.classList.add('static'); hero.classList.remove('gl-title'); showStatic(curCam); };
+ const buildStatic=()=>{ if(staticBuilt) return; staticBuilt=true; $('hero-static').innerHTML=CAMS.map((c,i)=>(i===0?`<img class="on" src="${esc(c.dark.img)}-1280.webp" srcset="${esc(c.dark.img)}-800.webp 800w, ${esc(c.dark.img)}-1280.webp 1280w, ${esc(c.dark.img)}.webp 2400w" sizes="100vw" alt="${esc(c.dark.label)}" decoding="async" fetchpriority="high"/>`:`<img data-src="${esc(c.dark.img)}.webp" alt="${esc(c.dark.label)}" decoding="async"/>`)).join('')+'<img class="real-still" id="hero-reality" alt="" />'; };
+ const showStatic=i=>{ buildStatic(); $$('#hero-static img:not(.real-still)').forEach((im,k)=>{ if(k===i&&im.dataset.src){ im.src=im.dataset.src; im.removeAttribute('data-src'); } im.classList.toggle('on',k===i); }); updateReality(i); };
+ const toStatic=()=>{ hero.classList.add('static'); hero.classList.remove('gl-title'); showStatic(curCam); scene?.stop(); };
  const goCam=(i,manual)=>{ i=(i+CAMS.length)%CAMS.length; if(manual) manualUntil=performance.now()+14000;
    if(scene&&!hero.classList.contains('static')) scene.setCam(i); else { showStatic(i); markCam(i); } };
  camBtns.forEach(b=>b.addEventListener('click',()=>goCam(+b.dataset.i,true)));
@@ -962,29 +1016,48 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
    titleState={canvas:c, ver:titleVer, rect:[(L-cr.left)/cr.width, 1-(B-cr.top)/cr.height, (R-L)/cr.width, (B-T)/cr.height]};
    return titleState;
  }
- const initScene=()=>{
-   if(!motion||saveData||!window.HorrorScene){ toStatic(); return; }
-   { scene=HorrorScene($('scene'),{ host:hero, cams:CAMS.map(c=>({dark:c.dark.img+'.webp',lit:c.lit.img+'.webp',darkDepth:c.dark.depth,litDepth:c.lit.depth})),
-       lensEnabled:()=>fxOn, lightOn:()=>fxOn, onSwitch:i=>markCam(i), title:()=>titleState,
-       onFrame:st=>{ camsEl.classList.toggle('paused',st.down); if(st.down) manualUntil=performance.now()+6000; } });
-     if(!scene) toStatic();
-     else{ scene.ready.then(()=>{ const go=()=>{ if(buildTitle()) hero.classList.add('gl-title'); };
-         (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 120px BWP')]):Promise.resolve()).then(()=>document.fonts.ready).then(go,go); hero.classList.remove('pre-gl'); }).catch(toStatic); }
-   }
- };
- // v11: 첫 화면은 정지 사진으로 바로 보이고, 3D 효과는 페이지가 다 뜬 다음에 붙인다
- if(CAMS.length){ if(!motion||saveData||!window.HorrorScene) toStatic();
-   else { hero.classList.add('pre-gl'); buildStatic(); showStatic(0);
-     const kick=()=>{ (window.requestIdleCallback||((f)=>setTimeout(f,200)))(initScene,{timeout:1200}); };
-     if(document.readyState==='complete') kick(); else addEventListener('load',kick,{once:true}); } }
+ function useShader(){
+   if(!fxOn||!scene?.state.ready)return;
+   hero.classList.remove('static');scene.setCam(curCam);scene.start();
+   const renderTitle=()=>{if(fxOn&&!hero.classList.contains('static')&&buildTitle())hero.classList.add('gl-title');};
+   (document.fonts?.load('400 120px BWP')||Promise.resolve()).then(()=>document.fonts?.ready).then(renderTitle,renderTitle);
+ }
+ let sceneAttempted=false;
+ function initScene(){
+   if(!fxOn||!CAMS.length)return;
+   if(sceneAttempted){useShader();return;}
+   sceneAttempted=true;
+   if(saveData||!window.HorrorScene)return;
+   scene=HorrorScene($('scene'),{host:hero, enabled:effectsActive,
+     cams:CAMS.map(c=>({dark:c.dark.img+'.webp',lit:c.lit.img+'.webp',darkDepth:c.dark.depth,litDepth:c.lit.depth})),
+     lensEnabled:()=>fxOn,lightOn:()=>fxOn,onSwitch:i=>markCam(i),title:()=>titleState,
+     onFrame:st=>{camsEl.classList.toggle('paused',st.down);}
+   });
+   if(scene)scene.ready.then(useShader).catch(toStatic);
+ }
  let rtT=0; addEventListener('resize',()=>{ clearTimeout(rtT); rtT=setTimeout(()=>{ if(hero.classList.contains('gl-title')) buildTitle(); },150); });
  // 공기 중 부유물: 손전등 빛 안에서만 반짝인다
- let motes=null;
- if(motion&&!saveData&&window.MotesFX){ let px=.6,py=.5; hero.addEventListener('pointermove',e=>{ const r=heroIn.getBoundingClientRect(); px=(e.clientX-r.left)/r.width; py=(e.clientY-r.top)/r.height; });
-   motes=MotesFX(heroIn,{ light:()=>{ if(scene&&!hero.classList.contains('static')){ const st=scene.state; return {x:st.mx,y:1-st.my,on:fxOn?1:.3}; } return {x:px,y:py,on:.6}; } }); }
- if(motion && CAMS.length>1) setInterval(()=>{ if(!heroVisible||document.hidden) return; if(performance.now()<manualUntil) return; goCam(curCam+1,false); },CYCLE*1000);
- $('fx-toggle').addEventListener('click',e=>{ fxOn=!fxOn; const b=e.currentTarget; b.textContent=fxOn?'효과 끄기':'효과 켜기'; b.setAttribute('aria-pressed',String(fxOn));
-   if(fxOn&&scene){ hero.classList.remove('static'); if(titleState) hero.classList.add('gl-title'); scene.setCam(curCam); scene.start(); } else { toStatic(); scene&&scene.stop(); } });
+ function setEffects(on){
+   fxOn=on; endHold();
+   hero.classList.toggle('fx-off',!on);document.body.classList.toggle('hero-fx-off',!on);
+   fxToggle.textContent=on?'효과 끄기':'효과 켜기';fxToggle.setAttribute('aria-pressed',String(on));
+   camsEl.classList.toggle('paused',!on);
+   if(!on){toStatic();motes?.stop();return;}
+   if(!motes&&!saveData&&window.MotesFX){
+     motes=MotesFX(heroIn,{enabled:effectsActive,light:()=>scene&&!hero.classList.contains('static')?{x:scene.state.mx,y:1-scene.state.my,on:1}:{x:.6,y:.5,on:.6}});
+   }
+   motes?.start();
+ }
+ if(CAMS.length){
+   toStatic();setEffects(fxOn);
+   const kick=()=>(window.requestIdleCallback||((f)=>setTimeout(f,200)))(initScene,{timeout:1200});
+   if(document.readyState==='complete')kick();else addEventListener('load',kick,{once:true});
+ }
+ if(CAMS.length>1)setInterval(()=>{
+   if(effectsActive()&&!document.hidden&&!hero.classList.contains('is-held')&&performance.now()>=manualUntil)goCam(curCam+1,false);
+ },CYCLE*1000);
+ fxToggle.addEventListener('click',()=>{setEffects(!fxOn);if(fxOn)initScene();});
+ mqReduce.addEventListener('change',e=>{if(e.matches)setEffects(false);});
 
  // ---------- 01 본편 옆: 로그라인 한 줄 + 핵심 정보 (예전 '개요' 칸을 합침) ----------
  const O=D.overview||{};
@@ -1049,7 +1122,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · Role Position</span><span>${esc(MI.span||m.tag||'')}</span></p>
        <h2 class="hg l" id="h-mine">Role Position</h2><p class="en">My Part — lead director · ending, product &amp; cookie</p>
-       <p class="txt mine-intro">${esc(MI.text||'')}</p>
+       <p class="txt mine-intro">${(MI.text||'').split('\n').map(line=>`<span>${esc(line)}</span>`).join(' ')}</p>
        <p class="lab mine-sub"><b>${esc(m.title)}</b> · ${esc(m.tag||'')}</p>
        <ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
        <button type="button" class="lab replay">다시 보기 ↺</button></div>
@@ -1163,7 +1236,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><h3 class="hh l">${esc(p.name)}</h3><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
 
  // ---------- 제목 떨림(SVG 잡음 씨앗을 계속 바꾼다) · 제목 등장 · 사건 파일 등장 ----------
- if(motion){ const turb=$('hh-turb'); let sd=1; setInterval(()=>{ if(document.hidden) return; sd=sd%5+1; turb.setAttribute('seed',sd); },1400); }  // v9: 제목 질감 떨림을 0.12초 → 1.4초 간격으로
+ if(motion){ const turb=$('hh-turb'); let sd=1; setInterval(()=>{ if(document.hidden||(!fxOn&&heroVisible)) return; sd=sd%5+1; turb.setAttribute('seed',sd); },1400); }  // v9: 제목 질감 떨림을 0.12초 → 1.4초 간격으로
  // 한 번 들어오면 재생하고, 화면에서 완전히 사라졌을 때만 되돌린다(경계에서 반복 재시작 방지)
  if('IntersectionObserver' in window && motion){
    const hio=new IntersectionObserver(es=>es.forEach(e=>{ const h=e.target;

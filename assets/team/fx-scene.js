@@ -211,7 +211,7 @@
     }
 
     const cams = cfg.cams && cfg.cams.length ? cfg.cams : [{ dark: cfg.dark, lit: cfg.lit, darkDepth: cfg.darkDepth, litDepth: cfg.litDepth }];
-    const loaded = []; let cur = 0, want = 0, swT = -1, swapped = true;
+    const loaded = []; let cur = 0, want = 0, swT = -1, swapped = true, selection = 0;
     function loadCam(i) {
       if (!loaded[i]) loaded[i] = Promise.all([tex(0, cams[i].dark), tex(1, cams[i].lit), tex(2, cams[i].darkDepth), tex(3, cams[i].litDepth)]);
       return loaded[i];
@@ -246,17 +246,18 @@
     measureC(); if ('ResizeObserver' in window) new ResizeObserver(measureC).observe(canvas); else addEventListener('resize', measureC);
     function resize() { if (!cdirty) return; cdirty = false; const r = { width: cw0, height: ch0 }; const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; gl.viewport(0, 0, W, H); } }
     function pos(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
-    host.addEventListener('pointermove', e => { const [x, y] = pos(e); if (e.pointerType === 'mouse') { st.tx = x; st.ty = 1 - y; st.auto = false; st.inside = true; } else if (st.down) { st.tx = x; st.ty = 1 - y; } });
-    host.addEventListener('pointerleave', () => { st.inside = false; st.down = false; st.tlr = 0; });
+    host.addEventListener('pointermove', e => { if (cfg.enabled && !cfg.enabled()) return; const [x, y] = pos(e); if (e.pointerType === 'mouse') { st.tx = x; st.ty = 1 - y; st.auto = false; st.inside = true; } else if (st.down) { st.tx = x; st.ty = 1 - y; } });
+    host.addEventListener('pointerleave', () => { clearTimeout(holdT); st.inside = false; st.down = false; st.tlr = 0; });
     let holdT = 0;
     host.addEventListener('pointerdown', e => {
-      if (e.target.closest('button,a')) return;
+      if (!e.isPrimary || e.button !== 0 || (cfg.enabled && !cfg.enabled()) || e.target.closest('button,a')) return;
       const [x, y] = pos(e); st.touch = e.pointerType !== 'mouse';
       if (st.touch) { clearTimeout(holdT); holdT = setTimeout(() => { st.down = true; st.tx = x; st.ty = 1 - y; st.auto = false; }, 220); }
       else { st.down = true; }
     });
     const up = () => { clearTimeout(holdT); st.down = false; if (st.touch) setTimeout(() => { st.auto = true; }, 1200); };
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    window.addEventListener('blur', up);
     if (matchMedia('(hover: none)').matches) st.auto = true;
 
     function lensBase() { return Math.max(70, Math.min(170, (W / dpr) * .085)); }
@@ -304,7 +305,7 @@
       if (cfg.onFrame) cfg.onFrame(st);
       raf = requestAnimationFrame(frame);
     }
-    function start() { if (st.running || !st.visible || !st.ready) return; st.running = true; raf = requestAnimationFrame(frame); }
+    function start() { if (document.hidden || st.running || !st.visible || !st.ready || (cfg.enabled && !cfg.enabled())) return; st.running = true; raf = requestAnimationFrame(frame); }
     function stop() { st.running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
 
     const ready = loadCam(0).then(ims => {
@@ -317,8 +318,13 @@
     });
     function setCam(i) {
       i = ((i % cams.length) + cams.length) % cams.length;
-      if (i === want && swT >= 0) return; if (i === cur && swT < 0) return;
-      loadCam(i).then(() => { want = i; swapped = false; swT = performance.now(); }).catch(() => {});
+      const request = ++selection;
+      if (i === cur) { want = i; swT = -1; swapped = true; return; }
+      if (i === want && swT >= 0) return;
+      loadCam(i).then(() => {
+        if (request !== selection) return;
+        want = i; swapped = false; swT = performance.now();
+      }).catch(() => {});
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { st.visible = es[0].isIntersecting; st.visible ? start() : stop(); }).observe(canvas);
     document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });

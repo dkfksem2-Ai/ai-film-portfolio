@@ -1,0 +1,4 @@
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

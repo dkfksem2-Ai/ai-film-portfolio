@@ -21,13 +21,14 @@
   function workFromHash(hash) {
     let title;
     try { title = decodeURIComponent(hash.slice(1)); } catch { return null; }
+    if (title.endsWith('/process')) title = title.slice(0, -'/process'.length);
     return Object.keys(works).find(key => works[key] === title) || null;
   }
 
-  function publicURL(work) {
+  function publicURL(work, anchor = '') {
     const address = new URL(location.href);
     address.searchParams.delete('story');
-    address.hash = works[work];
+    address.hash = works[work] + (anchor === '#process' ? '/process' : '');
     return address;
   }
 
@@ -41,11 +42,7 @@
       if (el.dataset.work !== work) el.remove();
     });
     if (work === 'team') {
-      process.querySelectorAll('.pr-count,.pr-steps,.pr-notes,.seam').forEach(el => el.remove());
-    } else {
-      process.querySelectorAll('[data-open-notes]').forEach(el => {
-        if (el.dataset.openNotes !== work) el.remove();
-      });
+      process.querySelectorAll('.pr-steps,.seam').forEach(el => el.remove());
     }
     if (!process.querySelector('.pr-case')) process.querySelector('.pr-sub')?.remove();
     main.append(process);
@@ -78,7 +75,6 @@
       if (work !== 'team') {
         const story = content(work);
         if (work === 'memory') {
-          story.querySelector('#cl-memory').classList.add('is-in');
           const wrap = document.createElement('div');
           wrap.className = 'cl';
           wrap.append(story.querySelector('.cl-works'), story.querySelector('.cl-disclosure'));
@@ -141,6 +137,7 @@
     if (frameWork === 'game') mountGame();
     else mountStory(frameWork);
     panel.remove();
+    document.addEventListener('DOMContentLoaded', () => frameAction('story-ready'), {once: true});
 
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
@@ -152,6 +149,12 @@
       if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       const link = e.target.closest('a');
       if (!link) return;
+      if (link.matches('.story-skip-link')) {
+        e.preventDefault();
+        e.stopPropagation();
+        frameAction('story-skip', link.getAttribute('href') === '#process' ? 'process' : 'tumgo');
+        return;
+      }
       const href = link.getAttribute('href');
       const name = link.dataset.story || (aliases[href] && !document.getElementById(href.slice(1)) && aliases[href]);
       if (!name) return;
@@ -172,6 +175,7 @@
   let returningGame = false;
   const viewport = panel.querySelector('.story-viewport');
   const closeButton = document.getElementById('story-close');
+  let skipController = null;
 
   function clearFrame() {
     const frame = viewport.querySelector('iframe');
@@ -210,6 +214,7 @@
 
   function hide() {
     if (!panel.open) return;
+    skipController?.abort();
     currentWork = null;
     panel.close();
     clearFrame();
@@ -221,7 +226,10 @@
 
   function sync() {
     const work = workFromHash(location.hash);
-    if (work) show(work);
+    if (work) {
+      pendingAnchor = location.hash.endsWith('/process') ? '#process' : '';
+      show(work);
+    }
     else hide();
   }
 
@@ -230,12 +238,69 @@
     pendingAnchor = anchor;
     if (!panel.open) {
       opener = trigger;
-      history.pushState({...history.state, storyEntry: true}, '', publicURL(work));
+      history.pushState({...history.state, storyEntry: true}, '', publicURL(work, anchor));
     } else {
       // A visit to several works is one panel visit. Back returns to the main.
-      history.replaceState(history.state, '', publicURL(work));
+      history.replaceState(history.state, '', publicURL(work, anchor));
     }
     show(work);
+  }
+
+  // The curtain belongs to the outer page so it can cover a story frame replacement.
+  async function skipStory(destination) {
+    if (skipController || !panel.open) return;
+    const controller = new AbortController();
+    skipController = controller;
+    const {signal} = controller;
+    const curtain = document.createElement('div');
+    curtain.className = 'story-skip-curtain';
+    curtain.popover = 'manual';
+    curtain.setAttribute('aria-hidden', 'true');
+    panel.append(curtain);
+    curtain.showPopover?.();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const covered = reduce ? {opacity: 1} : {transform: 'translateY(0)'};
+    const play = async (from, to, duration) => {
+      const animation = curtain.animate([from, to], {duration, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'both'});
+      const cancel = () => animation.cancel();
+      signal.addEventListener('abort', cancel, {once: true});
+      try { await animation.finished; }
+      finally { signal.removeEventListener('abort', cancel); }
+    };
+    try {
+      await play(reduce ? {opacity: 0} : {transform: 'translateY(-100%)'}, covered, reduce ? 75 : 420);
+      let frame = viewport.querySelector('iframe');
+      if (destination === 'tumgo') {
+        // Its own scripts mount the next panel. Keep it covered until it has a title.
+        navigate('tumgo', null);
+        frame = viewport.querySelector('iframe');
+        if (!frame.contentDocument?.querySelector('#tgn-title')) {
+          await new Promise(resolve => {
+            frame.addEventListener('story-ready', resolve, {once: true, signal});
+            frame.addEventListener('load', resolve, {once: true, signal});
+            signal.addEventListener('abort', resolve, {once: true});
+          });
+        }
+      } else {
+        history.replaceState(history.state, '', publicURL(currentWork, '#process'));
+      }
+      if (signal.aborted) return;
+      const doc = frame.contentDocument;
+      const section = doc?.getElementById(destination === 'process' ? 'process' : 'cl-tumgo');
+      if (!section) return;
+      const heading = doc.getElementById(section.getAttribute('aria-labelledby')) || section.querySelector('h2');
+      section.scrollIntoView({behavior: 'instant', block: 'start'});
+      heading.tabIndex = -1;
+      heading.focus({preventScroll: true});
+      if (!reduce) await play(covered, covered, 80);
+      await play(covered, reduce ? {opacity: 0} : {transform: 'translateY(100%)'}, reduce ? 75 : 480);
+    } catch (error) {
+      if (!signal.aborted) throw error;
+    } finally {
+      controller.abort();
+      curtain.remove();
+      skipController = null;
+    }
   }
 
   function requestClose() {
@@ -262,6 +327,7 @@
     navigate(work, trigger, href === '#process' ? href : '');
   }, true);
   panel.addEventListener('story-navigate', e => navigate(e.detail, null));
+  panel.addEventListener('story-skip', e => skipStory(e.detail));
   panel.addEventListener('story-close', requestClose);
   closeButton.addEventListener('click', requestClose);
   panel.addEventListener('cancel', e => { e.preventDefault(); requestClose(); });
@@ -294,7 +360,7 @@
     const home = new URL(location.href);
     home.hash = '';
     history.replaceState(history.state, '', home);
-    history.pushState({...history.state, storyEntry: true}, '', publicURL(initialWork));
+    history.pushState({...history.state, storyEntry: true}, '', url.href);
   }
   sync();
 })();

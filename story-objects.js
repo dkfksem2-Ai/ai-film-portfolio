@@ -35,6 +35,15 @@
     return img;
   }
 
+  function lunchboxArt(image) {
+    const wrap = art(image);
+    wrap.classList.add('lunchbox-aura');
+    const motes = element('span', 'lunchbox-motes');
+    for (let i = 0; i < 5; i++) motes.append(element('i'));
+    wrap.append(element('span', 'lunchbox-rings'), motes, element('span', 'lid-glint'));
+    return wrap;
+  }
+
   // Shared across successive story frames in this tab.
   function remember(node, key) {
     function mark() {
@@ -48,15 +57,15 @@
   }
 
   const homeObjects = new Map();
-  document.querySelectorAll('.home-objects .object-link[data-story]').forEach(link => {
+  document.querySelectorAll('.home-objects .object-link').forEach(link => {
     const image = link.querySelector('img');
     const label = link.querySelector('.object-caption strong').textContent;
     const wrap = art(image);
     link.prepend(wrap);
     link.querySelector('.object-arrow')?.remove();
     link.classList.add('aura-object');
-    link.setAttribute('aria-label', label + ' 제작 이야기 열기');
-    homeObjects.set(link, remember(link, 'home-' + link.dataset.story));
+    if (!link.hasAttribute('aria-label')) link.setAttribute('aria-label', label + ' 제작 이야기 열기');
+    homeObjects.set(link, remember(link, 'home-' + (link.dataset.story || 'team')));
   });
   if (homeObjects.size) window.addEventListener('click', e => {
     if (!e.button) homeObjects.get(e.target.closest?.('.object-link'))?.();
@@ -73,12 +82,12 @@
     }));
   }
 
-  function sceneViewer(scenes, onShow) {
+  function sceneViewer() {
     const dialog = element('dialog', 'object-scene');
     dialog.id = 'object-scene';
     dialog.setAttribute('aria-labelledby', 'object-scene-title');
     dialog.innerHTML = '<div class="scene-top"><span class="scene-index"></span><button class="scene-close" type="button" aria-label="장면 닫기">닫기</button></div>'
-      + '<video class="scene-film" controls muted playsinline loop preload="none"></video>'
+      + '<video class="scene-film" controls muted playsinline loop preload="none"></video><img class="scene-still" alt="" hidden>'
       + '<footer><div aria-live="polite"><h3 id="object-scene-title"></h3><p class="scene-description"></p></div>'
       + '<nav aria-label="장면 이동"><button class="scene-prev" type="button" aria-label="이전 장면">이전</button>'
       + '<button class="scene-next" type="button" aria-label="다음 장면">다음</button></nav></footer>';
@@ -86,22 +95,30 @@
     const video = dialog.querySelector('video');
     const previous = dialog.querySelector('.scene-prev');
     const next = dialog.querySelector('.scene-next');
-    let current = 0;
+    const still = dialog.querySelector('.scene-still');
+    let current = 0, scenes = [], onShow;
     function show(index) {
       if (!scenes[index]) return;
       current = index;
       const scene = scenes[index];
       video.pause();
-      video.poster = scene.image;
-      video.src = scene.video;
-      video.setAttribute('aria-label', scene.copy);
+      video.hidden = !scene.video;
+      still.hidden = !!scene.video;
+      if (scene.video) {
+        video.poster = scene.image;
+        video.src = scene.video;
+        video.setAttribute('aria-label', scene.copy);
+        if (!motion.matches) video.play().catch(() => {});
+      } else {
+        still.src = scene.image;
+        still.alt = scene.title;
+      }
       dialog.querySelector('.scene-index').textContent = scene.value;
       dialog.querySelector('h3').textContent = scene.title;
-      dialog.querySelector('.scene-description').textContent = scene.copy;
+      dialog.querySelector('.scene-description').textContent = scene.copy || '';
       previous.disabled = index === 0;
       next.disabled = index === scenes.length - 1;
-      onShow(index);
-      if (!motion.matches) video.play().catch(() => {});
+      onShow?.(index);
     }
     previous.addEventListener('click', () => show(current - 1));
     next.addEventListener('click', () => show(current + 1));
@@ -121,7 +138,9 @@
       video.removeAttribute('src');
       video.load();
     });
-    return index => {
+    return (items, index, onChange) => {
+      scenes = items;
+      onShow = onChange;
       if (!dialog.open) dialog.showModal();
       show(index);
     };
@@ -183,7 +202,7 @@
     photo.className = 'shelf-photo';
     stage.append(photo);
     const footer = element('div', 'shelf-footer');
-    skip.className = 'shelf-skip';
+    skip.className = 'shelf-skip story-skip-link';
     skip.href = document.querySelector('.story-footer [data-story="tumgo"]').href;
     skip.dataset.story = 'tumgo';
     skip.target = '_top';
@@ -191,7 +210,13 @@
     footer.append(element('p', null, '담는 건, 반찬만이 아니니까.'), skip);
     section.replaceChildren(heading, stage, footer);
     const marked = [];
-    const show = sceneViewer(scenes, i => marked[i]());
+    const openScene = sceneViewer();
+    const dotButtons = [...document.querySelectorAll('.dot-sheet .dot-cell')];
+    const dots = dotButtons.map(target => ({
+      title: target.textContent.trim(), image: target.querySelector('img').getAttribute('src'),
+      value: '도트 소스 시트 · 1999'
+    }));
+    dotButtons.forEach((target, i) => target.addEventListener('click', () => openScene(dots, i)));
     const bindPreview = shelfPreview();
     scenes.forEach((scene, i) => {
       const target = button('shelf-object aura-object', scene.value + '년 장면 크게 열기');
@@ -209,9 +234,9 @@
       cutout.style.backgroundImage = 'url(' + kitchen + ')';
       cutout.style.backgroundSize = (10000 / width) + '% ' + (10000 / height) + '%';
       cutout.style.backgroundPosition = (100 * left / (100 - width)) + '% ' + (100 * top / (100 - height)) + '%';
-      target.append(art(cutout), element('span', 'shelf-year', scene.value));
+      target.append(lunchboxArt(cutout), element('span', 'shelf-year', scene.value));
       marked.push(remember(target, 'shelf-' + scene.value));
-      target.addEventListener('click', () => show(i));
+      target.addEventListener('click', () => openScene(scenes, i, year => marked[year]()));
       bindPreview(target, scene);
       stage.append(target);
     });
@@ -222,40 +247,15 @@
   if (memory && shelf) {
     memory.dataset.clickStory = '';
     setupShelf(shelf);
-    const drop = button('memory-drop aura-object', '반찬통 내려오는 애니메이션과 선반 보기');
+    const drop = button('memory-drop aura-object', '반찬통의 왕복 · 사진 카드 연출 재생 또는 되감기');
     drop.id = 'memory-drop';
     const img = picture(lunchbox);
-    drop.append(art(img));
+    drop.append(lunchboxArt(img));
     memory.querySelector('.cl-title').before(drop);
-    const oldLink = memory.querySelector('.cl-cta .cl-link');
-    const trigger = button('cl-link drop-cta', '제작 이야기 · ' + drop.getAttribute('aria-label'));
-    trigger.id = 'memory-drop-cta';
-    trigger.textContent = oldLink.textContent.replace(/\s*↓\s*$/, '');
-    oldLink.replaceWith(trigger);
+    const trigger = memory.querySelector('#memory-drop-cta');
     const mark = remember(drop, 'memory-drop');
-    let flight;
-    async function start() {
-      if (flight) return;
-      mark();
-      if (!motion.matches) {
-        drop.classList.add('is-dropping');
-        flight = img.animate([
-          {transform:'translateY(-130%) scale(.76) rotate(-11deg)',opacity:0},
-          {offset:.18,opacity:1},
-          {offset:.72,transform:'translateY(9%) scale(1.03) rotate(3deg)'},
-          {offset:.88,transform:'translateY(-4%) scale(1) rotate(-1deg)'},
-          {transform:'translateY(0) scale(1) rotate(0deg)',opacity:1}
-        ], {duration:1150,easing:'cubic-bezier(.26,.65,.38,1)'});
-        try { await flight.finished; } catch { return; }
-        finally { drop.classList.remove('is-dropping'); flight = null; }
-      }
-      // Scroll the story's own browsing context, leaving the home position alone.
-      window.scrollTo({top:scrollY + shelf.getBoundingClientRect().top,behavior:motion.matches?'instant':'smooth'});
-      shelf.querySelector('.shelf-object').focus({preventScroll:true});
-    }
-    drop.addEventListener('click', start);
-    trigger.addEventListener('click', start);
-    motion.addEventListener('change', () => { if (motion.matches) flight?.finish(); });
+    drop.addEventListener('click', mark);
+    trigger.addEventListener('click', mark);
   }
 
   const journey = document.querySelector('.story-content #tumgo-journey');
@@ -267,7 +267,8 @@
     target.append(art(picture(bag)));
     pin.append(target);
     const mark = remember(target, 'tumgo-bag');
-    const show = sceneViewer(collectScenes(journey), mark);
-    target.addEventListener('click', () => show(0));
+    const scenes = collectScenes(journey);
+    const openScene = sceneViewer();
+    target.addEventListener('click', () => openScene(scenes, 0, mark));
   }
 })();

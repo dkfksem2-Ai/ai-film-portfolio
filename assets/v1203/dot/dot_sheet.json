@@ -1,0 +1,132 @@
+[
+ {
+  "file": "dot_sheet/dot-kid.webp",
+  "group": "character",
+  "label": "아이 · 1999 (일곱 살)",
+  "source": "Lock&Lock\\Lock&Lock\\캐릭터시트\\2D_아이.png",
+  "w": 749,
+  "h": 900,
+  "alpha": true,
+  "bytes": 126590
+ },
+ {
+  "file": "dot_sheet/dot-mother.webp",
+  "group": "character",
+  "label": "엄마 · 1999",
+  "source": "Lock&Lock\\1008\\앞치마를 두른 손 모은 픽셀 캐릭터.png",
+  "w": 668,
+  "h": 900,
+  "alpha": true,
+  "bytes": 88876
+ },
+ {
+  "file": "dot_sheet/dot-hand-chopsticks.webp",
+  "group": "hands",
+  "label": "엄마 손 · 젓가락",
+  "source": "Lock&Lock\\1008\\P01_mother_hands.png",
+  "w": 465,
+  "h": 340,
+  "alpha": true,
+  "bytes": 32040
+ },
+ {
+  "file": "dot_sheet/dot-hand-reach.webp",
+  "group": "hands",
+  "label": "엄마 손 · 건네기",
+  "source": "Lock&Lock\\1008\\크림 소매의 픽셀 손짓.png",
+  "w": 632,
+  "h": 900,
+  "alpha": true,
+  "bytes": 55580
+ },
+ {
+  "file": "dot_sheet/dot-container.webp",
+  "group": "props",
+  "label": "반찬통 · 채움",
+  "source": "Lock&Lock\\1014\\sc04_4.png",
+  "w": 900,
+  "h": 416,
+  "alpha": true,
+  "bytes": 67108
+ },
+ {
+  "file": "dot_sheet/dot-container-empty.webp",
+  "group": "props",
+  "label": "반찬통 · 빈 통",
+  "source": "Lock&Lock\\1008\\레트로 투명 밀폐용기 아이콘.png",
+  "w": 900,
+  "h": 489,
+  "alpha": true,
+  "bytes": 51458
+ },
+ {
+  "file": "dot_sheet/dot-egg-roll.webp",
+  "group": "props",
+  "label": "계란말이",
+  "source": "Lock&Lock\\1008\\S02_EGG_ROLL_ALPHA.png",
+  "w": 568,
+  "h": 232,
+  "alpha": true,
+  "bytes": 34164
+ },
+ {
+  "file": "dot_sheet/dot-octopus.webp",
+  "group": "props",
+  "label": "문어 소시지",
+  "source": "Lock&Lock\\1008\\P03_objects2.png",
+  "w": 254,
+  "h": 263,
+  "alpha": true,
+  "bytes": 18812
+ },
+ {
+  "file": "dot_sheet/dot-broccoli.webp",
+  "group": "props",
+  "label": "브로콜리",
+  "source": "Lock&Lock\\1008\\브로콜리.png",
+  "w": 900,
+  "h": 693,
+  "alpha": true,
+  "bytes": 118242
+ },
+ {
+  "file": "dot_sheet/dot-tomato.webp",
+  "group": "props",
+  "label": "방울토마토",
+  "source": "Lock&Lock\\1008\\토마토.png",
+  "w": 900,
+  "h": 733,
+  "alpha": true,
+  "bytes": 69624
+ },
+ {
+  "file": "dot_sheet/dot-cutting-board.webp",
+  "group": "props",
+  "label": "도마",
+  "source": "Lock&Lock\\1008\\따뜻한 나무 픽셀아트 도마.png",
+  "w": 900,
+  "h": 169,
+  "alpha": true,
+  "bytes": 21362
+ },
+ {
+  "file": "dot_sheet/dot-bg-picnic.webp",
+  "group": "background",
+  "label": "배경 · 벚꽃 소풍",
+  "source": "Lock&Lock\\1014\\sc04_2.png",
+  "w": 1200,
+  "h": 900,
+  "alpha": false,
+  "bytes": 305376
+ },
+ {
+  "file": "dot_sheet/dot-bg-cupboard.webp",
+  "group": "background",
+  "label": "배경 · 찬장",
+  "source": "Lock&Lock\\1014\\sc01_3.png",
+  "w": 1200,
+  "h": 900,
+  "alpha": false,
+  "bytes": 115662
+ }
+]

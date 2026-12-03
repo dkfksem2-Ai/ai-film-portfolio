@@ -11,14 +11,14 @@ window.TEAM = {
   label: '팀 프로젝트 Ai 컨텐츠제작 광고영상',
   logline: '헤드셋을 벗기 전까지는, 진짜 공포였다.',
   loglineHot: '진짜 공포였다.',          // 이 부분만 빨갛게 떨린다
-  hint: ['마우스 · 손전등', '누르고 있기 · 헤드셋 너머 현실', '1–4 · 카메라'],
+  hint: ['마우스 · 손전등', '누르고 있기 · 헤드셋 너머 현실', '1–3 · 카메라'],
   hintTouch: ['손전등이 저절로 움직입니다', '길게 누르기 · 헤드셋 너머 현실'],
 
   // 감시 카메라 3대(v11: R1 홀을 잘라 키운 흐린 CAM 02는 뺌): dark = 게임 속 공간(고정 배경 세트 11/16 · 확정 로비), lit = 렌즈 안에 보이는 현실 체험관(MR 체험관 배경 11/17 · 로비 매치컷 레퍼런스)
   cams: [
     { id: '01', name: '볼풀장',
       dark: { img: 'assets/team/cam-ballpit', depth: 'assets/team/cam-ballpit-depth.png', w: 2400, label: '게임 속 · 볼풀장' },
-      lit: { img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', w: 2048, label: '현실 · R1 홀 (영상 배경 레퍼런스)' } },
+      lit: { img: 'assets/team/hall-r1', depth: 'assets/team/hall-r1-depth.png', w: 2048, label: '현실 · R1 홀 (영상 배경 레퍼런스)', displayLabel: '현실 · MR 체험관 R1 홀' } },
     { id: '02', name: '정글짐 통로',
       dark: { img: 'assets/team/cam-jungle', depth: 'assets/team/cam-jungle-depth.png', w: 2400, label: '게임 속 · 정글짐 통로' },
       lit: { img: 'assets/team/hall-r2', depth: 'assets/team/hall-r2-depth.png', w: 1671, label: '현실 · R2 반납 안내 데스크 (영상 배경 레퍼런스)' } },
@@ -81,7 +81,12 @@ window.TEAM = {
   // ---------- Role Position ----------
   mineIntro: {
     bg: { img: 'assets/team/ending-hand-first', w: 1920 }, span: '1:05 – 1:34',
-    text: '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다. 강사 피드백을 반영해 게임 파트의 입장·분리·재회 흐름을 재구성하고, 지크Cut으로 오프닝을 직접 편집했습니다. 아래는 그중 엔딩 연출과 편집을 보여주는 대표 사례입니다.'
+    text: [
+      '팀 프로젝트에서 총괄 감독을 맡았고, 최종본의 대부분을 다시 작업했습니다.',
+      '강사님 피드백을 적극 반영하여 게임 파트의 입장·분리·재회 흐름을 재구성하고,',
+      '지크Cut으로 오프닝을 직접 편집했습니다.',
+      '아래는 그중 엔딩 연출과 편집을 보여 주는 대표 사례입니다.'
+    ].join('\n')
   },
   mine: [
     {

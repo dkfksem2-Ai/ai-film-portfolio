@@ -540,11 +540,13 @@ window.WORKS = [
 
   /* ABOUT: 이메일 복사 */
   const copyBtn=$('#copy-mail');
+  let copyReset;
   if(copyBtn)copyBtn.addEventListener('click',async()=>{
     const mail=$('#about-mail').textContent.trim();
     try{await navigator.clipboard.writeText(mail);copyBtn.textContent='복사됨';}
     catch(e){const r=document.createRange();r.selectNodeContents($('#about-mail'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);copyBtn.textContent='선택됨 · Ctrl+C';}
-    setTimeout(()=>copyBtn.textContent='주소 복사',1800);
+    clearTimeout(copyReset);
+    copyReset=setTimeout(()=>copyBtn.textContent='주소 복사',1600);
   });
   /* 구간 표시: 스크롤 옆에 현재 위치 */
   const rail=$('#sec-rail');
@@ -1624,29 +1626,7 @@ window.WORKS = [
 })();
 
 
-/* ==================== v919.js ==================== */
-;/* V9.19 — 제작한 과정: 화면을 고정한 채 스크롤 위치로 한 단계씩 바꾼다 */
-(()=>{
- 'use strict';
- const sec=document.getElementById('process');if(!sec||!sec.classList.contains('pr')||sec.classList.contains('pr--static'))return;   /* v14: 제작 과정은 고정 무대 없이 한 화면에 모두 보인다 */
- const pin=sec.querySelector('.pr-pin'),bg=[...sec.querySelectorAll('.pr-bg img')],count=sec.querySelector('.pr-count'),steps=[...sec.querySelectorAll('.pr-step')],notes=sec.querySelector('.pr-notes'),prog=sec.querySelector('.pr-progress b');
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let cur=-1;
- function set(k){if(k===cur)return;cur=k;
-  bg.forEach((im,i)=>im.classList.toggle('is-on',i===k));
-  count.classList.toggle('is-on',k===0);
-  steps.forEach((st,i)=>{st.classList.toggle('is-on',i+1===k);st.classList.toggle('is-past',i+1<k)});
-  notes.classList.toggle('is-on',k===steps.length);
-  if(prog)prog.textContent=String(k).padStart(2,'0');
- }
- function frame(){
-  if(reduce.matches){set(0);steps.forEach(s=>s.classList.add('is-on'));notes.classList.add('is-on');return}
-  const r=sec.getBoundingClientRect(),span=Math.max(1,sec.offsetHeight-pin.offsetHeight);
-  const p=Math.max(0,Math.min(.9999,-r.top/span));set(Math.floor(p*(steps.length+1)));
- }
- let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;frame()})}},{passive:true});
- addEventListener('resize',frame);frame();
-})();
+
 
 
 /* ==================== v920.js ==================== */
@@ -1673,33 +1653,7 @@ window.WORKS = [
 ;/* V9.21 — 제작 과정 숫자 카운트, 소개 카드: 물방울 낙하 → 파문 → 우유에 에스프레소처럼 번져 젖은 천 카드가 된다 */
 (()=>{
  'use strict';
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
- /* ---------- 19컷 그리고 42컷: 보일 때 0부터 센다 ---------- */
- const sec=document.getElementById('process'),count=sec&&sec.querySelector('.pr-count');
- if(count){
-  const nums=[...count.querySelectorAll('b')].map(b=>({b,to:parseInt(b.textContent,10)||0}));
-  let played=false,raf=0;
-  const show=k=>nums.forEach(n=>n.b.textContent=String(Math.round(n.to*k)));
-  function play(){
-   if(reduce.matches){show(1);return}
-   cancelAnimationFrame(raf);const t0=performance.now(),dur=1700;
-   const step=now=>{const u=clamp((now-t0)/dur),e=u===1?1:1-Math.pow(2,-10*u);show(e);if(u<1)raf=requestAnimationFrame(step)};
-   raf=requestAnimationFrame(step);
-  }
-  function check(){
-   const r=count.getBoundingClientRect(),H=innerHeight,mobile=innerWidth<=760;
-   const visible=(mobile||sec.classList.contains('pr--static')||count.classList.contains('is-on'))&&r.top<H*.8&&r.bottom>H*.15;
-   if(visible&&!played){played=true;play()}
-   // 다음 단계로 넘어가거나 아래로 지나갈 때는 19컷·42컷을 그대로 둔 채 사라진다.
-   // 위로 다시 올라가 이 구간 앞으로 돌아갔을 때만 0으로 되돌려 다음에 다시 센다.
-   else if(!visible&&played&&sec.getBoundingClientRect().top>H*.6){played=false;cancelAnimationFrame(raf);show(0)}
-  }
-  show(0);
-  let t=false;addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;check()})}},{passive:true});
-  addEventListener('resize',check);check();
- }
 
  /* ---------- 소개 문장: '혼자'를 크게 ---------- */
  const row2=document.querySelector('#about .ab-row2 > span');
@@ -2150,7 +2104,7 @@ void main(){
 
  /* ================= 1. 반찬통 사진 낙하 ================= */
  const mem=document.getElementById('cl-memory');
- if(mem && !mem.hasAttribute('data-click-story')){
+ if(mem){
   const figs=[...mem.querySelectorAll('.cl-ph')],collage=mem.querySelector('.cl-collage');
   const tilt=[-2.2,1.6,-1.2,2.1,-1.6,1.2];
   const S=figs.map((f,i)=>({f,i,y:0,v:0,rot:0,on:false,hide:0,init:false}));
@@ -2165,14 +2119,10 @@ void main(){
    if(wide.matches&&mobileObs){figs.forEach(f=>io.unobserve(f));mobileObs=false}
   }
   let last=0,raf=0;
-  function step(now){
-   raf=0;const dt=Math.min(.033,(now-(last||now))/1000)||.016;last=now;
-   if(wide.matches)targetsPinned();
-   let moving=false;
-   S.forEach(s=>{
-    const hid=wide.matches?hiddenOffset(s):-160;
+  function integrate(s,hid,dt,still){
+    let moving=false;
     if(!s.init){s.y=s.on?0:hid;s.locked=!s.on;s.init=true}
-    if(reduce.matches){s.y=0;s.v=0}
+    if(still){s.y=0;s.v=0}
     else{
      const tgt=s.on?0:hid,k=s.on?95:170,c=s.on?9.5:26;
      if(!s.on&&s.locked){s.y=tgt;s.v=0}              // 숨어 있는 동안은 화면 밖에 붙여 둔다
@@ -2183,6 +2133,15 @@ void main(){
      }
     }
     s.rot=clamp(s.v*.011,-7,7);
+    return moving;
+  }
+  function step(now){
+   raf=0;const dt=Math.min(.033,(now-(last||now))/1000)||.016;last=now;
+   if(wide.matches)targetsPinned();
+   let moving=false;
+   S.forEach(s=>{
+    const hid=wide.matches?hiddenOffset(s):-160;
+    if(integrate(s,hid,dt,reduce.matches))moving=true;
     s.f.style.translate=`0 ${s.y.toFixed(1)}px`;
     s.f.style.rotate=`${(tilt[s.i]+s.rot).toFixed(2)}deg`;
     s.f.style.setProperty('--cord',s.on?'1':'0');
@@ -2191,10 +2150,90 @@ void main(){
    if(moving)raf=requestAnimationFrame(step);else last=0;
   }
   function kick(){if(!raf)raf=requestAnimationFrame(step)}
-  addEventListener('scroll',kick,{passive:true});
-  addEventListener('resize',()=>{mode();S.forEach(s=>s.init=false);kick()});
-  wide.addEventListener('change',()=>{mode();S.forEach(s=>s.init=false);kick()});
-  mode();kick();
+  if(mem.hasAttribute('data-click-story')){
+   // Replay af29d14's spring at a fixed simulation rate. Seeking these same samples
+   // backwards, including between bounces, never resets a card's position or tilt.
+   const duration=6500, sweep=6000, frames=390, dt=duration/frames/1000;
+   const distance=FIRST+STEP*figs.length+260;
+   const controls=[mem.querySelector('#memory-drop'),mem.querySelector('#memory-drop-cta')];
+   const tracks=[];
+   let position=0, direction=0, previousTime=null, playerFrame=0;
+   function cordTiming(down){
+    figs[0].classList.toggle('is-down',down);
+    const css=getComputedStyle(figs[0],'::before');
+    return {duration:parseFloat(css.transitionDuration)*1000,delay:parseFloat(css.transitionDelay)*1000,easing:css.transitionTimingFunction};
+   }
+   const appear=cordTiming(false), fade=cordTiming(true);
+   figs[0].classList.remove('is-down');
+   function addTrack(figure,keyframes){
+    const track=figure.animate(keyframes,{duration,fill:'both'});
+    track.pause(); track.currentTime=position; tracks.push(track);
+   }
+   function prepare(){
+    tracks.forEach(track=>track.cancel());tracks.length=0;
+    figs.forEach((f,i)=>{
+     const state={i,f,y:0,v:0,on:false,init:false};
+     // In the old pinned scene the collage stayed at 8svh for the entire drop.
+     const hid=wide.matches?-(innerHeight*.08+f.offsetTop+f.offsetHeight+90):-160;
+     const poses=[];
+     let release=0,settled=0;
+     for(let frame=0;frame<=frames;frame++){
+      const ms=frame*dt*1000, wasOn=state.on;
+      state.on=Math.min(ms/sweep,1)*distance>FIRST+i*STEP;
+      if(state.on&&!wasOn)release=ms;
+      integrate(state,hid,dt,false);
+      if(state.on&&Math.abs(state.y)>=1)settled=ms+dt*1000;
+      poses.push({translate:'0 '+state.y.toFixed(1)+'px',rotate:(tilt[i]+state.rot).toFixed(2)+'deg',visibility:state.on?'visible':'hidden'});
+     }
+     addTrack(f,poses);
+     // Use the original pseudo-elements and their authored fade-in, hold and fade-out.
+     const cord=(ms,value,easing='linear')=>({offset:clamp(ms/duration),'--cord':String(value),easing});
+     addTrack(f,[cord(0,0),cord(release,0,appear.easing),cord(release+appear.duration,1),
+      cord(settled+fade.delay,1,fade.easing),cord(settled+fade.delay+fade.duration,0),cord(duration,0)]);
+    });
+   }
+   function stateLabel(){
+    mem.dataset.playback=direction>0?'forward':direction<0?'reverse':position===0?'ready':'complete';
+    const rewind=direction>0||(!direction&&position===duration);
+    controls.forEach(button=>button.setAttribute('aria-pressed',String(rewind)));
+   }
+   function render(ms){
+    position=clamp(ms,0,duration);
+    tracks.forEach(track=>{track.currentTime=position});
+   }
+   function advance(now){
+    if(previousTime!==null)render(position+direction*(now-previousTime));
+    previousTime=now;
+   }
+   function tick(now){
+    playerFrame=0;advance(now);
+    if((direction>0&&position<duration)||(direction<0&&position>0))playerFrame=requestAnimationFrame(tick);
+    else{direction=0;previousTime=null;stateLabel()}
+   }
+   function toggle(){
+    const now=performance.now();
+    if(direction)advance(now);
+    direction=direction?-direction:position===duration?-1:1;
+    if(reduce.matches){render(direction>0?duration:0);direction=0}
+    previousTime=now;stateLabel();
+    if(direction&&!playerFrame)playerFrame=requestAnimationFrame(tick);
+   }
+   controls.forEach(button=>button.addEventListener('click',toggle));
+   reduce.addEventListener('change',()=>{
+    if(reduce.matches&&direction){
+     cancelAnimationFrame(playerFrame);playerFrame=0;
+     render(direction>0?duration:0);direction=0;previousTime=null;stateLabel();
+    }
+   });
+   // ResizeObserver also catches a panel resize or a font changing the mobile grid.
+   new ResizeObserver(prepare).observe(collage);
+   prepare();stateLabel();
+  }else{
+   addEventListener('scroll',kick,{passive:true});
+   addEventListener('resize',()=>{mode();S.forEach(s=>s.init=false);kick()});
+   wide.addEventListener('change',()=>{mode();S.forEach(s=>s.init=false);kick()});
+   mode();kick();
+  }
  }
 
  /* ================= 2. 틈GO 화면 전환 ================= */
