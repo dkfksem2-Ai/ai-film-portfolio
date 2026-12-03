@@ -229,3 +229,47 @@
   .lunchbox-rings::before { opacity: .36; transform: scale(1.09,.91); }
   .lunchbox-rings::after, .lunchbox-motes, .lid-glint::after { visibility: hidden; }
 }
+
+/* 8차: 반찬통을 눌러 들고 다니기 */
+.story-document #cl-memory[data-click-story] .memory-drop.is-carried { z-index: 30; cursor: grabbing; }
+.memory-drop.is-carried .aura-art { translate: 0 -6px; scale: 1.06; transition: none; }
+
+/* 8차: 세 반찬통을 모두 열면 장면이 통 안에 남고, 위로 카피가 한 줄씩 올라온다 */
+.shelf-shade { position: absolute; inset: 0; z-index: 0; background: rgb(24 16 9 / .56); opacity: 0; pointer-events: none; transition: opacity .9s ease; }
+.shelf-stage .shelf-object { z-index: 1; }
+.shelf-stage.is-complete .shelf-shade { opacity: 1; }
+.shelf-scene {
+  position: absolute; object-fit: cover; border-radius: 6px; opacity: 0; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), 0 0 0 1px rgb(255 255 255 / .18); transition: opacity .5s ease;
+}
+.shelf-object.is-seen .shelf-scene { opacity: .94; }
+.shelf-word {
+  position: absolute; left: 50%; bottom: calc(100% + .35em); margin: 0; white-space: nowrap; pointer-events: none;
+  translate: -50% 16px; opacity: 0; color: #fff3d6; text-shadow: 0 2px 16px rgb(0 0 0 / .5);
+  font: 700 clamp(17px,2.3vw,40px)/1.1 "Gowun Batang", "Noto Serif KR", serif; letter-spacing: -.01em;
+  transition: opacity .7s ease, translate .8s cubic-bezier(.2,.7,.2,1);
+}
+.shelf-stage.is-complete .shelf-word { opacity: 1; translate: -50% 0; }
+.shelf-object[data-year="2007"] .shelf-word { transition-delay: .45s; }
+.shelf-object[data-year="2026"] .shelf-word { transition-delay: .9s; }
+.shelf-stage.is-instant :is(.shelf-word,.shelf-shade,.shelf-scene) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .shelf-word { translate: -50% 0; transition: opacity .3s ease; }
+  .shelf-object[data-year] .shelf-word { transition-delay: 0s; }
+}
+
+/* 8차: 틈GO 첫 화면 — 제작 이야기 단추와 제작 과정 건너뛰기 */
+.tgn-cta .tgn-link {
+  display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 999px;
+  border: 1px solid rgb(34 197 94 / .6); background: rgb(6 26 16 / .55); color: #e9f7ef;
+  font: 600 clamp(14px,1vw,16px)/1 var(--tg-font, "Pretendard Variable", sans-serif);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+}
+.tgn-cta .tgn-link:is(:hover,:focus-visible) { border-color: #22c55e; color: #22c55e; background: rgb(6 26 16 / .82); }
+.tgn-cta .tgn-skip {
+  color: #b9c2cb; font: 500 clamp(13px,.95vw,15px)/1.2 var(--tg-font, "Pretendard Variable", sans-serif);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(185 194 203 / .45);
+}
+.tgn-cta .tgn-skip:is(:hover,:focus-visible) { color: #22c55e; text-decoration-color: currentColor; }
+.tgn-cta :is(.tgn-link,.tgn-skip):focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; }
+@media (max-width: 760px) { .tgn-cta .tgn-link { min-height: 44px; padding: 0 18px; } }

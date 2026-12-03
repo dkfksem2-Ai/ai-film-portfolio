@@ -42,8 +42,8 @@
 <link rel="stylesheet" href="home-structure.css?v=3"/>
 <link rel="stylesheet" href="home-about.css?v=7"/>
 <script defer src="home-about.js?v=7"></script>
-<link rel="stylesheet" href="story-objects.css?v=3"/>
-<link rel="stylesheet" href="process.css?v=7"/>
+<link rel="stylesheet" href="story-objects.css?v=8"/>
+<link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=7"/>
 <link rel="stylesheet" href="team-workflow.css"/>
 <link rel="stylesheet" href="presentation-viewer.css"/>
@@ -51,8 +51,8 @@
 <script defer src="scene-board.js?v=7"></script>
 <script defer src="team-workflow.js"></script>
 <script defer src="presentation-viewer.js?v=7"></script>
-<script defer src="story-objects.js?v=4"></script>
-<script defer src="process-media.js?v=7"></script>
+<script defer src="story-objects.js?v=8"></script>
+<script defer src="process-media.js?v=8"></script>
 <script defer src="app.js?v=18"></script>
 
 
@@ -262,7 +262,7 @@
 <span class="tgn-label">가상 빨래·수선 수거 서비스 광고, 약 1분</span>
 <h2 class="tgn-title" id="tgn-title">틈<b class="tg-go">GO</b></h2>
 <p class="tgn-sub">문 앞에 두세요. <b>나머지는 틈GO가.</b></p>
-<div class="tgn-cta"><button aria-haspopup="dialog" class="cl-btn tgn-btn" data-open="tumgo" type="button">광고 영상 보기 <span>약 1분</span></button><a class="tgn-link" data-glide="" href="#tumgo">제작 이야기</a></div>
+<div class="tgn-cta"><button aria-haspopup="dialog" class="cl-btn tgn-btn" data-open="tumgo" type="button">광고 영상 보기 <span>약 1분</span></button><a class="tgn-link" data-glide="" href="#tumgo">제작 이야기</a><a class="tgn-skip story-skip-link" href="#process">제작 과정으로 건너뛰기 ↓</a></div>
 </div>
 <span class="tgn-scroll" aria-hidden="true">스크롤</span>
 </div>
@@ -392,8 +392,9 @@
 <dl class="pr-case-d"><dt>작업</dt><dd>스크립트로 컷의 기본 배치만 잡고, 손 포즈 교체·손과 물건의 접촉·놓는 타이밍·패런팅·뚜껑 원근 같은 애니메이션 작업은 After Effects에서 직접 했습니다.</dd></dl>
 <div class="pr-evidence pr-evidence--ae">
 <figure class="pr-ev-video">
-<video data-visible-play muted playsinline loop preload="none" poster="assets/v1206/locklock-ae/ae-rig-sc002-poster.webp" src="assets/v1206/locklock-ae/ae-rig-sc002.mp4" width="1440" height="690" aria-label="After Effects에서 도마 컷을 재생하며 타임라인의 부모 연결과 키프레임을 보여 주는 작업 화면"></video>
-<figcaption>After Effects 작업 화면 · 손·팔·어깨를 몸에 이어 붙인 패런팅과 뚜껑용 Null (1.5배속)</figcaption>
+<span class="pr-ev-play" aria-hidden="true">▶ 마우스를 올리면 재생</span>
+<video data-hover-play muted playsinline loop preload="none" tabindex="0" poster="assets/v1206/locklock-ae/ae-rig-sc002-poster.webp" src="assets/v1206/locklock-ae/ae-rig-sc002.mp4" width="1440" height="690" aria-label="After Effects에서 도마 컷을 재생하며 타임라인의 부모 연결과 키프레임을 보여 주는 작업 화면"></video>
+<figcaption>After Effects 작업 화면 · 손·팔·어깨를 몸에 이어 붙인 패런팅과 뚜껑용 Null</figcaption>
 </figure>
 <figure class="pr-ev-still">
 <button type="button" aria-haspopup="dialog" aria-label="Parent &amp; Link 열 확대 이미지 크게 보기" data-gallery="[{&quot;value&quot;: &quot;반찬통의 왕복 · After Effects&quot;, &quot;title&quot;: &quot;Parent &amp; Link 열&quot;, &quot;image&quot;: &quot;assets/v1206/locklock-ae/ae-parent-crop.webp&quot;, &quot;copy&quot;: &quot;각 파츠가 어느 레이어를 따라 움직이는지&quot;}]"><img src="assets/v1206/locklock-ae/ae-parent-crop.webp" alt="After Effects 레이어 목록과 Parent &amp; Link 열. 손, 팔, 어깨가 몸과 앞치마로 이어지고 뚜껑이 Null에 묶여 있다" width="860" height="480" loading="lazy" decoding="async"/></button>
@@ -438,19 +439,25 @@
 <p class="pr-ev-cap">왼쪽은 글자가 인물 위를 덮고, 오른쪽은 인물이 글자 앞으로 나옵니다. <button class="pr-ev-link" type="button" aria-haspopup="dialog" data-gallery="[{&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:08:14&quot;, &quot;title&quot;: &quot;원본&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/mon-plate.webp&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:08:14&quot;, &quot;title&quot;: &quot;마스크 전&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/mon-nomask.webp&quot;, &quot;copy&quot;: &quot;‘월’ 글자가 인물의 머리와 어깨를 덮습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:08:14&quot;, &quot;title&quot;: &quot;마스크 후&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/mon-masked.webp&quot;, &quot;copy&quot;: &quot;인물이 글자 앞으로 나옵니다.&quot;}]">원본 장면 보기</button></p>
 </div>
 <figure class="pr-ev-video">
-<video data-visible-play muted playsinline loop preload="none" poster="assets/v1206/tumgo-mask/mon-mask-roto-poster.webp" src="assets/v1206/tumgo-mask/mon-mask-roto.mp4" width="832" height="464" aria-label="Premiere Pro에서 걸어가는 인물의 윤곽을 따라 마스크 패스를 맞추는 작업 화면"></video>
-<figcaption>Premiere Pro 작업 화면 · 걸어가는 인물의 윤곽을 따라 마스크 패스를 프레임마다 맞췄습니다 (1.5배속)</figcaption>
+<span class="pr-ev-play" aria-hidden="true">▶ 마우스를 올리면 재생</span>
+<video data-hover-play muted playsinline loop preload="none" tabindex="0" poster="assets/v1206/tumgo-mask/mon-mask-roto-poster.webp" src="assets/v1206/tumgo-mask/mon-mask-roto.mp4" width="832" height="464" aria-label="Premiere Pro에서 걸어가는 인물의 윤곽을 따라 마스크 패스를 맞추는 작업 화면"></video>
+<figcaption>Premiere Pro 작업 화면 · 걸어가는 인물의 윤곽을 따라 마스크 패스를 프레임마다 맞췄습니다</figcaption>
 </figure>
 </div>
 </article>
 <article class="pr-case pr-decision pr-wash" data-work="tumgo">
 <div class="pr-wash-media">
-<div class="pr-step-tabs" role="tablist" aria-label="세탁기 표시창 작업 단계">
-<button type="button" role="tab" aria-selected="true" data-step="0">AI 원본</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-step="1">지우기</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-step="2">교체</button>
+<div class="pr-tri" style="--a:33.3%;--b:66.6%">
+<div class="pr-tri-stage">
+<img class="pr-tri-img" src="assets/v1206/tumgo-mask/wash-clock-crop.webp" alt="교체: 전자시계 숫자를 새로 놓은 표시창" width="1120" height="780" loading="lazy" decoding="async"/>
+<span class="pr-tri-layer pr-tri-layer--b"><img class="pr-tri-img" src="assets/v1206/tumgo-mask/wash-black-crop.webp" alt="지우기: 검은 레이어로 덮은 표시창" width="1120" height="780" loading="lazy" decoding="async"/></span>
+<span class="pr-tri-layer pr-tri-layer--a"><img class="pr-tri-img" src="assets/v1206/tumgo-mask/wash-ai-crop.webp" alt="AI 원본: 글자가 뭉개진 세탁기 표시창" width="1120" height="780" loading="lazy" decoding="async"/></span>
+<span class="pr-tri-tag" data-zone="1">AI 원본</span><span class="pr-tri-tag" data-zone="2">지우기</span><span class="pr-tri-tag" data-zone="3">교체</span>
+<i class="pr-tri-handle" data-handle="a" tabindex="0" role="slider" aria-label="AI 원본과 지우기 경계. 좌우 화살표로 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33"></i>
+<i class="pr-tri-handle" data-handle="b" tabindex="0" role="slider" aria-label="지우기와 교체 경계. 좌우 화살표로 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="67"></i>
 </div>
-<button class="pr-wash-view" type="button" aria-haspopup="dialog" aria-label="세탁기 표시창 전체 화면 크게 보기" data-gallery="[{&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;AI 원본&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-ai.webp&quot;, &quot;copy&quot;: &quot;표시창 글자가 엉터리로 나왔습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;지우기&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-black.webp&quot;, &quot;copy&quot;: &quot;검은 레이어로 원래 글자를 덮었습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;교체&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-clock.webp&quot;, &quot;copy&quot;: &quot;전자시계 숫자 화면을 새로 놓았습니다.&quot;}]">
-<img src="assets/v1206/tumgo-mask/wash-ai-crop.webp" data-steps="assets/v1206/tumgo-mask/wash-ai-crop.webp|assets/v1206/tumgo-mask/wash-black-crop.webp|assets/v1206/tumgo-mask/wash-clock-crop.webp" data-alts="AI 원본: 글자가 뭉개진 세탁기 표시창|지우기: 검은 레이어로 덮은 표시창|교체: 전자시계 숫자를 새로 놓은 표시창" alt="AI 원본: 글자가 뭉개진 세탁기 표시창" width="1120" height="780" loading="lazy" decoding="async"/>
-</button>
+</div>
+<p class="pr-ev-cap">경계선 두 개를 좌우로 끌면 AI 원본 · 지우기 · 교체를 한 화면에서 비교합니다. <button class="pr-ev-link" type="button" aria-haspopup="dialog" data-gallery="[{&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;AI 원본&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-ai.webp&quot;, &quot;copy&quot;: &quot;표시창 글자가 엉터리로 나왔습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;지우기&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-black.webp&quot;, &quot;copy&quot;: &quot;검은 레이어로 원래 글자를 덮었습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;교체&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-clock.webp&quot;, &quot;copy&quot;: &quot;전자시계 숫자 화면을 새로 놓았습니다.&quot;}]">전체 화면 3장 보기</button></p>
 </div>
 <div class="pr-wash-t">
 <p class="pr-case-k">틈GO · AI가 뭉갠 세탁기 표시창 교체</p>

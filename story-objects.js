@@ -56,6 +56,50 @@
     return mark;
   }
 
+  // Click the hero lunchbox with a mouse to pick it up: it follows the pointer until the next click (or Esc).
+  function carry(node) {
+    let held = false, raf = 0, x = 0, y = 0, px = 0, py = 0;
+    const origin = () => {
+      const r = node.getBoundingClientRect();
+      return {x: r.left + r.width / 2 - x, y: r.top + r.height / 2 - y};
+    };
+    function tick() {
+      raf = 0;
+      const o = origin();
+      const gx = held ? px - o.x : 0, gy = held ? py - o.y : 0;
+      const k = motion.matches ? 1 : .2;
+      x += (gx - x) * k;
+      y += (gy - y) * k;
+      const settled = Math.abs(gx - x) < .4 && Math.abs(gy - y) < .4;
+      if (settled) { x = gx; y = gy; }
+      node.style.translate = x || y ? x.toFixed(1) + 'px ' + y.toFixed(1) + 'px' : '';
+      if (!settled) raf = requestAnimationFrame(tick);
+      else if (!held) node.classList.remove('is-carried');
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    function release() {
+      if (!held) return;
+      held = false;
+      schedule();
+    }
+    node.addEventListener('click', e => {
+      if (!e.detail || e.pointerType === 'touch' || !matchMedia('(any-hover: hover)').matches) return;
+      if (held) { release(); return; }
+      held = true;
+      px = e.clientX; py = e.clientY;
+      node.classList.add('is-carried');
+      schedule();
+    });
+    window.addEventListener('pointermove', e => {
+      if (!held || e.pointerType !== 'mouse') return;
+      px = e.clientX; py = e.clientY;
+      schedule();
+    });
+    window.addEventListener('scroll', () => { if (held || x || y) schedule(); }, {passive: true});
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && held) { e.stopPropagation(); release(); } }, true);
+    window.addEventListener('blur', release);
+  }
+
   const homeObjects = new Map();
   document.querySelectorAll('.home-objects .object-link').forEach(link => {
     const image = link.querySelector('img');
@@ -214,7 +258,8 @@
     const stage = element('div', 'shelf-stage');
     const photo = picture(kitchen);
     photo.className = 'shelf-photo';
-    stage.append(photo);
+    const words = ['담는 건,', '반찬만이', '아니니까.'];
+    stage.append(photo, element('span', 'shelf-shade'));
     const footer = element('div', 'shelf-footer');
     skip.className = 'shelf-skip story-skip-link';
     skip.href = document.querySelector('.story-footer [data-story="tumgo"]').href;
@@ -248,12 +293,33 @@
       cutout.style.backgroundImage = 'url(' + kitchen + ')';
       cutout.style.backgroundSize = (10000 / width) + '% ' + (10000 / height) + '%';
       cutout.style.backgroundPosition = (100 * left / (100 - width)) + '% ' + (100 * top / (100 - height)) + '%';
-      target.append(lunchboxArt(cutout), element('span', 'shelf-year', scene.value));
+      // The scene stays inside the glass once it has been opened (as in the earlier scroll scene).
+      const [, cy] = original[i].dataset.anchor.split(',').map(parseFloat);
+      const still = picture(scene.image);
+      still.className = 'shelf-scene';
+      still.style.left = (width - insetWidth) / 2 / width * 100 + '%';
+      still.style.width = insetWidth / width * 100 + '%';
+      still.style.top = (cy - insetHeight / 2 - top) / height * 100 + '%';
+      still.style.height = insetHeight / height * 100 + '%';
+      const word = element('p', 'shelf-word', words[i]);
+      word.setAttribute('aria-hidden', 'true');
+      target.append(lunchboxArt(cutout), still, word, element('span', 'shelf-year', scene.value));
       marked.push(remember(target, 'shelf-' + scene.value));
-      target.addEventListener('click', () => openScene(scenes, i, year => marked[year]()));
+      target.addEventListener('click', () => {
+        openScene(scenes, i, year => marked[year]());
+        document.getElementById('object-scene')?.addEventListener('close', complete, {once: true});
+      });
       bindPreview(target, scene);
       stage.append(target);
     });
+    // After all three containers have been opened, the copy rises above them one line at a time.
+    const targets = [...stage.querySelectorAll('.shelf-object')];
+    function complete(instant) {
+      if (stage.classList.contains('is-complete') || !targets.every(t => t.classList.contains('is-seen'))) return;
+      stage.classList.toggle('is-instant', instant === true);
+      stage.classList.add('is-complete');
+    }
+    complete(true);
   }
 
   const memory = document.querySelector('.story-content #cl-memory');
@@ -270,6 +336,7 @@
     const mark = remember(drop, 'memory-drop');
     drop.addEventListener('click', mark);
     trigger.addEventListener('click', mark);
+    carry(drop);
   }
 
   const journey = document.querySelector('.story-content #tumgo-journey');
