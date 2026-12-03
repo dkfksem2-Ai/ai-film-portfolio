@@ -366,3 +366,27 @@
   }
   sync();
 })();
+
+// 10차: 첫 화면은 제목만. 작품 네 편은 다음 화면에서 보일 때 차례로 올라온다.
+(() => {
+  'use strict';
+  if (document.documentElement.classList.contains('story-document')) return;
+  const works = document.getElementById('hx-works');
+  const cue = document.querySelector('.hx-cue');
+  if (!works) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const reveal = () => works.classList.add('is-in');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      reveal();
+      io.disconnect();
+    }, {rootMargin: '0px 0px -18% 0px'});
+    io.observe(works);
+  } else reveal();
+  cue?.addEventListener('click', e => {
+    e.preventDefault();
+    works.scrollIntoView({behavior: reduce.matches ? 'instant' : 'smooth', block: 'start'});
+    reveal();
+  });
+})();

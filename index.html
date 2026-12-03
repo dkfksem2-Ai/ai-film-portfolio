@@ -39,15 +39,15 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=14"/>
 
 
-<link rel="stylesheet" href="home-structure.css?v=3"/>
-<link rel="stylesheet" href="home-about.css?v=7"/>
+<link rel="stylesheet" href="home-structure.css?v=4"/>
+<link rel="stylesheet" href="home-about.css?v=8"/>
 <script defer src="home-about.js?v=7"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=7"/>
 <link rel="stylesheet" href="team-workflow.css"/>
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
-<script defer src="home-structure.js?v=8"></script>
+<script defer src="home-structure.js?v=9"></script>
 <script defer src="scene-board.js?v=7"></script>
 <script defer src="team-workflow.js?v=2"></script>
 <script defer src="presentation-viewer.js?v=9"></script>
@@ -115,8 +115,13 @@
 <div class="cl-hero-in">
 <h1 class="cl-hero-title" id="portfolio-title"><span class="row h-a"><span>담아 둔 마음<i class="cl-it">그리고</i></span></span><span class="row r2 h-b"><span>되찾은 시간</span></span></h1>
 <p class="hx-who"><b>정재환</b><span>3D 라이팅·렌더링·합성 11년 · AI 광고 필름</span></p>
-<p class="cl-hero-lede">11년 동안 3D 애니메이션의 라이팅·렌더링·합성을 맡아 왔고, 그 기준으로 AI 광고 두 편을 혼자, 팀 프로젝트 한 편을 총괄 감독으로 만들었습니다.</p>
+<a class="hx-cue" href="#hx-works"><span>작품 네 편</span><i aria-hidden="true"></i></a>
 </div>
+<div class="hx-works" id="hx-works">
+<header class="hx-works-head">
+<p class="hx-works-k"><span lang="en">Works</span><b>04</b></p>
+<p class="cl-hero-lede">11년 동안 3D 애니메이션의 라이팅·렌더링·합성을 맡아 왔고, 그 기준으로 AI 광고 두 편을 혼자, 팀 프로젝트 한 편을 총괄 감독으로 만들었습니다.</p>
+</header>
 <ul class="hx-films" aria-label="작품 네 편">
 <li class="hx-film hx-film--reel">
   <span class="hx-thumb" aria-hidden="true"><img src="assets/v109/thumb-reel.webp" alt="" width="720" height="405" decoding="async"/></span>
@@ -131,6 +136,7 @@
 <div class="hx-actions">
 <button class="hx-play" id="hx-play" type="button" aria-haspopup="dialog" data-story="game">게임 시작하기</button>
 
+</div>
 </div>
 </div>
 <div class="hx-bar" id="hx-bar" hidden>
@@ -166,16 +172,19 @@
 <section id="about" class="home-contact" aria-labelledby="about-title">
   <div class="home-inner about-editorial">
     <header class="about-opening">
-      <h2 id="about-title">
-        <span class="about-accessible">광고 MOV부터 HTML까지, 혼자, AI로 만들었습니다.</span>
-        <span class="about-range" aria-hidden="true">
-          <span class="about-in"><em>IN</em> 광고 MOV</span>
-          <span class="about-rule"></span>
-          <span class="about-out"><em>OUT</em> HTML</span>
-        </span>
-        <span class="about-words" aria-hidden="true"><strong>혼자,</strong><b>AI로.</b></span>
-      </h2>
-      <p class="about-bridge">11년 8개월 동안 라이팅·렌더링·합성과 최종 검수를 맡아 온 기준으로, AI가 만든 장면도 컷 사이 색, 화면 연결, 손·물체 오류를 검수해 마감했습니다.</p>
+      <p class="about-kicker"><span lang="en">About</span><b>정재환</b></p>
+      <div class="about-head">
+        <h2 id="about-title">
+          <span class="about-accessible">광고 MOV부터 HTML까지, 혼자, AI로 만들었습니다.</span>
+          <span class="about-words" aria-hidden="true"><strong>혼자,</strong><b>AI로.</b></span>
+        </h2>
+        <p class="about-bridge">11년 8개월 동안 라이팅·렌더링·합성과 최종 검수를 맡아 온 기준으로, AI가 만든 장면도 컷 사이 색, 화면 연결, 손·물체 오류를 검수해 마감했습니다.</p>
+      </div>
+      <div class="about-range" aria-hidden="true">
+        <span class="about-in"><em>IN</em> 광고 MOV</span>
+        <span class="about-rule"></span>
+        <span class="about-out"><em>OUT</em> HTML</span>
+      </div>
     </header>
     <footer class="about-footer">
       <div class="contact-bio">
