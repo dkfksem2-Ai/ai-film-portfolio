@@ -2164,7 +2164,8 @@ void main(){
    // backwards, including between bounces, never resets a card's position or tilt.
    const duration=6500, sweep=6000, frames=390, dt=duration/frames/1000;
    const distance=FIRST+STEP*figs.length+260;
-   const controls=[mem.querySelector('#memory-drop'),mem.querySelector('#memory-drop-cta')];
+   // The CTA toggles play/rewind; the lunchbox only ever plays forward when it is dropped.
+   const lunchbox=mem.querySelector('#memory-drop'), controls=[mem.querySelector('#memory-drop-cta')];
    const tracks=[];
    let position=0, direction=0, previousTime=null, playerFrame=0;
    function cordTiming(down){
@@ -2227,7 +2228,18 @@ void main(){
     previousTime=now;stateLabel();
     if(direction&&!playerFrame)playerFrame=requestAnimationFrame(tick);
    }
+   function forward(){
+    if(direction>0||position===duration)return;
+    const now=performance.now();
+    if(direction)advance(now);
+    direction=1;
+    if(reduce.matches){render(duration);direction=0}
+    previousTime=now;stateLabel();
+    if(direction&&!playerFrame)playerFrame=requestAnimationFrame(tick);
+   }
    controls.forEach(button=>button.addEventListener('click',toggle));
+   lunchbox?.addEventListener('memory-drop-release',forward);
+   lunchbox?.addEventListener('click',e=>{if(!e.detail)forward()});
    reduce.addEventListener('change',()=>{
     if(reduce.matches&&direction){
      cancelAnimationFrame(playerFrame);playerFrame=0;

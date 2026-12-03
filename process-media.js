@@ -1,31 +1,37 @@
 (() => {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const hover = matchMedia('(hover: hover) and (pointer: fine)');
 
-  // Work-screen recordings: stopped on their poster until the mouse is over them (or they get keyboard focus).
-  // Touch screens play/pause on tap. With reduced motion, native controls replace the hover play.
-  document.querySelectorAll('video[data-hover-play]').forEach(video => {
-    const figure = video.closest('figure');
-    video.muted = true;
-    const play = () => { if (!reduced.matches) video.play().catch(() => {}); };
-    const stop = () => { video.pause(); };
-    const sync = () => { video.controls = reduced.matches; };
-    video.addEventListener('play', () => figure?.classList.add('is-playing'));
-    video.addEventListener('pause', () => figure?.classList.remove('is-playing'));
-    video.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') play(); });
-    video.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') stop(); });
-    video.addEventListener('focus', () => { if (video.matches(':focus-visible')) play(); });
-    video.addEventListener('blur', stop);
-    video.addEventListener('click', e => {
-      if (reduced.matches || hover.matches) return;
-      e.preventDefault();
-      if (video.paused) play(); else stop();
-    });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  // Work-screen recordings loop silently while on screen and pause when scrolled away.
+  // With reduced motion they do not autoplay; native controls are shown instead.
+  const videos = [...document.querySelectorAll('video[data-visible-play]')];
+  if (videos.length) {
+    const visible = new Set();
+    const sync = () => {
+      for (const video of videos) {
+        video.controls = reduced.matches;
+        if (reduced.matches || document.hidden || !visible.has(video)) {
+          if (!reduced.matches) video.pause();
+          continue;
+        }
+        video.play().catch(() => {});
+      }
+    };
+    videos.forEach(video => { video.muted = true; });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        sync();
+      }, {threshold: .25});
+      videos.forEach(video => io.observe(video));
+    } else videos.forEach(video => visible.add(video));
+    document.addEventListener('visibilitychange', sync);
     reduced.addEventListener('change', sync);
     sync();
-  });
+  }
 
   // Three-stage compare (AI original | erase | replace): drag either seam, or the stage to move the nearest seam.
   document.querySelectorAll('.pr-tri').forEach(box => {

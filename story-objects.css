@@ -231,6 +231,7 @@
 }
 
 /* 8차: 반찬통을 눌러 들고 다니기 */
+.story-document #cl-memory[data-click-story] .memory-drop { cursor: grab; user-select: none; -webkit-user-select: none; }
 .story-document #cl-memory[data-click-story] .memory-drop.is-carried { z-index: 30; cursor: grabbing; }
 .memory-drop.is-carried .aura-art { translate: 0 -6px; scale: 1.06; transition: none; }
 
@@ -242,7 +243,7 @@
   position: absolute; object-fit: cover; border-radius: 6px; opacity: 0; pointer-events: none;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), 0 0 0 1px rgb(255 255 255 / .18); transition: opacity .5s ease;
 }
-.shelf-object.is-seen .shelf-scene { opacity: .94; }
+.shelf-object.is-opened .shelf-scene { opacity: .94; }
 .shelf-word {
   position: absolute; left: 50%; bottom: calc(100% + .35em); margin: 0; white-space: nowrap; pointer-events: none;
   translate: -50% 16px; opacity: 0; color: #fff3d6; text-shadow: 0 2px 16px rgb(0 0 0 / .5);
@@ -252,7 +253,6 @@
 .shelf-stage.is-complete .shelf-word { opacity: 1; translate: -50% 0; }
 .shelf-object[data-year="2007"] .shelf-word { transition-delay: .45s; }
 .shelf-object[data-year="2026"] .shelf-word { transition-delay: .9s; }
-.shelf-stage.is-instant :is(.shelf-word,.shelf-shade,.shelf-scene) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .shelf-word { translate: -50% 0; transition: opacity .3s ease; }
   .shelf-object[data-year] .shelf-word { transition-delay: 0s; }

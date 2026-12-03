@@ -56,48 +56,72 @@
     return mark;
   }
 
-  // Click the hero lunchbox with a mouse to pick it up: it follows the pointer until the next click (or Esc).
+  // Press on the hero lunchbox to grab it: it follows the mouse while the button is held and drops back when released.
+  // Releasing (or a tap / Enter) tells app.js to play the photo cards forward.
   function carry(node) {
-    let held = false, raf = 0, x = 0, y = 0, px = 0, py = 0;
+    let held = false, id = null, raf = 0, x = 0, y = 0, px = 0, py = 0, fall = null;
     const origin = () => {
       const r = node.getBoundingClientRect();
       return {x: r.left + r.width / 2 - x, y: r.top + r.height / 2 - y};
     };
+    const paint = () => { node.style.translate = x || y ? x.toFixed(1) + 'px ' + y.toFixed(1) + 'px' : ''; };
     function tick() {
       raf = 0;
+      if (!held) return;
       const o = origin();
-      const gx = held ? px - o.x : 0, gy = held ? py - o.y : 0;
-      const k = motion.matches ? 1 : .2;
-      x += (gx - x) * k;
-      y += (gy - y) * k;
-      const settled = Math.abs(gx - x) < .4 && Math.abs(gy - y) < .4;
-      if (settled) { x = gx; y = gy; }
-      node.style.translate = x || y ? x.toFixed(1) + 'px ' + y.toFixed(1) + 'px' : '';
-      if (!settled) raf = requestAnimationFrame(tick);
-      else if (!held) node.classList.remove('is-carried');
+      const k = motion.matches ? 1 : .32;
+      x += (px - o.x - x) * k;
+      y += (py - o.y - y) * k;
+      paint();
+      if (Math.abs(px - o.x - x) > .4 || Math.abs(py - o.y - y) > .4) raf = requestAnimationFrame(tick);
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    function release() {
+    function drop() {
       if (!held) return;
       held = false;
-      schedule();
+      if (id !== null && node.hasPointerCapture?.(id)) node.releasePointerCapture(id);
+      id = null;
+      node.classList.remove('is-carried');
+      const from = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
+      x = y = 0;
+      paint();
+      if (!motion.matches && from !== '0.0px 0.0px') {
+        fall?.cancel();
+        // Falls back with gravity, then a small bounce on landing.
+        fall = node.animate([
+          {translate: from, easing: 'cubic-bezier(.55,0,.85,.4)'},
+          {translate: '0 0', offset: .72, easing: 'cubic-bezier(.2,.7,.4,1)'},
+          {translate: '0 -10px', offset: .86, easing: 'cubic-bezier(.6,0,.8,.4)'},
+          {translate: '0 0'}
+        ], {duration: 620});
+      }
+      node.dispatchEvent(new CustomEvent('memory-drop-release'));
     }
-    node.addEventListener('click', e => {
-      if (!e.detail || e.pointerType === 'touch' || !matchMedia('(any-hover: hover)').matches) return;
-      if (held) { release(); return; }
+    node.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      if (e.pointerType !== 'mouse') return;
+      e.preventDefault();
+      fall?.cancel();
       held = true;
+      id = e.pointerId;
+      node.setPointerCapture(id);
       px = e.clientX; py = e.clientY;
       node.classList.add('is-carried');
       schedule();
     });
-    window.addEventListener('pointermove', e => {
-      if (!held || e.pointerType !== 'mouse') return;
+    node.addEventListener('pointermove', e => {
+      if (!held || e.pointerId !== id) return;
       px = e.clientX; py = e.clientY;
       schedule();
     });
-    window.addEventListener('scroll', () => { if (held || x || y) schedule(); }, {passive: true});
-    window.addEventListener('keydown', e => { if (e.key === 'Escape' && held) { e.stopPropagation(); release(); } }, true);
-    window.addEventListener('blur', release);
+    node.addEventListener('pointerup', e => {
+      if (held) drop();
+      else if (e.pointerType !== 'mouse') node.dispatchEvent(new CustomEvent('memory-drop-release'));
+    });
+    node.addEventListener('pointercancel', drop);
+    node.addEventListener('lostpointercapture', drop);
+    window.addEventListener('scroll', () => { if (held) schedule(); }, {passive: true});
+    window.addEventListener('blur', drop);
   }
 
   const homeObjects = new Map();
@@ -277,6 +301,7 @@
     }));
     dotButtons.forEach((target, i) => target.addEventListener('click', () => openScene(dots, i)));
     const bindPreview = shelfPreview();
+    const targets = [];
     scenes.forEach((scene, i) => {
       const target = button('shelf-object aura-object', scene.value + '년 장면 크게 열기');
       target.dataset.year = scene.value;
@@ -306,20 +331,19 @@
       target.append(lunchboxArt(cutout), still, word, element('span', 'shelf-year', scene.value));
       marked.push(remember(target, 'shelf-' + scene.value));
       target.addEventListener('click', () => {
-        openScene(scenes, i, year => marked[year]());
+        // Only scenes opened on this visit fill their container; nothing is restored from earlier visits.
+        openScene(scenes, i, index => { marked[index](); targets[index]?.classList.add('is-opened'); });
         document.getElementById('object-scene')?.addEventListener('close', complete, {once: true});
       });
       bindPreview(target, scene);
       stage.append(target);
+      targets.push(target);
     });
-    // After all three containers have been opened, the copy rises above them one line at a time.
-    const targets = [...stage.querySelectorAll('.shelf-object')];
-    function complete(instant) {
-      if (stage.classList.contains('is-complete') || !targets.every(t => t.classList.contains('is-seen'))) return;
-      stage.classList.toggle('is-instant', instant === true);
+    // After all three containers have been opened on this visit, the copy rises above them one line at a time.
+    function complete() {
+      if (stage.classList.contains('is-complete') || !targets.every(t => t.classList.contains('is-opened'))) return;
       stage.classList.add('is-complete');
     }
-    complete(true);
   }
 
   const memory = document.querySelector('.story-content #cl-memory');
@@ -327,7 +351,7 @@
   if (memory && shelf) {
     memory.dataset.clickStory = '';
     setupShelf(shelf);
-    const drop = button('memory-drop aura-object', '반찬통의 왕복 · 사진 카드 연출 재생 또는 되감기');
+    const drop = button('memory-drop aura-object', '반찬통 잡기. 놓으면 사진 카드가 떨어집니다');
     drop.id = 'memory-drop';
     const img = picture(lunchbox);
     drop.append(lunchboxArt(img));

@@ -2,7 +2,7 @@
   'use strict';
 
   const work = document.documentElement.dataset.work;
-  if (work !== 'memory' && work !== 'team') return;
+  if (!['memory', 'tumgo', 'team'].includes(work)) return;
   const footer = document.querySelector('.story-footer');
   if (!footer) return;
 
@@ -15,6 +15,16 @@
         '거품이 터지고 현실이 된다', '현실', '엔드카드', '화면 위의 글자', '대사와 소리', '만드는 방식', '마무리'],
       shortcut: {page: 12, label: 'AI로 만든 것 / 손으로 한 것 → 12쪽'},
       thumbsLabel: '제작 기준서 쪽 선택'
+    },
+    tumgo: {
+      title: '틈GO · 60초 광고 기획서 (최종 영상 기준)',
+      pdf: 'assets/docs/jeong-jaehwan-tumgo-storyboard.pdf',
+      folder: 'assets/v1208/pdf/tumgo/',
+      pages: ['표지', '목차', '홍보 대상 개요', '대표 사용자 · 김현우', '현우의 하루와 해결되지 않는 것', '불만이 해소되는 지점',
+        '9 시퀀스 · 37컷 · 61.9초', 'CUT 01–04', 'CUT 05–08', 'CUT 09–12', 'CUT 13–16', 'CUT 17–20', 'CUT 21–24',
+        'CUT 25–28', 'CUT 29–32', 'CUT 33–36', 'CUT 37 · 엔드카드', '1인칭 회상 내레이션 설계', '생성 · 편집 · 후반 파이프라인'],
+      shortcut: {page: 8, label: '컷별 스토리보드 → 8쪽'},
+      thumbsLabel: '기획서 쪽 선택'
     },
     team: {
       title: '팀 기획서 · Meta Quest 3·3S 콘셉트 광고',
