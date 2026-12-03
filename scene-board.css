@@ -104,3 +104,5 @@ html:has(.board-detail[open]) { overflow: hidden; }
   .scene-board:not(.is-list) .scene-tile-label { min-height: 44px; align-content: center; }
   .scene-board:not(.is-list) .scene-tile-role { flex-basis: 100%; font-size: 11px; }
 }
+
+.scene-board-count { font-size: .5em; font-weight: 400; color: rgb(236 232 223 / .62); letter-spacing: 0; white-space: nowrap; }

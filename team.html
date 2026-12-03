@@ -203,15 +203,29 @@ main{position:relative}
 .cam-flash .lab{color:var(--ink);font-size:13px;background:rgba(0,0,0,.55);padding:8px 14px}
 @keyframes flash{0%{opacity:1}12%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .hero-ui{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--hud) + 30px);z-index:5;display:flex;gap:26px;align-items:center;white-space:nowrap}
-.hero-ui .lab span+span::before{content:"/";margin:0 12px;color:var(--faint)}
-.hero-ui button.lab{border-bottom:1px solid var(--faint);padding-bottom:2px;color:var(--dim)}
-.hero-ui button.lab:hover{color:var(--ink)}
+/* 7차: 조작 안내 바 — 반투명 패널, 아이콘 + 굵은 조작 이름, 세로 구분선, 효과 스위치 */
+.hero-ui{gap:0;padding:7px 8px 7px 16px;border:1px solid rgba(112,216,221,.26);border-radius:999px;background:rgb(0 0 0 / .75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.hero-ui .lab{display:flex;align-items:center;color:var(--dim);text-transform:none;letter-spacing:.01em;font-size:13px;font-weight:400}
+.hero-ui .hint-item{display:inline-flex;align-items:center;gap:7px}
+.hero-ui .hint-item b{font-weight:700;color:var(--ink)}
+.hero-ui .hint-item svg{flex:none;width:16px;height:16px;color:#8fe0e4}
+.hero-ui .hint-item+.hint-item::before,.hero-ui .fx-switch::before{content:"";display:block;width:1px;height:14px;margin:0 14px;background:rgba(112,216,221,.35)}
+.hero-ui .fx-switch{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 6px 0 0;border:0;background:none;color:var(--ink);font:600 13px/1 var(--ui);cursor:pointer}
+.fx-switch .fx-track{position:relative;width:34px;height:20px;border-radius:999px;border:1px solid rgba(112,216,221,.55);background:rgba(112,216,221,.28);transition:background-color .2s ease,border-color .2s ease}
+.fx-switch .fx-knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#dff9fa;transform:translateX(14px);transition:transform .2s ease}
+.fx-switch .fx-state{min-width:1.6em;font-weight:500;color:#a4e5e5}
+.fx-switch[aria-checked="false"] .fx-track{background:rgba(236,228,212,.08);border-color:rgba(236,228,212,.36)}
+.fx-switch[aria-checked="false"] .fx-knob{transform:none;background:rgba(236,228,212,.66)}
+.fx-switch[aria-checked="false"] .fx-state{color:var(--dim)}
+.fx-switch:hover .fx-track{border-color:#8fe0e4}
+.fx-switch:focus-visible{outline:2px solid #8fe0e4;outline-offset:3px;border-radius:999px}
+@media (prefers-reduced-motion: reduce){.fx-switch .fx-track,.fx-switch .fx-knob{transition:none}}
 @media (max-width: 900px){
   .hero-copy{bottom:auto;top:calc(var(--hud) + 60px)}
   .cams{right:var(--pad);bottom:calc(var(--hud) + 66px);grid-template-columns:minmax(104px,1fr)}
   .cams button{padding:10px 9px 12px}.cams button b{font-size:12px;word-break:keep-all}
   .cams button .lab{font-size:10px;letter-spacing:.06em;white-space:nowrap}
-  .hero-ui{bottom:calc(var(--hud) + 26px);gap:16px}
+  .hero-ui{bottom:calc(var(--hud) + 12px);gap:0;padding:5px 6px 5px 13px}
   .hero-ui .lab span:not(.hold-hint),.hero-ui .lab .hold-hint::before{display:none}
   .lens-note{top:clamp(calc(var(--hud) + 42px),calc(var(--lens-y,40%) + 76px),calc(100% - var(--hud) - 350px));padding:9px 12px;font-size:14px}
   .logline{font-size:17px}
@@ -775,6 +789,13 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 .foot .team-pill:is(:hover,:focus-visible) { background: #b9eff4; color: #0a1e25; }
 @media(max-width:900px) { .hud .hud-pct { right: 0; left: 0; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; } }
 @media(prefers-reduced-motion:reduce) { .cast .cp-sheet { transition: none; } }
+/* 7차: 06 제목 — 'Meta Quest 3 & 3S'만 크게 한 줄, 기획서 단추 */
+#h-why .why-k{white-space:nowrap;font-size:min(1em,calc((100vw - 2 * var(--pad)) / 8.4))}
+#h-why .why-s{font-size:.5em;letter-spacing:-.01em}
+.why-deck{display:inline-flex;align-items:center;gap:8px;height:46px;margin:20px 0 4px;padding:0 20px;border:1px solid color-mix(in srgb,#70d8dd 60%,transparent);border-radius:999px;background:#10252a;color:#a4e5e5;text-decoration:none;font:600 15px/1.12 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:0}
+.why-deck small{font-size:13px;font-weight:500;opacity:.7}
+.why-deck:is(:hover,:focus-visible){background:color-mix(in srgb,#10252a 85%,#70d8dd);box-shadow:0 0 14px color-mix(in srgb,#70d8dd 32%,transparent)}
+.why-deck:focus-visible{outline:2px solid #8fe0e4;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -842,7 +863,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
         <p class="en hero-en">The Last Playtime — an unofficial Meta Quest 3 · 3S concept film</p>
       </div>
       <div class="cams" id="cams" role="group" aria-label="감시 카메라 고르기"></div>
-      <div class="hero-ui"><p class="lab" id="t-hint"></p><button type="button" class="lab" id="fx-toggle" aria-pressed="true">효과 끄기</button></div>
+      <div class="hero-ui"><p class="lab" id="t-hint"></p><button type="button" class="fx-switch" id="fx-toggle" role="switch" aria-checked="true"><span class="fx-label">효과</span><span class="fx-track" aria-hidden="true"><span class="fx-knob"></span></span><span class="fx-state" aria-hidden="true">켬</span></button></div>
     </div>
   </section>
 
@@ -872,6 +893,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
     <div class="wrap">
       <p class="lab f-head"><span><span class="dot"></span>06 · 기획 자료</span><span id="why-cap" style="color:var(--faint)"></span></p>
       <h2 class="hg l" id="h-why"></h2><p class="en">Why Meta Quest 3 &amp; 3S</p>
+      <a class="why-deck" href="assets/docs/jeong-jaehwan-team-quest-plan.pdf" target="_blank" rel="noopener"><span>↗ 팀 기획서 PDF</span><small>· 23쪽</small></a>
       <p class="lead" id="why-lead"></p>
       <div id="why-rows"></div>
       <p class="lab src">근거: 팀 기획안 수정반영(11/27) · 노션 페르소나 · 반납 안내 데스크 작업 기록(11/25)</p>
@@ -978,7 +1000,13 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  titleEl.querySelector('.l1').textContent=TT[0]||''; titleEl.querySelector('.l2').textContent=TT[1]||''; titleEl.setAttribute('aria-label',TT.join(' '));
  subEl.textContent=D.subtitle||'';
  $('t-note').textContent=D.notice||'';
- $('t-hint').innerHTML=(mqTouch.matches?(D.hintTouch||[]):(D.hint||[])).map((h,i)=>`<span${i===1?' class="hold-hint"':''}>${esc(h)}</span>`).join('');
+ const hintIcon=t=>{const svg=d=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+   if(/마우스/.test(t)) return svg('<rect x="4.2" y="1.8" width="7.6" height="12.4" rx="3.8"/><path d="M8 4.2v2.4"/>');
+   if(/누르/.test(t)) return svg('<circle cx="8" cy="8" r="2.4"/><circle cx="8" cy="8" r="5.6" stroke-dasharray="2.2 2.2"/>');
+   if(/1.3/.test(t)) return svg('<rect x="1.8" y="4.6" width="9" height="7.2" rx="1.4"/><path d="M10.8 7.2l3.4-2v6.2l-3.4-2"/>');
+   return svg('<path d="M2.4 6.2h3.4l6.6-3.4v10.4l-6.6-3.4H2.4z"/>'); };
+ $('t-hint').innerHTML=(mqTouch.matches?(D.hintTouch||[]):(D.hint||[])).map((h,i)=>{const [k,d]=h.split(' · ');
+   return `<span class="hint-item${i===1?' hold-hint':''}">${hintIcon(h)}${d===undefined?esc(k):`<b>${esc(k)}</b> ${esc(d)}`}</span>`;}).join('');
  // 로그라인: 한 글자씩 찍히고, ‘진짜 공포였다.’만 빨갛게 떨린다
  const LL=$('t-logline'), LT=D.logline||'', hotAt=has(D.loglineHot)?LT.indexOf(D.loglineHot):-1;
  LL.removeAttribute('aria-label');
@@ -1087,7 +1115,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  function setEffects(on){
    fxOn=on; endHold();
    hero.classList.toggle('fx-off',!on);document.body.classList.toggle('hero-fx-off',!on);
-   fxToggle.textContent=on?'효과 끄기':'효과 켜기';fxToggle.setAttribute('aria-pressed',String(on));
+   fxToggle.setAttribute('aria-checked',String(on));fxToggle.querySelector('.fx-state').textContent=on?'켬':'끔';
    camsEl.classList.toggle('paused',!on);
    if(!on){toStatic();motes?.stop();return;}
    if(!motes&&!saveData&&window.MotesFX){
@@ -1297,7 +1325,9 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
  // ---------- 06 왜 Meta Quest 3 & 3S ----------
  const W=D.why;
- if(W){ $('h-why').textContent=W.title; $('why-lead').textContent=W.lead||''; if(W.bg){ $('why-bg').innerHTML=pic(W.bg,'','100vw'); $('why-cap').textContent=W.bg.label||''; }
+ if(W){ const key='Meta Quest 3 & 3S', at=W.title.indexOf(key);
+   if(at<0) $('h-why').textContent=W.title;
+   else $('h-why').innerHTML=`${at?`<span class="why-s">${esc(W.title.slice(0,at).trim())}</span> `:''}<span class="why-k">${esc(key)}</span>${at+key.length<W.title.length?`<span class="why-s">${esc(W.title.slice(at+key.length))}</span>`:''}`; $('why-lead').textContent=W.lead||''; if(W.bg){ $('why-bg').innerHTML=pic(W.bg,'','100vw'); $('why-cap').textContent=W.bg.label||''; }
    $('why-rows').innerHTML=`<div class="why-grid">${(W.items||[]).map(it=>`<div class="wcell kin zmr"><span class="no">${esc(it.no)}</span><h3 class="hg s">${esc(it.title)}</h3><p class="txt">${esc(it.text)}</p></div>`).join('')}</div>`; }
 
  // ---------- 07 팀원 ----------

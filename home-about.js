@@ -6,20 +6,71 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const intro = about.querySelector('.about-opening');
+  // Timecode block: IN scrambles into place → gold rule draws → OUT scrambles → "AI로." appears. Plays once.
+  const pool = '0123456789:';
+  function prepare(line) {
+    const final = line.textContent;
+    const lead = line.querySelector('em')?.textContent.length || 0;
+    line.dataset.text = final;
+    line.textContent = '';
+    const spans = [...final].map((c, i) => {
+      const span = document.createElement('span');
+      span.className = 'tc-ch' + (i < lead ? ' tc-em' : '');
+      span.textContent = c === ' ' ? '\u00a0' : c;
+      line.append(span);
+      return span;
+    });
+    spans.forEach(span => { span.style.minWidth = span.getBoundingClientRect().width + 'px'; });
+    return spans;
+  }
+  function scramble(line, spans, done) {
+    const final = line.dataset.text, start = performance.now() + 160;
+    line.classList.add('is-scrambling');
+    let timer = 0;
+    const step = () => {
+      const fixed = Math.max(0, Math.min(final.length, Math.floor((performance.now() - start) / 40)));
+      spans.forEach((span, i) => {
+        if (final[i] === ' ') return;
+        const settled = i < fixed;
+        span.textContent = settled ? final[i] : pool[Math.random() * pool.length | 0];
+        span.classList.toggle('is-fixed', settled);
+      });
+      if (fixed < final.length) return false;
+      clearInterval(timer);
+      line.classList.remove('is-scrambling');
+      done();
+      return true;
+    };
+    if (!step()) timer = setInterval(step, 30);
+  }
   if (!motion.matches && 'IntersectionObserver' in window) {
     intro.classList.add('await-reveal');
-    const io = new IntersectionObserver(entries => {
+    const inLine = intro.querySelector('.about-in');
+    const outLine = intro.querySelector('.about-out');
+    const rule = intro.querySelector('.about-rule');
+    const words = intro.querySelector('.about-words b');
+    const finish = () => intro.classList.remove('await-reveal', 'tc-play', 'tc-rule', 'tc-out', 'tc-words');
+    const io = new IntersectionObserver(async entries => {
       if (!entries[0].isIntersecting) return;
-      intro.classList.remove('await-reveal');
-      intro.classList.add('is-entering');
-      intro.querySelector('.about-words b').addEventListener('animationend', () => {
-        intro.classList.remove('is-entering');
-      }, {once: true});
       io.disconnect();
+      await document.fonts.ready;
+      const inSpans = prepare(inLine), outSpans = prepare(outLine);
+      intro.classList.add('tc-play');
+      intro.classList.remove('await-reveal');
+      scramble(inLine, inSpans, () => {
+        rule.addEventListener('animationend', () => {
+          intro.classList.add('tc-out');
+          scramble(outLine, outSpans, () => {
+            words.addEventListener('animationend', finish, {once: true});
+            intro.classList.add('tc-words');
+          });
+        }, {once: true});
+        intro.classList.add('tc-rule');
+      });
     });
     io.observe(intro);
     motion.addEventListener('change', () => {
-      if (motion.matches) { intro.classList.remove('await-reveal','is-entering'); io.disconnect(); }
+      if (motion.matches) { io.disconnect(); finish(); }
     });
   }
 
@@ -32,36 +83,6 @@
   const track = marquee.firstElementChild;
   track.append(track.firstElementChild.cloneNode(true));
   marquee.classList.add('is-ready');
-
-  const list = about.querySelector('.about-links');
-  const preview = document.createElement('img');
-  preview.className = 'about-poster';
-  preview.alt = '';
-  preview.hidden = true;
-  preview.setAttribute('aria-hidden','true');
-  document.body.append(preview);
-  const hidePreview = () => { preview.hidden = true; };
-  list.addEventListener('pointermove', event => {
-    const link = event.target.closest('a[data-poster]');
-    if (!link || event.pointerType === 'touch' || !mouse.matches || motion.matches) {
-      hidePreview();
-      return;
-    }
-    if (preview.getAttribute('src') !== link.dataset.poster) preview.src = link.dataset.poster;
-    preview.hidden = false;
-    const width = preview.offsetWidth, height = preview.offsetHeight;
-    const x = event.clientX + 18 + width < innerWidth ? event.clientX + 18 : event.clientX - width - 18;
-    const y = event.clientY + 18 + height < innerHeight ? event.clientY + 18 : event.clientY - height - 18;
-    preview.style.left = Math.max(4,x) + 'px';
-    preview.style.top = Math.max(4,y) + 'px';
-  });
-  list.addEventListener('pointerleave',hidePreview);
-  list.addEventListener('pointerdown',hidePreview);
-  addEventListener('blur',hidePreview);
-  document.addEventListener('scroll', () => {
-    if (!list.matches(':hover')) hidePreview();
-  },{passive:true});
-  motion.addEventListener('change',hidePreview);
 
   const copy = about.querySelector('#copy-mail');
   const resetCopyPosition = () => { copy.style.translate = ''; };

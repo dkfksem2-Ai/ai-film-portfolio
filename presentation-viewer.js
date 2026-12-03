@@ -13,9 +13,23 @@
       folder: 'assets/v1204/pdf/bancheon/',
       pages: ['반찬통의 왕복', '기획 의도', '열여덟 컷, 세 시대', '기억', '도트가 3D로 자란다', '성장',
         '거품이 터지고 현실이 된다', '현실', '엔드카드', '화면 위의 글자', '대사와 소리', '만드는 방식', '마무리'],
-      shortcut: {page: 12, label: 'AI로 만든 것 / 손으로 한 것 → 12쪽'}
+      shortcut: {page: 12, label: 'AI로 만든 것 / 손으로 한 것 → 12쪽'},
+      thumbsLabel: '제작 기준서 쪽 선택'
     },
-    team: null
+    team: {
+      title: '팀 기획서 · Meta Quest 3·3S 콘셉트 광고',
+      pdf: 'assets/docs/jeong-jaehwan-team-quest-plan.pdf',
+      folder: 'assets/v1207/pdf/team/',
+      pages: ['표지', '한 장으로 보는 기획', '친구와 주말에 찾아가는 공포 체험', '반전 한 번으로 남기는 세 가지',
+        '공포에서 현실로, 네 박자', '불이 세 번 깜박이는 동안', '본편 상영', '밟는 순간 시작되는 게임',
+        '또 밟은 트랩, 닫히는 철창', '콘티대로, 세 번의 점멸', '떨어지고, 달리고, 다시 만난다',
+        '발목을 잡는 손, 발밑에서 변하는 그림자', 'GAME OVER는 어디에 떠 있었을까?', '도윤의 한 걸음으로 두 공간을 잇다',
+        '반납하는 손에서 두 모델의 얼굴로', '출구에는 누가 남았을까?', '원 기획과 최종 영상, 달라진 점',
+        '선생님 피드백 뒤, 93초로 다시 편집하다', '어깨 위의 손, 어디서부터 보여줄까?', '효과가 멈췄을 때 한 문장이 읽히도록',
+        '같은 사람, 같은 공간, 같은 제품', '도윤이 문양을 밟자 문이 닫힌다', '화면 속으로 한 걸음'],
+      shortcut: {page: 13, label: '내가 맡은 엔딩 연출 → 13쪽'},
+      thumbsLabel: '기획서 쪽 선택'
+    }
   };
 
   const section = document.createElement('section');
@@ -32,10 +46,11 @@
     <header class="pv-head"><h2 id="presentation-title"></h2><a class="pv-source" target="_blank" rel="noopener">PDF 원본 열기 ↗</a></header>
     <button type="button" class="pv-page" aria-haspopup="dialog"><img width="1600" height="900" draggable="false"><span aria-hidden="true" class="pv-expand">⛶</span></button>
     <div class="pv-toolbar"><button type="button" class="pv-shortcut"></button><div class="pv-controls"></div></div>
-    <div class="pv-thumbs" role="group" aria-label="제작 기준서 쪽 선택"></div>
+    <div class="pv-thumbs" role="group"></div>
   </div>`;
   section.setAttribute('aria-labelledby','presentation-title');
   section.querySelector('h2').textContent = deck.title;
+  section.querySelector('.pv-thumbs').setAttribute('aria-label', deck.thumbsLabel);
   section.querySelector('.pv-source').href = deck.pdf;
   const openButton = section.querySelector('.pv-page');
   const pageImage = openButton.querySelector('img');
@@ -181,6 +196,18 @@
     lightbox.showModal();
   });
   window.addEventListener('pagehide', () => { lightbox?.remove(); }, {once:true});
+
+  // Links such as "기획서 19쪽 보기" scroll to this reader and open that page.
+  document.addEventListener('click', e => {
+    const link = e.target.closest?.('[data-pv-page]');
+    if (!link) return;
+    e.preventDefault();
+    const page = Math.min(count, Math.max(1, Number(link.dataset.pvPage) || 1));
+    if (!loaded) loadImages();
+    select(page);
+    section.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    openButton.focus({preventScroll: true});
+  });
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

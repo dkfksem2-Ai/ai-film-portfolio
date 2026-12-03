@@ -41,10 +41,11 @@
     process.querySelectorAll('[data-work]').forEach(el => {
       if (el.dataset.work !== work) el.remove();
     });
-    if (work === 'team') {
-      process.querySelectorAll('.pr-steps,.seam').forEach(el => el.remove());
-    }
+    if (work === 'team') process.querySelectorAll('.pr-steps').forEach(el => el.remove());
+    if (work === 'team' || work === 'reel') process.querySelectorAll('.seam').forEach(el => el.remove());
     if (!process.querySelector('.pr-case')) process.querySelector('.pr-sub')?.remove();
+    const notes = process.querySelector('.pr-notes');
+    if (notes && !notes.querySelector('.process-pill')) notes.remove();
     main.append(process);
   }
 
@@ -55,6 +56,7 @@
     main.replaceChildren();
     if (work === 'reel') {
       main.append(content(work));
+      mountCredits(work);
       document.addEventListener('DOMContentLoaded', () => {
         main.querySelector('video').src = window.PORTFOLIO_VIDEO_URLS.reel;
       }, {once: true});

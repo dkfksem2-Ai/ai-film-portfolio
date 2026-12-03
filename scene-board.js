@@ -108,7 +108,7 @@
 
   const root = node('section', 'scene-board');
   const heading = node('header', 'scene-board-head');
-  const title = node('h2', '', work === 'reel' ? '작품별 컷' : '장면 보드');
+  const title = node('h2', '', work === 'reel' ? '작품별 대표 컷' : '장면 보드');
   title.id = 'scene-board-title';
   root.setAttribute('aria-labelledby',title.id);
   const switcher = node('button', 'scene-board-switch', '목록으로 보기');
@@ -228,7 +228,8 @@
     el.setAttribute('aria-label',[item.label || item.title,item.number,item.time,'크게 보기'].filter(Boolean).join(' · '));
     el.setAttribute('aria-haspopup','dialog');
     el.dataset.cut = item.id || String(index+1);
-    if (work === 'reel' && items[index-1]?.title !== item.title) el.dataset.first = '';
+    // Start a new row per work only when a work has several cuts; one cut per work flows as a plain grid.
+    if (work === 'reel' && items[index-1]?.title !== item.title && items.some((other, i) => i !== index && other.title === item.title)) el.dataset.first = '';
     el.append(label,art);
     canvas.append(el);
     const tile = {el, item, video:item.clip ? art : null, x:0, y:0};
@@ -302,6 +303,8 @@
         if (!response.ok) throw Error('작품 목록');
         const {items:cuts} = await response.json();
         reelDetails(cuts);
+        const works = new Set(cuts.map(cut => cut.work)).size;
+        title.append(node('small', 'scene-board-count', ' · ' + works + '개 작품 · ' + cuts.length + '컷'));
         items = cuts.map(cut => ({
           id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초',
           label:[cut.work,cut.note].filter(Boolean).join(' · '),

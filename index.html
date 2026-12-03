@@ -40,18 +40,19 @@
 
 
 <link rel="stylesheet" href="home-structure.css?v=3"/>
-<link rel="stylesheet" href="home-about.css?v=5"/>
-<script defer src="home-about.js?v=3"></script>
+<link rel="stylesheet" href="home-about.css?v=7"/>
+<script defer src="home-about.js?v=7"></script>
 <link rel="stylesheet" href="story-objects.css?v=3"/>
-<link rel="stylesheet" href="process.css"/>
-<link rel="stylesheet" href="scene-board.css"/>
+<link rel="stylesheet" href="process.css?v=7"/>
+<link rel="stylesheet" href="scene-board.css?v=7"/>
 <link rel="stylesheet" href="team-workflow.css"/>
 <link rel="stylesheet" href="presentation-viewer.css"/>
-<script defer src="home-structure.js?v=5"></script>
-<script defer src="scene-board.js"></script>
+<script defer src="home-structure.js?v=7"></script>
+<script defer src="scene-board.js?v=7"></script>
 <script defer src="team-workflow.js"></script>
-<script defer src="presentation-viewer.js"></script>
-<script defer src="story-objects.js?v=3"></script>
+<script defer src="presentation-viewer.js?v=7"></script>
+<script defer src="story-objects.js?v=4"></script>
+<script defer src="process-media.js?v=7"></script>
 <script defer src="app.js?v=18"></script>
 
 
@@ -176,17 +177,6 @@
       </h2>
       <p class="about-bridge">11년 8개월 동안 라이팅·렌더링·합성과 최종 검수를 맡아 온 기준으로, AI가 만든 장면도 컷 사이 색, 화면 연결, 손·물체 오류를 검수해 마감했습니다.</p>
     </header>
-    <div class="about-marquee" aria-label="Lighting · Rendering · Compositing · AI Film · Final QC">
-      <div class="about-track" aria-hidden="true"><span class="about-strip" lang="en"><i>Lighting</i><i>Rendering</i><i>Compositing</i><i>AI Film</i><i>Final QC</i></span></div>
-    </div>
-    <nav aria-label="바로가기" class="about-links">
-      <a href="#CG Demo Reel" data-story="reel" data-poster="assets/v109/thumb-reel.webp"><span>01</span><strong>CG Demo Reel</strong><small>1분 48초 · 스튜디오더블유바바</small><i aria-hidden="true">→</i></a>
-      <a href="#cl-memory" data-poster="assets/v109/thumb-memory.webp"><span>02</span><strong>반찬통의 왕복</strong><small>1분 23초 · 19컷</small><i aria-hidden="true">→</i></a>
-      <a href="#tumgo-start" data-poster="assets/v109/thumb-tumgo.webp"><span>03</span><strong>틈GO</strong><small>1분 · 42컷</small><i aria-hidden="true">→</i></a>
-      <a href="team.html" data-poster="assets/v109/thumb-team.webp"><span>04</span><strong>마지막 놀이시간</strong><small>팀 프로젝트 · 1분 34초</small><i aria-hidden="true">→</i></a>
-      <a href="#process" data-poster="assets/memory-pixel.webp"><span>05</span><strong>제작한 과정</strong><small>쓴 도구와 순서</small><i aria-hidden="true">→</i></a>
-      <a href="#top" data-glide="" data-poster="assets/og-cover-v933.jpg"><span>06</span><strong>맨 위로</strong><small>처음 화면</small><i aria-hidden="true">→</i></a>
-    </nav>
     <footer class="about-footer">
       <div class="contact-bio">
         <h3 id="contact-name">정재환</h3>
@@ -206,6 +196,9 @@
     </details>
   </div>
   <div class="about-signature" aria-hidden="true"><span lang="en">JEONG JAEHWAN</span></div>
+  <div class="about-marquee" aria-label="Lighting · Rendering · Compositing · AI Film · Final QC">
+    <div class="about-track" aria-hidden="true"><span class="about-strip" lang="en"><i>Lighting</i><i>Rendering</i><i>Compositing</i><i>AI Film</i><i>Final QC</i></span></div>
+  </div>
 </section>
 </main>
 <dialog id="story-panel" class="home-panel" aria-labelledby="story-panel-title">
@@ -337,6 +330,13 @@
 <li class="pr-step is-on"><span class="pr-no">03</span><b>소리</b><span class="pr-tools"><span>ElevenLabs</span></span><p class="pr-step-detail">내레이션 소스를 만들었습니다.</p></li>
 <li class="pr-step is-on"><span class="pr-no">04</span><b>합성·편집</b><span class="pr-tools"><span>Premiere Pro</span></span><p class="pr-step-detail">마스크와 수동 트래킹으로 요일 자막을 바닥 원근에 맞췄습니다.</p></li>
 </ol>
+<ol class="pr-steps" data-work="reel">
+<li class="pr-step is-on"><span class="pr-no">01</span><b>기획</b><p class="pr-step-detail">공개된 영상을 화면 녹화해 작품별로 묶었습니다.</p></li>
+<li class="pr-step is-on"><span class="pr-no">02</span><b>이미지·영상</b><span class="pr-tools"><span>Maya</span><span>Redshift</span><span>Nuke</span><span>Deadline</span></span><p class="pr-step-detail">수록 장면은 스튜디오더블유바바 재직 중 참여한 작품입니다.</p></li>
+<li class="pr-step is-on"><span class="pr-no">03</span><b>소리</b><span class="pr-tools"><span>Flow Music</span><span>Suno</span></span><p class="pr-step-detail">음악은 Flow Music과 Suno로 만들어 Premiere Pro에서 영상에 맞췄습니다.</p></li>
+<li class="pr-step is-on"><span class="pr-no">04</span><b>합성·편집</b><span class="pr-tools"><span>Premiere Pro</span><span>Claude</span><span>Codex</span></span><p class="pr-step-detail">Premiere Pro에서 편집했고, Claude와 Codex로 컷 경계 검사와 엔딩 크레딧 카드를 만들었습니다.</p></li>
+</ol>
+<p class="pr-note-status pr-reel-note" data-work="reel">수록된 애니메이션은 AI로 만든 것이 아닙니다. AI는 릴 편집 보조와 음악에만 썼습니다.</p>
 <h3 class="pr-sub">장면 노트</h3>
 <div class="pr-cases">
 <article class="pr-case pr-case--hero" data-work="memory">
@@ -387,6 +387,25 @@
 <dl class="pr-case-d"><dt>결정</dt><dd>도트 프레임과 3D 프레임을 같은 구도로 맞췄습니다.</dd><dt>작업</dt><dd>After Effects에서 도트를 픽셀 단위로 흩었다가 같은 자리의 3D로 모으고, 화면을 4:3에서 16:9로 넓혔습니다.</dd></dl>
 </div>
 </article>
+<article class="pr-case pr-decision pr-ae" data-work="memory">
+<p class="pr-case-k">반찬통의 왕복 · 도트 애니메이션 리깅</p>
+<dl class="pr-case-d"><dt>작업</dt><dd>스크립트로 컷의 기본 배치만 잡고, 손 포즈 교체·손과 물건의 접촉·놓는 타이밍·패런팅·뚜껑 원근 같은 애니메이션 작업은 After Effects에서 직접 했습니다.</dd></dl>
+<div class="pr-evidence pr-evidence--ae">
+<figure class="pr-ev-video">
+<video data-visible-play muted playsinline loop preload="none" poster="assets/v1206/locklock-ae/ae-rig-sc002-poster.webp" src="assets/v1206/locklock-ae/ae-rig-sc002.mp4" width="1440" height="690" aria-label="After Effects에서 도마 컷을 재생하며 타임라인의 부모 연결과 키프레임을 보여 주는 작업 화면"></video>
+<figcaption>After Effects 작업 화면 · 손·팔·어깨를 몸에 이어 붙인 패런팅과 뚜껑용 Null (1.5배속)</figcaption>
+</figure>
+<figure class="pr-ev-still">
+<button type="button" aria-haspopup="dialog" aria-label="Parent &amp; Link 열 확대 이미지 크게 보기" data-gallery="[{&quot;value&quot;: &quot;반찬통의 왕복 · After Effects&quot;, &quot;title&quot;: &quot;Parent &amp; Link 열&quot;, &quot;image&quot;: &quot;assets/v1206/locklock-ae/ae-parent-crop.webp&quot;, &quot;copy&quot;: &quot;각 파츠가 어느 레이어를 따라 움직이는지&quot;}]"><img src="assets/v1206/locklock-ae/ae-parent-crop.webp" alt="After Effects 레이어 목록과 Parent &amp; Link 열. 손, 팔, 어깨가 몸과 앞치마로 이어지고 뚜껑이 Null에 묶여 있다" width="860" height="480" loading="lazy" decoding="async"/></button>
+<figcaption>Parent &amp; Link 열 — 각 파츠가 어느 레이어를 따라 움직이는지</figcaption>
+</figure>
+</div>
+</article>
+<article class="pr-case pr-decision" data-work="memory">
+<p class="pr-case-k">반찬통의 왕복 · 브랜드 기준</p>
+<dl class="pr-case-d"><dt>결정</dt><dd>공식 가이드 없이 브랜드 필름 기준을 직접 세웠습니다.</dd><dt>작업</dt><dd>통은 늘 화면 가운데 아래에 두고, 네 날개 잠금 소리는 칩튠에서 실제 소리로 키웠으며, 엔드 카피는 크림색 한 가지로 굵기와 크기만 달리했습니다.</dd></dl>
+<a class="pr-case-go" href="#presentation-memory" data-pv-page="2">제작 기준서 2쪽 보기 →</a>
+</article>
 <article class="pr-case pr-decision" data-work="memory">
 <p class="pr-case-k">반찬통의 왕복 · 다시 편집한다면</p>
 <dl class="pr-case-d"><dt>결정</dt><dd>감정은 남았는데 제품이 덜 남았다고 판단했습니다.</dd><dt>작업</dt><dd>중반 조리·준비 구간(약 0:42–1:02)을 덜어 내고, 엄마 손과 아들 손이 통을 닫는 장면을 같은 프레이밍으로 잇는 매치컷을 제안합니다.</dd></dl>
@@ -404,14 +423,52 @@
 <figure><img src="assets/v1205/tumgo/54.webp" alt="틈GO 본편 0:54 프레임" width="640" height="360" loading="lazy" decoding="async"/><figcaption>0:54 · 스마트워치 진행 상태</figcaption></figure>
 </div>
 </article>
-<article class="pr-case pr-decision" data-work="tumgo">
+<article class="pr-case pr-decision pr-mask" data-work="tumgo">
 <p class="pr-case-k">틈GO · ‘월화수목금’ 자막 수작업 합성</p>
 <dl class="pr-case-d"><dt>작업</dt><dd>Premiere Pro의 마스크와 수동 트래킹으로, 바닥 원근에 맞춰 글자를 놓고 인물이 지나가는 프레임마다 가림을 손으로 맞췄습니다.</dd></dl>
-<figure data-premiere-capture hidden></figure>
+<div class="pr-evidence">
+<div class="pr-ev-compare">
+<div class="mk-compare" data-film="tumgo-mask" style="--mk:50%">
+<div class="mk-stage" tabindex="0" role="slider" aria-label="마스크 전과 마스크 후 비교. 좌우 화살표로 조절" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+<img class="mk-after" src="assets/v1206/tumgo-mask/mon-masked-crop.webp" alt="마스크 후: 인물이 ‘월’ 글자 앞으로 나온 프레임" width="720" height="520" loading="lazy" decoding="async"/>
+<span class="mk-before"><img src="assets/v1206/tumgo-mask/mon-nomask-crop.webp" alt="마스크 전: ‘월’ 글자가 인물의 머리와 어깨를 덮은 프레임" width="720" height="520" loading="lazy" decoding="async"/></span>
+<i class="mk-handle" aria-hidden="true"></i><span class="mk-tag mk-tag-l">마스크 전</span><span class="mk-tag mk-tag-r">마스크 후</span>
+</div>
+</div>
+<p class="pr-ev-cap">왼쪽은 글자가 인물 위를 덮고, 오른쪽은 인물이 글자 앞으로 나옵니다. <button class="pr-ev-link" type="button" aria-haspopup="dialog" data-gallery="[{&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:08:14&quot;, &quot;title&quot;: &quot;원본&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/mon-plate.webp&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:08:14&quot;, &quot;title&quot;: &quot;마스크 전&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/mon-nomask.webp&quot;, &quot;copy&quot;: &quot;‘월’ 글자가 인물의 머리와 어깨를 덮습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:08:14&quot;, &quot;title&quot;: &quot;마스크 후&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/mon-masked.webp&quot;, &quot;copy&quot;: &quot;인물이 글자 앞으로 나옵니다.&quot;}]">원본 장면 보기</button></p>
+</div>
+<figure class="pr-ev-video">
+<video data-visible-play muted playsinline loop preload="none" poster="assets/v1206/tumgo-mask/mon-mask-roto-poster.webp" src="assets/v1206/tumgo-mask/mon-mask-roto.mp4" width="832" height="464" aria-label="Premiere Pro에서 걸어가는 인물의 윤곽을 따라 마스크 패스를 맞추는 작업 화면"></video>
+<figcaption>Premiere Pro 작업 화면 · 걸어가는 인물의 윤곽을 따라 마스크 패스를 프레임마다 맞췄습니다 (1.5배속)</figcaption>
+</figure>
+</div>
+</article>
+<article class="pr-case pr-decision pr-wash" data-work="tumgo">
+<div class="pr-wash-media">
+<div class="pr-step-tabs" role="tablist" aria-label="세탁기 표시창 작업 단계">
+<button type="button" role="tab" aria-selected="true" data-step="0">AI 원본</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-step="1">지우기</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-step="2">교체</button>
+</div>
+<button class="pr-wash-view" type="button" aria-haspopup="dialog" aria-label="세탁기 표시창 전체 화면 크게 보기" data-gallery="[{&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;AI 원본&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-ai.webp&quot;, &quot;copy&quot;: &quot;표시창 글자가 엉터리로 나왔습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;지우기&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-black.webp&quot;, &quot;copy&quot;: &quot;검은 레이어로 원래 글자를 덮었습니다.&quot;}, {&quot;value&quot;: &quot;틈GO · 클립 1-1 00:00:15:13&quot;, &quot;title&quot;: &quot;교체&quot;, &quot;image&quot;: &quot;assets/v1206/tumgo-mask/wash-clock.webp&quot;, &quot;copy&quot;: &quot;전자시계 숫자 화면을 새로 놓았습니다.&quot;}]">
+<img src="assets/v1206/tumgo-mask/wash-ai-crop.webp" data-steps="assets/v1206/tumgo-mask/wash-ai-crop.webp|assets/v1206/tumgo-mask/wash-black-crop.webp|assets/v1206/tumgo-mask/wash-clock-crop.webp" data-alts="AI 원본: 글자가 뭉개진 세탁기 표시창|지우기: 검은 레이어로 덮은 표시창|교체: 전자시계 숫자를 새로 놓은 표시창" alt="AI 원본: 글자가 뭉개진 세탁기 표시창" width="1120" height="780" loading="lazy" decoding="async"/>
+</button>
+</div>
+<div class="pr-wash-t">
+<p class="pr-case-k">틈GO · AI가 뭉갠 세탁기 표시창 교체</p>
+<dl class="pr-case-d"><dt>결정</dt><dd>AI가 만든 세탁기 표시창의 글자가 엉터리로 나와 그대로 쓸 수 없다고 판단했습니다.</dd><dt>작업</dt><dd>표시창을 검은 레이어로 덮어 원래 글자를 지우고, 그 위에 전자시계 숫자 화면을 새로 놓았습니다.</dd></dl>
+</div>
 </article>
 <article class="pr-case pr-case--team" data-work="team">
 <p class="pr-case-k">마지막 놀이시간 · 팀 프로젝트</p>
 <dl class="pr-case-d"><dt>역할</dt><dd>3인 팀 총괄 감독 · 엔딩·제품·쿠키 구간(1:05–1:34) 기획·연출</dd><dt>결정</dt><dd>강사님 피드백을 적극 반영해 게임 파트의 입장·분리·재회 흐름을 재구성했습니다.</dd><dt>작업</dt><dd>오프닝은 지크Cut으로 직접 편집했습니다.</dd></dl>
+</article>
+<article class="pr-case pr-decision pr-team-note" data-work="team">
+<p class="pr-case-k">마지막 놀이시간 · 어깨 위의 손, 프롬프트 수정</p>
+<dl class="pr-case-d"><dt>결정</dt><dd>카메라가 어깨에서 시작해 얼굴로 올라가도록 프롬프트를 구체화했습니다.</dd><dt>작업</dt><dd>첫 프롬프트 <q lang="en">his face, neck and both shoulders are in frame</q>을 <q lang="en">Close-up of his left shoulder</q>로 바꾸고, 편집에서는 1.3초만 살렸습니다.</dd></dl>
+<a class="pr-case-go" href="#presentation-team" data-pv-page="19">기획서 19쪽 보기 →</a>
+</article>
+<article class="pr-case pr-decision pr-team-note" data-work="team">
+<p class="pr-case-k">마지막 놀이시간 · 엔딩 프리비즈를 영상 참조에서 뺀 이유</p>
+<dl class="pr-case-d"><dt>결정</dt><dd>회색 3D 프리비즈를 영상 생성의 동작 참조로 넣자 마네킹의 뻣뻣한 움직임이 옮겨 오고 화면 전체가 같이 흔들려서, 참조에서 뺐습니다.</dd><dt>작업</dt><dd>프리비즈는 구도·동선을 맞추는 데와 첫 프레임 구도 참조로만 쓰고, 동작은 시작 원화와 프롬프트로 잡았습니다.</dd></dl>
 </article>
 </div>
 <div class="pr-notes is-on">
@@ -419,7 +476,7 @@
 <button class="process-pill" data-work="memory" aria-haspopup="dialog" data-open-notes="memory" type="button"><span>반찬통 컷별 노트</span><small>· 19컷</small></button>
 <button class="process-pill" data-work="tumgo" type="button" hidden>↗ 틈GO PDF 자료</button>
 <button class="process-pill" data-work="tumgo" aria-haspopup="dialog" data-open-notes="tumgo" type="button"><span>틈GO 컷별 노트</span><small>· 42컷</small></button>
-<button class="process-pill" data-work="team" type="button" hidden>↗ 팀 발표 PDF</button>
+<a class="process-pill" data-work="team" href="assets/docs/jeong-jaehwan-team-quest-plan.pdf" target="_blank" rel="noopener"><span>↗ 팀 기획서 PDF</span><small>· 23쪽</small></a>
 <a class="process-pill" data-work="team" href="team.html">팀 페이지에서 보기 →</a>
 </div>
 </div>

@@ -113,6 +113,7 @@
         still.src = scene.image;
         still.alt = scene.title;
       }
+      dialog.classList.toggle('is-photo', !!scene.photo);
       dialog.querySelector('.scene-index').textContent = scene.value;
       dialog.querySelector('h3').textContent = scene.title;
       dialog.querySelector('.scene-description').textContent = scene.copy || '';
@@ -145,6 +146,19 @@
       show(index);
     };
   }
+
+  let sharedViewer;
+  const viewer = () => sharedViewer || (sharedViewer = sceneViewer());
+
+  // Process cards: any button with data-gallery opens its still images in the same scene viewer.
+  document.addEventListener('click', e => {
+    const trigger = e.target.closest?.('[data-gallery]');
+    if (!trigger) return;
+    let items;
+    try { items = JSON.parse(trigger.dataset.gallery); } catch { return; }
+    e.preventDefault();
+    viewer()(items.map(item => ({...item, photo: true})), Number(trigger.dataset.galleryIndex) || 0);
+  });
 
   function shelfPreview() {
     const preview = element('img', 'shelf-preview');
@@ -210,7 +224,7 @@
     footer.append(element('p', null, '담는 건, 반찬만이 아니니까.'), skip);
     section.replaceChildren(heading, stage, footer);
     const marked = [];
-    const openScene = sceneViewer();
+    const openScene = viewer();
     const dotButtons = [...document.querySelectorAll('.dot-sheet .dot-cell')];
     const dots = dotButtons.map(target => ({
       title: target.textContent.trim(), image: target.querySelector('img').getAttribute('src'),
@@ -268,7 +282,7 @@
     pin.append(target);
     const mark = remember(target, 'tumgo-bag');
     const scenes = collectScenes(journey);
-    const openScene = sceneViewer();
+    const openScene = viewer();
     target.addEventListener('click', () => openScene(scenes, 0, mark));
   }
 })();
