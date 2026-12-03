@@ -744,6 +744,36 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 .pf-curtain.is-in{pointer-events:all;transition:transform .5s cubic-bezier(.7,0,.3,1);transform:scaleX(1)}
 .pf-curtain.is-out{transform-origin:right center;transition:transform .5s cubic-bezier(.7,0,.3,1);transform:scaleX(0)}
 .pf-curtain::after{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:#22c55e;box-shadow:0 0 18px #22c55e;opacity:.8}
+/* Readable timecode and navigation over changing film frames. */
+.hud .hud-pct { inset: auto 16px 0; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 5px 16px; padding: 6px 10px 4px; background: linear-gradient(transparent, rgba(7,10,11,.88)); }
+.hud-pct .note { position: static; width: auto; transform: none; text-align: left; white-space: normal; color: #d0d5cf; }
+.hud-pct #hud-pct { display: block; color: #e0e8e5; opacity: 1; }
+.hud .hud-pct .meter { grid-column: 1/-1; width: 100%; height: 1px; background: #4c5558; }
+.hud-nav { right: clamp(60px,5vw,88px); padding: 5px 8px; background: #171c20; border-radius: 5px; }
+.hud .hud-nav a { color: #7c878a; opacity: 1 !important; }
+.hud-nav a::before { background: transparent; border: 1px solid currentColor; box-sizing: border-box; opacity: 1; }
+.hud-nav a.on { color: #eef4f2; }
+.hud-nav a.on span { font: 600 13px/1.35 var(--ui); letter-spacing: .03em; }
+.hud-nav a.on::before { background: currentColor; }
+.cast-head #h-cast { animation: none; mask: none; text-shadow: 0 0 1px #fff, 0 0 5px #8dd6fba8, 0 0 14px #48a6df83, 0 0 30px #216fac77; }
+.cast-head #h-cast::after { inset: auto 0 -5px; width: auto; height: 1px; opacity: 1; box-shadow: none; background: linear-gradient(90deg,#96def6,#6ac8e488 46%,transparent); }
+.cast-sheet-hint { margin: .65em 0 0; font-size: 14px; color: #b0d8e1; }
+.cast .cp { position: relative; }
+.cast .cp-img { position: relative; }
+.cast .cp-sheet { position: absolute; inset: 0; z-index: 1; background: #172127; opacity: 0; transition: opacity .2s ease-out; }
+.cast .cp-sheet img { object-fit: contain; object-position: center; }
+.cast .cp.is-sheet .cp-sheet { opacity: 1; }
+.sheet-toggle { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; text-align: right; }
+.sheet-toggle span { position: absolute; top: 10px; right: 10px; color: #dbf6ff; border: 1px solid #89b3bd; background: #101b20ed; border-radius: 3px; width: 24px; height: 24px; display: grid; place-items: center; }
+.sheet-toggle:focus-visible { outline: 2px solid #b0ebf0; outline-offset: -3px; }
+.team .member-title { margin: -4px 0 14px; font: 600 15px/1.4 var(--ui); color: #dae3df; }
+.credits .team-origin { color: #c8d1c9; margin: 12px 0 0; font: 400 clamp(14px,1.3vw,18px)/1.65 var(--ui); }
+.foot .wrap { align-items: center; }
+.foot .footer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.foot .team-pill { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border: 1px solid #79ccdb; border-radius: 99px; color: #d7faff; background: #0d191d; box-shadow: 0 0 10px #43b4cf35; text-decoration: none; }
+.foot .team-pill:is(:hover,:focus-visible) { background: #b9eff4; color: #0a1e25; }
+@media(max-width:900px) { .hud .hud-pct { right: 0; left: 0; grid-template-columns: minmax(0,1fr) auto; gap: 3px 10px; } }
+@media(prefers-reduced-motion:reduce) { .cast .cp-sheet { transition: none; } }
 </style>
 </head>
 <body>
@@ -777,7 +807,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 <div class="hud" id="hud">
   <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
   <div class="hud-tl">
-    <a class="lab pf-back" href="index.html">← 포트폴리오</a>
+    <a class="lab pf-back" href="index.html#team-film-card">← 포트폴리오</a>
     <span class="lab rec"><i></i>REC</span>
     <span class="lab" id="hud-where">CAM 01 · 볼풀장</span>
   </div>
@@ -791,7 +821,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
     <a class="lab" href="#why"><b>06</b><span>왜 Quest 3·3S</span></a>
     <a class="lab" href="#credits"><b>07</b><span>팀원</span></a>
   </nav>
-  <div class="hud-br hud-pct"><span class="lab" id="hud-pct">TAPE 01 · 000%</span><span class="meter"><i></i></span></div>
+  <div class="hud-br hud-pct"><p class="note" id="t-note" role="note"></p><span class="lab" id="hud-pct">TAPE 01 · 000%</span><span class="meter"><i></i></span></div>
 </div>
 
 <main id="main">
@@ -851,8 +881,8 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   <section class="credits" aria-labelledby="h-credits">
     <div class="cr-bg" id="cr-bg"></div>
     <div class="wrap">
-      <p class="lab"><span class="dot"></span>07 · 팀 소환송</p>
-      <h2 class="hh l" id="h-credits">소환송</h2><p class="en">Team · TEAM 소환송, D조 우정망가</p>
+      <p class="lab"><span class="dot"></span>07 · 팀</p>
+      <h2 class="hh l" id="h-credits">소환송</h2><p class="team-origin">D조 우정망가 · 세 사람 이름에서 한 글자씩 — 박소망의 '소', 정재환의 '환', 정가송의 '송'</p>
       <ul class="team" id="t-credits"></ul>
     </div>
   </section>
@@ -860,13 +890,13 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
 <footer class="foot">
   <div class="wrap">
-    <span class="lab">수업 과제로 만든 팀 작업입니다.</span>
-    <a class="lab pf-back" href="index.html">← 포트폴리오로 돌아가기</a>
+    <span class="lab">수업 과제 · 팀 프로젝트</span>
+    <div class="footer-actions"><a class="lab pf-back team-pill" href="index.html#team-film-card">← 포트폴리오로 돌아가기</a><a class="lab team-pill" hidden href="index.html#마지막%20놀이시간" data-team-presentation>팀 발표 자료</a></div>
   </div>
 </footer>
-<p class="note" id="t-note" role="note"></p>
 
-<script src="team-data.js?v=1203"></script>
+
+<script src="team-data.js?v=1204"></script>
 <script src="assets/team/fx-scene.js?v=1203"></script>
 <script src="assets/team/fx-motes.js?v=1203"></script>
 <script src="assets/team/lenis.min.js"></script>
@@ -881,14 +911,30 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
   c.style.transition='none';c.className='pf-curtain is-in';void c.offsetWidth;c.style.transition='';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{c.classList.remove('is-in');c.classList.add('is-out');setTimeout(()=>c.classList.remove('is-out'),560)}));
  }
+ // Chapter changes stay in the team history entry, so Back returns to the film card.
+ document.addEventListener('click',e=>{
+   const link=e.target.closest('a[href^="#"]');
+   if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+   const target=document.getElementById(link.hash.slice(1));
+   if(!target)return;
+   e.preventDefault();e.stopPropagation();
+   history.replaceState(history.state,'',link.hash);
+   if(window.__lenis)window.__lenis.scrollTo(target);else target.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
+   if(link.classList.contains('skip')){target.tabIndex=-1;target.focus({preventScroll:true})}
+ },true);
  if(ss.get('pf-curtain-in')==='1'){ss.del('pf-curtain-in');reveal()}
  addEventListener('pageshow',e=>{if(e.persisted&&c.classList.contains('is-in'))reveal()});
  document.addEventListener('click',e=>{
   const a=e.target.closest('a.pf-back');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();
-  const fromSite=!!ss.get('pf-team');
+  const ref=document.referrer?new URL(document.referrer):null;
+  const fromSite=ref&&ref.origin===location.origin&&/\/(?:index\.html)?$/.test(ref.pathname);
   ss.set('pf-curtain-in','1');
-  const go=()=>{if(fromSite&&history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html'};
+  const go=()=>{
+    if(fromSite&&history.length>1){ history.back(); return; }
+    ss.del('pf-team');
+    location.href=a.href;
+  };
   if(reduce.matches){go();return}
   c.classList.remove('is-out');void c.offsetWidth;c.classList.add('is-in');setTimeout(go,520);
  });
@@ -1121,7 +1167,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
      <div class="f-media"><video muted playsinline preload="none" poster="${esc(m.poster)}.webp" src="${esc(m.mp4)}" aria-label="${esc(m.title)}"></video></div><div class="f-shade"></div>
      <p class="lab f-tag clip-state"><i></i><span class="st">대기</span></p>
      <div class="f-copy"><p class="lab f-head"><span><span class="dot"></span>03 · Role Position</span><span>${esc(MI.span||m.tag||'')}</span></p>
-       <h2 class="hg l" id="h-mine">Role Position</h2><p class="en">My Part — lead director · ending, product &amp; cookie</p>
+       <h2 class="hg l" id="h-mine">Role Position</h2><p class="en">MY PART — LEAD DIRECTOR · ENDING · PRODUCT · COOKIE</p>
        <p class="txt mine-intro">${(MI.text||'').split('\n').map(line=>`<span>${esc(line)}</span>`).join(' ')}</p>
        <p class="lab mine-sub"><b>${esc(m.title)}</b> · ${esc(m.tag||'')}</p>
        <ul class="f-list">${(m.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
@@ -1218,11 +1264,33 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
  // ---------- 05 등장인물 (한 화면, 세 장) ----------
  const CA=D.cast||{}, castTrack=$('cast-track'), castSec=$('cast');
- const card3=(p,img,alt,lines)=>`<article class="cp kin zmr" aria-label="${esc(p.name)}"><figure class="cp-img">${pic(img,alt,'(max-width: 760px) 90vw, 30vw')}</figure>
-   <div class="cp-txt"><p class="lab f-head"><span>${esc(p.no)}</span><span>${esc(p.tag)}</span></p><h3 class="hg m">${esc(p.name)}</h3><div class="chips">${(p.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div><p class="txt">${esc(lines)}</p>${p.credit?`<p class="lab cp-credit">${esc(p.credit)}</p>`:''}</div></article>`;
+ const card3=(person, portrait, portraitAlt, sheet, description)=>`<article class="cp kin zmr" aria-label="${esc(person.name)}">
+   <figure class="cp-img">${pic(portrait,portraitAlt,'(max-width: 760px) 90vw, 30vw')}<span class="cp-sheet" aria-hidden="true">${pic(sheet,person.name+' 캐릭터 시트','(max-width: 760px) 90vw, 30vw')}</span></figure>
+   <div class="cp-txt"><p class="lab f-head"><span>${esc(person.no)}</span><span>${esc(person.tag)}</span></p><h3 class="hg m">${esc(person.name)}</h3><div class="chips">${(person.meta||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div><p class="txt">${esc(description)}</p>${person.credit?`<p class="lab cp-credit">${esc(person.credit)}</p>`:''}</div>
+   <button type="button" class="sheet-toggle" aria-label="${esc(person.name)} 캐릭터 시트" aria-pressed="false"><span aria-hidden="true">▣</span></button></article>`;
  const VL=CA.villain;
- castTrack.innerHTML=`<div class="cast-head"><p class="lab f-head"><span><span class="dot"></span>05 · 등장인물</span><span>${two((CA.people||[]).length+(VL?1:0))}명</span></p><h2 class="hg l" id="h-cast">${esc(CA.title||'')}</h2><p class="en">Characters</p><p class="txt">${esc(CA.text||'')}</p></div>
-   <div class="cast-grid">${(CA.people||[]).map(p=>card3(p,p.face,p.name+' 얼굴 레퍼런스',p.story)).join('')}${VL?card3(VL,VL.head,'해바라기 얼굴',VL.story):''}</div>`;
+ castTrack.innerHTML=`<div class="cast-head"><p class="lab f-head"><span><span class="dot"></span>05 · 등장인물 (${(CA.people||[]).length+(VL?1:0)})</span></p><h2 class="hg l" id="h-cast">${esc(CA.title||'')}</h2><p class="en">Characters</p><p class="txt">${esc(CA.text||'')}</p><p class="cast-sheet-hint"></p></div>
+   <div class="cast-grid">${(CA.people||[]).map(p=>card3(p,p.face,p.name+' 얼굴 레퍼런스',p.body,p.story)).join('')}${VL?card3(VL,VL.head,'해바라기 얼굴',VL.sheet,VL.story):''}</div>`;
+ const hoverDevice=matchMedia('(hover:hover) and (pointer:fine)');
+ function updateSheetHint(){
+   castTrack.querySelector('.cast-sheet-hint').textContent=hoverDevice.matches?'카드에 마우스를 올리면 캐릭터 시트가 보입니다':'카드를 누르면 캐릭터 시트가 보입니다';
+ }
+ updateSheetHint();
+ hoverDevice.addEventListener('change',updateSheetHint);
+ castTrack.querySelectorAll('.cp').forEach(card=>{
+   const toggle=card.querySelector('.sheet-toggle'),sheet=card.querySelector('.cp-sheet');
+   let pinned=false,hovered=false;
+   function show(){
+     const visible=pinned||hovered;
+     card.classList.toggle('is-sheet',visible);
+     sheet.setAttribute('aria-hidden',String(!visible));
+     toggle.setAttribute('aria-pressed',String(visible));
+   }
+   card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&hoverDevice.matches){hovered=true;show()}});
+   card.addEventListener('pointerleave',()=>{hovered=false;show()});
+   toggle.addEventListener('click',()=>{pinned=!pinned;show()});
+   toggle.addEventListener('keydown',event=>{if(event.key==='Escape'){pinned=false;hovered=false;show()}});
+ });
  const castPanels=$$('.cp',castTrack);
  const castLayout=()=>{ castSec.style.height=''; castSec._extra=0; };
 
@@ -1233,7 +1301,7 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 
  // ---------- 07 팀원 ----------
  if(D.creditsBg) $('cr-bg').innerHTML=pic(D.creditsBg,'','100vw');
- $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><h3 class="hh l">${esc(p.name)}</h3><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
+ $('t-credits').innerHTML=(D.credits||[]).map(p=>`<li${p.me?' class="me"':''}><h3 class="hh l">${esc(p.name)}</h3><p class="member-title">${esc(p.position)}</p><ul>${(p.roles||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></li>`).join('');
 
  // ---------- 제목 떨림(SVG 잡음 씨앗을 계속 바꾼다) · 제목 등장 · 사건 파일 등장 ----------
  if(motion){ const turb=$('hh-turb'); let sd=1; setInterval(()=>{ if(document.hidden||(!fxOn&&heroVisible)) return; sd=sd%5+1; turb.setAttribute('seed',sd); },1400); }  // v9: 제목 질감 떨림을 0.12초 → 1.4초 간격으로

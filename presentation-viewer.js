@@ -1,0 +1,193 @@
+(() => {
+  'use strict';
+
+  const work = document.documentElement.dataset.work;
+  if (work !== 'memory' && work !== 'team') return;
+  const footer = document.querySelector('.story-footer');
+  if (!footer) return;
+
+  const presentations = {
+    memory: {
+      title: '개인 발표 자료 · 반찬통의 왕복 제작 기준서',
+      pdf: 'assets/docs/jeong-jaehwan-bancheon-presentation.pdf',
+      folder: 'assets/v1204/pdf/bancheon/',
+      pages: ['반찬통의 왕복', '기획 의도', '열여덟 컷, 세 시대', '기억', '도트가 3D로 자란다', '성장',
+        '거품이 터지고 현실이 된다', '현실', '엔드카드', '화면 위의 글자', '대사와 소리', '만드는 방식', '마무리'],
+      shortcut: {page: 12, label: 'AI로 만든 것 / 손으로 한 것 → 12쪽'}
+    },
+    team: null
+  };
+
+  const section = document.createElement('section');
+  section.id = 'presentation-' + work;
+  section.className = 'presentation-reader';
+  footer.before(section);
+  const deck = presentations[work];
+  if (!deck) {
+    section.hidden = true;
+    return;
+  }
+
+  section.innerHTML = `<div class="pv-wrap">
+    <header class="pv-head"><h2 id="presentation-title"></h2><a class="pv-source" target="_blank" rel="noopener">PDF 원본 열기 ↗</a></header>
+    <button type="button" class="pv-page" aria-haspopup="dialog"><img width="1600" height="900" draggable="false"><span aria-hidden="true" class="pv-expand">⛶</span></button>
+    <div class="pv-toolbar"><button type="button" class="pv-shortcut"></button><div class="pv-controls"></div></div>
+    <div class="pv-thumbs" role="group" aria-label="발표 자료 쪽 선택"></div>
+  </div>`;
+  section.setAttribute('aria-labelledby','presentation-title');
+  section.querySelector('h2').textContent = deck.title;
+  section.querySelector('.pv-source').href = deck.pdf;
+  const openButton = section.querySelector('.pv-page');
+  const pageImage = openButton.querySelector('img');
+  const strip = section.querySelector('.pv-thumbs');
+  const shortcut = section.querySelector('.pv-shortcut');
+  const count = deck.pages.length;
+  let current = 1;
+  let loaded = false;
+  let neighbours = new Map();
+  let lightbox;
+
+  function pageURL(page) {
+    return deck.folder + 'page-' + String(page).padStart(2, '0') + '.webp';
+  }
+  function pageTitle() {
+    return current + '쪽 · ' + deck.pages[current - 1];
+  }
+  function setImage(image) {
+    image.alt = pageTitle();
+    image.src = pageURL(current);
+  }
+  function loadImages() {
+    loaded = true;
+    setImage(pageImage);
+    const keep = new Map();
+    for (const page of [current - 1, current + 1]) {
+      if (page < 1 || page > count) continue;
+      const img = neighbours.get(page) || new Image();
+      if (!img.src) img.src = pageURL(page);
+      keep.set(page, img);
+    }
+    neighbours = keep;
+  }
+  function makeControls(view) {
+    const controls = view.querySelector('.pv-controls');
+    controls.innerHTML = '<button type="button" class="pv-arrow" data-step="-1" aria-label="이전 쪽">←</button>' +
+      '<span class="pv-count" role="status" aria-live="polite" aria-atomic="true"></span>' +
+      '<button type="button" class="pv-arrow" data-step="1" aria-label="다음 쪽">→</button>';
+    controls.addEventListener('click', e => {
+      const step = e.target.closest('[data-step]');
+      if (step) select(current + Number(step.dataset.step));
+    });
+  }
+  function updateControls(view) {
+    view.querySelector('.pv-count').textContent = current + ' / ' + count;
+    view.querySelector('[data-step="-1"]').setAttribute('aria-disabled', String(current === 1));
+    view.querySelector('[data-step="1"]').setAttribute('aria-disabled', String(current === count));
+  }
+  function handleKey(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    select(current + (e.key === 'ArrowLeft' ? -1 : 1));
+  }
+  function swipe(surface) {
+    let start = null;
+    let suppressTapUntil = 0;
+    surface.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.pointerType !== 'touch') return;
+      start = {x: e.clientX, y: e.clientY};
+    });
+    surface.addEventListener('pointercancel', () => { start = null; });
+    surface.addEventListener('pointerup', e => {
+      if (!start || e.pointerType !== 'touch' || !e.isPrimary) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < 36 || Math.abs(dx) < 1.4 * Math.abs(dy)) return;
+      suppressTapUntil = performance.now() + 400;
+      select(current + (dx < 0 ? 1 : -1));
+    });
+    surface.addEventListener('click', e => {
+      if (performance.now() < suppressTapUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+  }
+  function select(page) {
+    if (page < 1 || page > count || page === current) return;
+    strip.children[current - 1].removeAttribute('aria-current');
+    current = page;
+    const selected = strip.children[page - 1];
+    selected.setAttribute('aria-current', 'page');
+    const left = selected.offsetLeft;
+    if (left < strip.scrollLeft) strip.scrollLeft = left;
+    else if (left + selected.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = left + selected.offsetWidth - strip.clientWidth;
+    openButton.setAttribute('aria-label', pageTitle() + ' 화면 가득 보기');
+    loadImages();
+    updateControls(section);
+    if (lightbox?.open) {
+      setImage(lightbox.querySelector('img'));
+      updateControls(lightbox);
+    }
+  }
+
+  for (let page = 1; page <= count; page++) {
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'pv-thumbnail';
+    thumb.setAttribute('aria-label', page + '쪽 · ' + deck.pages[page - 1]);
+    thumb.style.setProperty('--pv-offset', (page - 1) * 100 / Math.max(1, count - 1) + '%');
+    const label = document.createElement('span');
+    label.textContent = String(page);
+    thumb.append(label);
+    thumb.addEventListener('click', () => select(page));
+    strip.append(thumb);
+  }
+  strip.style.setProperty('--pv-thumb-image', 'url("' + deck.folder + 'thumbnails.webp")');
+  strip.style.setProperty('--pv-thumb-height', count * 100 + '%');
+  strip.firstElementChild.setAttribute('aria-current', 'page');
+  openButton.setAttribute('aria-label', pageTitle() + ' 화면 가득 보기');
+  const jump = deck.shortcut;
+  shortcut.hidden = !jump;
+  if (jump) {
+    shortcut.textContent = jump.label;
+    shortcut.addEventListener('click', () => select(jump.page));
+  }
+  makeControls(section);
+  updateControls(section);
+  section.addEventListener('keydown', handleKey);
+  swipe(openButton);
+  openButton.addEventListener('click', () => {
+    // The story is an iframe. A modal in its host covers the whole browser viewport.
+    const host = window.parent.document;
+    lightbox = host.createElement('dialog');
+    lightbox.className = 'pv-full';
+    lightbox.setAttribute('aria-label', deck.title + ' 화면 가득 보기');
+    lightbox.innerHTML = '<header class="pv-full-head"><span></span><button type="button" class="pv-close" autofocus>닫기</button></header>' +
+      '<div class="pv-full-image"><img width="1600" height="900" draggable="false"></div><div class="pv-controls"></div>';
+    lightbox.querySelector('header span').textContent = deck.title;
+    lightbox.querySelector('.pv-close').addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('keydown', handleKey);
+    lightbox.addEventListener('close', () => {
+      lightbox.remove();
+      lightbox = null;
+      if (openButton.isConnected) openButton.focus({preventScroll: true});
+    }, {once:true});
+    host.body.append(lightbox);
+    makeControls(lightbox);
+    updateControls(lightbox);
+    setImage(lightbox.querySelector('img'));
+    swipe(lightbox.querySelector('.pv-full-image'));
+    lightbox.showModal();
+  });
+  window.addEventListener('pagehide', () => { lightbox?.remove(); }, {once:true});
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      if (!loaded) loadImages();
+      observer.disconnect();
+    }, {rootMargin:'180px'});
+    observer.observe(section);
+  } else loadImages();
+})();
