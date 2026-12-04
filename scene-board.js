@@ -124,6 +124,8 @@
   const tiles = []; // back to front; source order in the DOM is stable for keyboard/list use
   const suits = [{mark:'♠', color:'#ece8df'}, {mark:'♥', color:'#ff6b6b'}, {mark:'♦', color:'#ff6b6b'}, {mark:'♣', color:'#ece8df'}];
   let poker = false, dealing = false, layoutWidth = 0;
+  const live = node('span', 'riffle-live');   // 화면에는 안 보이고 화면 낭독기만 읽는 알림
+  live.setAttribute('role', 'status');
 
   const dialog = node('dialog','board-detail');
   const bar = node('header');
@@ -340,7 +342,7 @@
     dealing = true; gesture = null;
     riffleState(button, 'loading');
     button.setAttribute('aria-busy', 'true');
-    status.textContent = '';
+    live.textContent = '';
     for (const tile of tiles) tile.video?.pause();
     const reduce = reduced.matches;
     if (!reduce) {
@@ -376,7 +378,7 @@
     canvas.classList.remove('is-dealing');
     riffleState(button, 'success');
     button.removeAttribute('aria-busy');
-    status.textContent = '카드를 섞어 다시 펼쳤습니다.';
+    live.textContent = '카드를 섞어 다시 펼쳤습니다.';
     await wait(1400);
     riffleState(button, 'idle');
     dealing = false;
@@ -390,7 +392,7 @@
     button.dataset.state = 'idle';
     button.innerHTML = '<span class="riffle-dot" aria-hidden="true"><svg class="riffle-icon" viewBox="0 0 24 24"><path d="M3 7h4c2.5 0 4 1.5 5.5 5S16 17 18.5 17H21M3 17h4c2.5 0 4-1.5 5.5-5S16 7 18.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><i class="riffle-spin"></i><svg class="riffle-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span class="riffle-text" lang="en">Riffle Shuffle</span><span class="riffle-sub">카드 섞기</span>';
     const hint = node('p', 'riffle-hint', '카드를 끌어 원하는 자리에 놓을 수 있고, 누르면 크게 봅니다.');
-    bar.append(button, hint);
+    bar.append(button, hint, live);
     canvas.after(bar);
     button.addEventListener('click', () => riffle(button));
     layout(false);

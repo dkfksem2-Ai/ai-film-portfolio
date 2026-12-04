@@ -207,3 +207,4 @@ html:has(.board-detail[open]) { overflow: hidden; }
   .scene-board.is-poker .poker-card, .scene-board.is-poker .scene-board-cards.is-dealing .poker-card { transition: none !important; }
   .riffle-btn[data-state="loading"] .riffle-spin { animation-duration: 2s; }
 }
+.riffle-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
