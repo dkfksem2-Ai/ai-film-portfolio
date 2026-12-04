@@ -164,8 +164,9 @@
   }, {rootMargin: '0px 0px -15% 0px'}).observe(lower);
 
   // 숫자 네 칸(Grail 참고): 보이면 숫자가 올라가고, 칸마다 작품 색 구슬이 숫자만큼 떨어져 쌓인다.
-  // 261204: 바닥은 IN → OUT 줄. OUT 핸들을 끌어내리면 바닥이 기울고, 끝까지 내리면 구슬이 떨어져 사라진다.
-  // 놓으면 핸들이 튕기며 제자리로 돌아오고 구슬이 위에서 다시 떨어진다. 구슬에 마우스를 올리면 튀고, 튈 때마다 소리가 난다.
+  // 261204: 바닥은 IN → OUT 줄. OUT 핸들(물결이 퍼지는 노란 원)을 볼륨 조절처럼 왼쪽으로 끌면 바닥이 줄어들고,
+  // 바닥이 사라진 자리의 구슬은 받침을 잃고 떨어져 사라진다. 놓으면 핸들이 튕기며 제자리로 돌아오고 구슬이 위에서 다시 떨어진다.
+  // 구슬에 마우스를 올리면 튀고, 튈 때마다 소리가 난다.
   const wrap = about.querySelector('.about-stats-wrap');
   const canvas = wrap.querySelector('.about-orbs');
   const ctx = canvas.getContext('2d');
@@ -182,8 +183,9 @@
     [{r: 38, f: 440}]                                                                     // 이 사이트
   ];
   let orbs = [], W = 0, H = 0, dpr = 1, bounds = [], running = 0, last = 0, started = false, calm = 0;
-  let line = {x0: 0, y0: 0, x1: 0}, dy = 0, dv = 0, dragging = false, springing = false, open = false, startY = 0, startDy = 0;
-  const maxDy = () => Math.min(130, H * .32);
+  let line = {x0: 0, y0: 0, x1: 0}, cut = 0, cv = 0, dragging = false, springing = false, startX = 0, startCut = 0;
+  const maxCut = () => Math.max(0, line.x1 - line.x0 - 14);
+  const edge = () => line.x1 - cut;   // 바닥의 오른쪽 끝
 
   // 효과음: 브라우저가 소리를 허락하는 첫 클릭·키 입력 뒤부터 난다.
   let actx = null, master = null, sfxOn = true, soundBudget = 0, soundStamp = 0;
@@ -238,11 +240,10 @@
       return {x0: r.left - box.left + (li === cells[0] || r.left - box.left < 4 ? 0 : pad), x1: r.right - box.left - pad, top, shelf};
     });
   }
-  const floorAt = x => line.y0 + (Math.min(Math.max(x, line.x0), line.x1) - line.x0) * dy / Math.max(1, line.x1 - line.x0);
   function spawnOne(o, i, cell, delay = 0) {
     const b = bounds[cell], span = Math.max(1, b.x1 - b.x0 - 2 * o.r);
     o.x = b.x0 + o.r + ((i * .618) % 1) * span; o.y = b.top - 60 - i * 46 - cell * 70 - delay;
-    o.vx = (Math.random() - .5) * 40; o.vy = 0; o.gone = false; o.alpha = 1;
+    o.vx = (Math.random() - .5) * 40; o.vy = 0; o.gone = false; o.drop = false; o.alpha = 1;
   }
   function spawn() {
     const color = cells.map(li => getComputedStyle(li).getPropertyValue('--c').trim());
@@ -253,30 +254,32 @@
     }));
   }
   function step(dt) {
-    const g = 2200, len = Math.max(1, line.x1 - line.x0), nl = Math.hypot(len, dy);
-    const nx = dy / nl, ny = -len / nl;   // 바닥의 위쪽 법선
+    const g = 2200, xe = edge();
     for (const o of orbs) {
       if (o.gone) continue;
       o.vy += g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= .996;
       const b = bounds[o.cell];
-      if (!open && b.shelf !== null) {
-        if (o.y + o.r > b.shelf) {
-          if (o.vy > 150) tock(o, o.vy / 900);
-          o.y = b.shelf - o.r; o.vy *= -.32; o.vx *= .9; if (Math.abs(o.vy) < 30) o.vy = 0;
+      // 칸 바닥(휴대폰 윗줄) 또는 IN → OUT 줄. 줄이 줄어든 자리(xe 오른쪽)에는 받침이 없다.
+      const floor = b.shelf !== null ? b.shelf : line.y0;
+      if (!o.drop && o.x > xe && o.y + o.r > floor - 1) {
+        // 줄 끝 모서리에 걸리면 굴러 떨어진다
+        const ex = o.x - xe, ey = o.y - floor, d = Math.hypot(ex, ey);
+        if (d < o.r && ey < 0) {
+          const ux = ex / d, uy = ey / d;
+          o.x = xe + ux * o.r; o.y = floor + uy * o.r;
+          const vn = o.vx * ux + o.vy * uy;
+          if (vn < 0) { o.vx -= 1.2 * vn * ux; o.vy -= 1.2 * vn * uy; }
+          o.vx += 120 * dt;   // 모서리 위에서 멈춰 서지 않게
         }
-      } else if (!open) {
-        const dist = (o.x - line.x0) * nx + (o.y - line.y0) * ny;   // 바닥 위면 양수
-        if (dist < o.r && o.y < floorAt(o.x) + o.r * 2) {
-          o.x += nx * (o.r - dist); o.y += ny * (o.r - dist);
-          const vn = o.vx * nx + o.vy * ny;
-          if (vn < 0) {
-            if (vn < -150) tock(o, -vn / 900);
-            o.vx -= 1.32 * vn * nx; o.vy -= 1.32 * vn * ny;
-            o.vx *= .985;
-            if (Math.abs(vn) < 35 && Math.abs(dy) < 2) o.vy *= .5;
-          }
-        }
-      } else if (o.y - o.r > line.y0 + 30) {
+        if (o.y - o.r * .2 > floor) o.drop = true;
+      }
+      if (!o.drop && o.x <= xe && o.y + o.r > floor && o.y < floor + o.r * .5) {
+        o.y = floor - o.r;
+        if (o.vy > 150) tock(o, o.vy / 900);
+        o.vy *= -.32; o.vx *= .985;
+        if (Math.abs(o.vy) < 30) o.vy = 0;
+      } else if (!o.drop && o.y - o.r > floor + 2) o.drop = true;
+      if (o.drop && o.y - o.r > floor + 24) {
         o.alpha = Math.max(0, o.alpha - dt * 3.5);
         if (o.y - o.r > H + 20 || o.alpha === 0) o.gone = true;
       }
@@ -311,16 +314,18 @@
       ctx.restore();
     }
   }
-  function paintTilt() {
-    const len = Math.max(1, line.x1 - line.x0);
-    rule.style.setProperty('--tilt', (Math.atan2(dy, len) * 180 / Math.PI).toFixed(3) + 'deg');
+  function paintCut() {
+    range.style.setProperty('--cut', cut.toFixed(1) + 'px');
+    range.classList.toggle('is-cut', cut > 1);
   }
   function tick(now) {
     const dt = Math.min(.033, (now - last) / 1000 || .016); last = now;
     if (springing) {   // 놓으면 탄성 있게 제자리로
-      dv += (-170 * dy - 11 * dv) * dt; dy += dv * dt;
-      if (Math.abs(dy) < .3 && Math.abs(dv) < 4) { dy = 0; dv = 0; springing = false; }
-      paintTilt();
+      cv += (-170 * cut - 11 * cv) * dt; cut += cv * dt;
+      if (cut < 0 && cv < 0) cv *= .4;   // 오른쪽 끝을 넘지는 않게
+      cut = Math.max(-6, cut);
+      if (Math.abs(cut) < .3 && Math.abs(cv) < 4) { cut = 0; cv = 0; springing = false; }
+      paintCut();
     }
     for (let s = 0; s < 3; s++) step(dt / 3);
     draw();
@@ -352,44 +357,43 @@
   }, {rootMargin: '0px 0px -20% 0px'}).observe(wrap);
   new ResizeObserver(() => { if (!started) return; measure(); if (motion.matches) draw(); else wake(); }).observe(wrap);
 
-  // OUT 핸들 끌기
+  // OUT 핸들 끌기: 볼륨 조절처럼 좌우로
   function release() {
     if (!dragging) return;
     dragging = false; range.classList.remove('is-dragging');
-    if (open) {   // 다 떨어졌으면 위에서 다시
-      open = false;
-      setTimeout(() => { orbs.forEach(o => { if (o.gone) spawnOne(o, o.i, o.cell, 40); }); wake(); }, 260);
-    }
     springing = true; wake();
+    // 핸들이 돌아오는 동안, 떨어진 구슬은 위에서 다시 떨어진다
+    setTimeout(() => {
+      orbs.forEach(o => { if (o.gone || o.drop) spawnOne(o, o.i, o.cell, 40); });
+      wake();
+    }, 220);
   }
   handle.addEventListener('pointerdown', e => {
     if (e.button || !started) return;
     e.preventDefault(); unlock();
     handle.setPointerCapture(e.pointerId);
-    dragging = true; springing = false; dv = 0; startY = e.clientY; startDy = dy;
+    dragging = true; springing = false; cv = 0; startX = e.clientX; startCut = cut;
     range.classList.add('is-dragging'); wake();
   });
   handle.addEventListener('pointermove', e => {
     if (!dragging || motion.matches) return;
-    dy = Math.min(maxDy(), Math.max(0, startDy + e.clientY - startY));
-    if (!open && dy >= maxDy() - 1) { open = true; orbs.forEach(o => { o.vy += 60; }); }
-    paintTilt(); wake();
+    cut = Math.min(maxCut(), Math.max(0, startCut + startX - e.clientX));
+    paintCut(); wake();
   });
   handle.addEventListener('pointerup', release);
   handle.addEventListener('pointercancel', release);
   handle.addEventListener('lostpointercapture', release);
-  handle.addEventListener('keydown', e => {   // 키보드: Enter·Space·↓ 로 한 번 떨어뜨리고 되돌리기
-    if (!['Enter', ' ', 'ArrowDown'].includes(e.key) || !started || motion.matches || dragging) return;
+  handle.addEventListener('keydown', e => {   // 키보드: Enter·Space·← 로 바닥을 한 번 줄였다가 되돌리기
+    if (!['Enter', ' ', 'ArrowLeft'].includes(e.key) || !started || motion.matches || dragging) return;
     e.preventDefault(); unlock();
     dragging = true; range.classList.add('is-dragging'); wake();
-    const t0 = performance.now(), to = maxDy();
-    const lower = now => {
-      const k = Math.min(1, (now - t0) / 380); dy = to * (1 - Math.pow(1 - k, 3)); paintTilt();
-      if (k < 1) return requestAnimationFrame(lower);
-      open = true; orbs.forEach(o => { o.vy += 60; });
-      setTimeout(release, 900);
+    const t0 = performance.now(), to = maxCut();
+    const shrink = now => {
+      const k = Math.min(1, (now - t0) / 900); cut = to * (1 - Math.pow(1 - k, 2)); paintCut(); wake();
+      if (k < 1) return requestAnimationFrame(shrink);
+      setTimeout(release, 700);
     };
-    requestAnimationFrame(lower);
+    requestAnimationFrame(shrink);
   });
 
   // 구슬에 마우스를 올리면 튄다

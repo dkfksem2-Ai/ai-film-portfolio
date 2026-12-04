@@ -24,7 +24,7 @@
 <meta property="og:image:type" content="image/jpeg"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="575"/>
-<meta property="og:image:alt" content="담아 둔 생각 그리고 생성된 세계"/>
+<meta property="og:image:alt" content="담아 둔 생각 그리고 AI로 생성된 세계"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="JEONG JAEHWAN — AI Film Portfolio"/>
 <meta name="twitter:description" content="AI로 만든 광고 두 편과 팀 프로젝트 한 편입니다. 영상과 만든 과정을 함께 올려 두었습니다."/>
@@ -39,16 +39,16 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=14"/>
 
 
-<link rel="stylesheet" href="home-structure.css?v=5"/>
-<link rel="stylesheet" href="home-about.css?v=11"/>
-<script defer src="home-about.js?v=9"></script>
+<link rel="stylesheet" href="home-structure.css?v=6"/>
+<link rel="stylesheet" href="home-about.css?v=12"/>
+<script defer src="home-about.js?v=10"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
-<link rel="stylesheet" href="scene-board.css?v=7"/>
+<link rel="stylesheet" href="scene-board.css?v=8"/>
 <link rel="stylesheet" href="team-workflow.css"/>
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
 <script defer src="home-structure.js?v=10"></script>
-<script defer src="scene-board.js?v=7"></script>
+<script defer src="scene-board.js?v=8"></script>
 <script defer src="team-workflow.js?v=2"></script>
 <script defer src="presentation-viewer.js?v=9"></script>
 <script defer src="story-objects.js?v=8"></script>
@@ -113,7 +113,7 @@
 </section>
 <div class="hx-gate" id="hx-gate">
 <div class="cl-hero-in">
-<h1 class="cl-hero-title" id="portfolio-title"><span class="row h-a"><span>담아 둔 생각<i class="cl-it">그리고</i></span></span><span class="row r2 h-b"><span>생성된 세계</span></span></h1>
+<h1 class="cl-hero-title" id="portfolio-title" aria-label="담아 둔 생각 그리고 AI로 생성된 세계"><span class="row h-a" aria-hidden="true"><span>담아 둔 생각<i class="cl-it">그리고</i></span></span><span class="row r2 h-b" aria-hidden="true"><span><i class="cl-it cl-ai">AI로</i>생성된 세계</span></span></h1>
 <a class="hx-cue" href="#hx-works"><span>작품 네 편</span><i aria-hidden="true"></i></a>
 </div>
 <div class="hx-works" id="hx-works">
@@ -195,7 +195,7 @@
           <li style="--c:#ece8df"><span class="as-label">직접 만든 사이트</span><strong><b data-count="1">1</b>개</strong><span class="as-note">광고 MOV부터 HTML까지</span></li>
         </ul>
         <div class="about-range">
-          <span class="about-rule"><i class="about-handle" tabindex="0" role="button" aria-label="OUT 핸들: 끌어내리면 구슬이 떨어지고, 놓으면 다시 돌아옵니다"></i></span>
+          <span class="about-rule"><i class="about-handle" tabindex="0" role="button" aria-label="OUT 핸들: 왼쪽으로 끌면 바닥이 줄어 구슬이 떨어지고, 놓으면 다시 돌아옵니다"></i></span>
           <span class="about-in" aria-hidden="true"><em>IN</em> 광고 MOV</span>
           <button class="about-sfx" type="button" aria-pressed="true">효과음 <b>켬</b></button>
           <span class="about-out" aria-hidden="true"><em>OUT</em> HTML</span>
@@ -242,7 +242,12 @@
     <details class="about-sources">
       <summary>제작 정보·출처</summary>
       <p>정재환 <i>AI 광고 필름</i></p>
-      <p>CG Demo Reel은 스튜디오더블유바바 재직 중 참여한 작품을 다시 편집한 것으로, 수록된 애니메이션은 AI로 만든 것이 아닙니다. 「반찬통의 왕복」과 틈GO는 수업 과제로 혼자 만들었고, 「비상구, 해바라기 놀이학교」는 3인 팀 수업 과제입니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 틈GO는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://www.awwwards.com/" rel="noopener" target="_blank">Awwwards</a>에 소개된 사이트들을 참고했습니다.</p>
+      <dl class="about-intros">
+        <div><dt><span>개인작 1</span>반찬통의 왕복</dt><dd>락앤락 비공식 브랜드 필름으로, 1999년 도트 그래픽과 2007년 3D 그래픽을 같은 구도로 맞추고 After Effects에서 도트를 픽셀 단위로 흩었다가 3D로 모으는 시대 전환 연출을 기획·연출·편집한 개인 과제 프로젝트입니다.</dd></div>
+        <div><dt><span>개인작 2</span>틈GO</dt><dd>가상 의류 수거 및 세탁 서비스 브랜드 광고로, Google Flow·Kling·Seedance·Runway로 만든 영상에 Premiere Pro의 수동 자막 마스킹과 매뉴얼 트래킹을 더해 제작한 개인 과제 프로젝트입니다.</dd></div>
+        <div><dt><span>팀 프로젝트</span>비상구, 해바라기 놀이학교</dt><dd>Meta Quest 3·3S 기반의 혼합현실(MR) 공포 컨셉 프로젝트로, 총 3인의 팀 과제에서 총괄 감독을 맡아 엔딩 연출과 오프닝 편집을 직접 하며 완성한 대표작입니다.</dd></div>
+      </dl>
+      <p>CG Demo Reel은 스튜디오더블유바바 재직 중 참여한 작품을 다시 편집한 것으로, 수록된 애니메이션은 AI로 만든 것이 아닙니다. 「반찬통의 왕복」과 「틈GO」는 수업 과제로 혼자 만들었고, 「비상구, 해바라기 놀이학교」는 3인 팀 수업 과제입니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 「틈GO」는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://www.awwwards.com/" rel="noopener" target="_blank">Awwwards</a>에 소개된 사이트들을 참고했습니다.</p>
     </details>
   </div>
   <div class="about-signature" aria-hidden="true"><span lang="en">JEONG JAEHWAN</span></div>
