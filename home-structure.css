@@ -152,3 +152,7 @@ html:has(.home-panel[open]) { overflow: hidden; }
   .hx-cue i::after { animation: none; top: 0; height: 100%; opacity: .5; }
   :root.js:not(.story-document) .hx-works:not(.is-in) .hx-film { opacity: 1; translate: none; }
 }
+
+/* 261204: 제작 이야기 창은 제 내용이 붙은 뒤에 보인다 */
+.story-viewport iframe { transition: opacity .28s ease; }
+.story-viewport iframe.is-booting { opacity: 0; transition: none; }

@@ -163,82 +163,172 @@
     lower.classList.add('is-in'); io.disconnect();
   }, {rootMargin: '0px 0px -15% 0px'}).observe(lower);
 
-  // 숫자 네 칸(Grail 참고): 보이면 숫자가 올라가고, 칸마다 작품 색 공이 숫자만큼 떨어져 쌓인다. 마우스로 밀 수 있다.
+  // 숫자 네 칸(Grail 참고): 보이면 숫자가 올라가고, 칸마다 작품 색 구슬이 숫자만큼 떨어져 쌓인다.
+  // 261204: 바닥은 IN → OUT 줄. OUT 핸들을 끌어내리면 바닥이 기울고, 끝까지 내리면 구슬이 떨어져 사라진다.
+  // 놓으면 핸들이 튕기며 제자리로 돌아오고 구슬이 위에서 다시 떨어진다. 구슬에 마우스를 올리면 튀고, 튈 때마다 소리가 난다.
   const wrap = about.querySelector('.about-stats-wrap');
   const canvas = wrap.querySelector('.about-orbs');
   const ctx = canvas.getContext('2d');
   const cells = [...wrap.querySelectorAll('.about-stats li')];
+  const range = wrap.querySelector('.about-range');
+  const rule = range.querySelector('.about-rule');
+  const handle = range.querySelector('.about-handle');
+  const sfxButton = range.querySelector('.about-sfx');
+  const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32];
   const plan = [
-    [...Array(11)].map(() => ({r: 13})).concat([{r: 9}]),   // 11년 + 8개월
-    [{r: 36, c: '#f2dfad'}, {r: 36, c: '#22c55e'}],         // 반찬통의 왕복 · 틈GO
-    [{r: 42}],                                              // 비상구
-    [{r: 38}]                                               // 이 사이트
+    [...Array(11)].map((_, i) => ({r: 13, f: scale[i]})).concat([{r: 9, f: scale[11]}]),   // 11년 + 8개월
+    [{r: 36, c: '#f2dfad', f: 329.63}, {r: 36, c: '#22c55e', f: 392}],                    // 반찬통의 왕복 · 틈GO
+    [{r: 42, f: 261.63}],                                                                 // 비상구
+    [{r: 38, f: 440}]                                                                     // 이 사이트
   ];
-  let orbs = [], W = 0, H = 0, dpr = 1, bounds = [], running = 0, last = 0, started = false;
+  let orbs = [], W = 0, H = 0, dpr = 1, bounds = [], running = 0, last = 0, started = false, calm = 0;
+  let line = {x0: 0, y0: 0, x1: 0}, dy = 0, dv = 0, dragging = false, springing = false, open = false, startY = 0, startDy = 0;
+  const maxDy = () => Math.min(130, H * .32);
+
+  // 효과음: 브라우저가 소리를 허락하는 첫 클릭·키 입력 뒤부터 난다.
+  let actx = null, master = null, sfxOn = true, soundBudget = 0, soundStamp = 0;
+  try { sfxOn = localStorage.getItem('about-sfx') !== 'off'; } catch {}
+  const paintSfx = () => { sfxButton.setAttribute('aria-pressed', String(sfxOn)); sfxButton.querySelector('b').textContent = sfxOn ? '켬' : '끔'; };
+  paintSfx();
+  sfxButton.addEventListener('click', () => {
+    sfxOn = !sfxOn; paintSfx();
+    try { localStorage.setItem('about-sfx', sfxOn ? 'on' : 'off'); } catch {}
+  });
+  const unlock = () => {
+    try {
+      if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .5; master.connect(actx.destination); }
+      if (actx.state === 'suspended') actx.resume();
+    } catch {}
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(type => addEventListener(type, unlock, {passive: true}));
+  function tock(o, strength) {
+    if (!sfxOn || !actx || actx.state !== 'running') return;
+    const now = performance.now();
+    soundBudget = Math.min(16, soundBudget + (now - soundStamp) / 60); soundStamp = now;
+    if (soundBudget < 1 || now - (o.sound || 0) < 70) return;
+    soundBudget -= 1; o.sound = now;
+    const t = actx.currentTime, gain = Math.max(.02, Math.min(.22, strength * .22));
+    const osc = actx.createOscillator(), body = actx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(o.f * 1.5, t);
+    osc.frequency.exponentialRampToValueAtTime(o.f, t + .035);
+    body.gain.setValueAtTime(.0001, t);
+    body.gain.exponentialRampToValueAtTime(gain, t + .004);
+    body.gain.exponentialRampToValueAtTime(.0001, t + .18 + o.r / 220);
+    const tick = actx.createOscillator(), click = actx.createGain();
+    tick.type = 'triangle'; tick.frequency.value = o.f * 3.01;
+    click.gain.setValueAtTime(gain * .35, t); click.gain.exponentialRampToValueAtTime(.0001, t + .03);
+    osc.connect(body).connect(master); tick.connect(click).connect(master);
+    osc.start(t); osc.stop(t + .5); tick.start(t); tick.stop(t + .05);
+  }
+
   function measure() {
     const box = wrap.getBoundingClientRect();
     dpr = Math.min(2, devicePixelRatio || 1);
     W = box.width; H = box.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rr = range.getBoundingClientRect();
+    line = {x0: rr.left - box.left, y0: rr.top - box.top, x1: rr.right - box.left};
     bounds = cells.map(li => {
       const r = li.getBoundingClientRect(), pad = 10;
       const top = (li.querySelector('.as-note')?.getBoundingClientRect().bottom ?? r.top) - box.top + 12;
-      return {x0: r.left - box.left + (li === cells[0] ? 0 : pad), x1: r.right - box.left - pad, top, floor: r.bottom - box.top - 8};
+      // 휴대폰처럼 칸이 두 줄이면 윗줄 칸은 제 칸 바닥에 쌓인다(맨 아랫줄만 IN → OUT 줄이 바닥).
+      const shelf = r.bottom < rr.top - 4 ? r.bottom - box.top - 6 : null;
+      return {x0: r.left - box.left + (li === cells[0] || r.left - box.left < 4 ? 0 : pad), x1: r.right - box.left - pad, top, shelf};
     });
-    orbs.forEach(o => { const b = bounds[o.cell]; o.x = Math.min(Math.max(o.x, b.x0 + o.r), b.x1 - o.r); o.y = Math.min(o.y, b.floor - o.r); });
+  }
+  const floorAt = x => line.y0 + (Math.min(Math.max(x, line.x0), line.x1) - line.x0) * dy / Math.max(1, line.x1 - line.x0);
+  function spawnOne(o, i, cell, delay = 0) {
+    const b = bounds[cell], span = Math.max(1, b.x1 - b.x0 - 2 * o.r);
+    o.x = b.x0 + o.r + ((i * .618) % 1) * span; o.y = b.top - 60 - i * 46 - cell * 70 - delay;
+    o.vx = (Math.random() - .5) * 40; o.vy = 0; o.gone = false; o.alpha = 1;
   }
   function spawn() {
     const color = cells.map(li => getComputedStyle(li).getPropertyValue('--c').trim());
     orbs = [];
     plan.forEach((list, cell) => list.forEach((o, i) => {
-      const b = bounds[cell], span = Math.max(1, b.x1 - b.x0 - 2 * o.r);
-      orbs.push({cell, r: o.r, c: o.c || color[cell], x: b.x0 + o.r + ((i * 0.618) % 1) * span, y: b.top - 60 - i * 46 - cell * 70, vx: (Math.random() - .5) * 40, vy: 0});
+      const orb = {cell, i, r: o.r, f: o.f, c: o.c || color[cell]};
+      spawnOne(orb, i, cell); orbs.push(orb);
     }));
   }
   function step(dt) {
-    const g = 2200;
+    const g = 2200, len = Math.max(1, line.x1 - line.x0), nl = Math.hypot(len, dy);
+    const nx = dy / nl, ny = -len / nl;   // 바닥의 위쪽 법선
     for (const o of orbs) {
-      o.vy += g * dt; o.x += o.vx * dt; o.y += o.vy * dt;
-      o.vx *= .995;
+      if (o.gone) continue;
+      o.vy += g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= .996;
       const b = bounds[o.cell];
-      if (o.y + o.r > b.floor) { o.y = b.floor - o.r; o.vy *= -.32; o.vx *= .9; if (Math.abs(o.vy) < 30) o.vy = 0; }
-      if (o.x - o.r < b.x0) { o.x = b.x0 + o.r; o.vx = Math.abs(o.vx) * .5; }
-      if (o.x + o.r > b.x1) { o.x = b.x1 - o.r; o.vx = -Math.abs(o.vx) * .5; }
+      if (!open && b.shelf !== null) {
+        if (o.y + o.r > b.shelf) {
+          if (o.vy > 150) tock(o, o.vy / 900);
+          o.y = b.shelf - o.r; o.vy *= -.32; o.vx *= .9; if (Math.abs(o.vy) < 30) o.vy = 0;
+        }
+      } else if (!open) {
+        const dist = (o.x - line.x0) * nx + (o.y - line.y0) * ny;   // 바닥 위면 양수
+        if (dist < o.r && o.y < floorAt(o.x) + o.r * 2) {
+          o.x += nx * (o.r - dist); o.y += ny * (o.r - dist);
+          const vn = o.vx * nx + o.vy * ny;
+          if (vn < 0) {
+            if (vn < -150) tock(o, -vn / 900);
+            o.vx -= 1.32 * vn * nx; o.vy -= 1.32 * vn * ny;
+            o.vx *= .985;
+            if (Math.abs(vn) < 35 && Math.abs(dy) < 2) o.vy *= .5;
+          }
+        }
+      } else if (o.y - o.r > line.y0 + 30) {
+        o.alpha = Math.max(0, o.alpha - dt * 3.5);
+        if (o.y - o.r > H + 20 || o.alpha === 0) o.gone = true;
+      }
+      if (o.x - o.r < b.x0) { if (o.vx < -150) tock(o, -o.vx / 1200); o.x = b.x0 + o.r; o.vx = Math.abs(o.vx) * .5; }
+      if (o.x + o.r > b.x1) { if (o.vx > 150) tock(o, o.vx / 1200); o.x = b.x1 - o.r; o.vx = -Math.abs(o.vx) * .5; }
     }
     for (let i = 0; i < orbs.length; i++) for (let j = i + 1; j < orbs.length; j++) {
       const a = orbs[i], b = orbs[j];
-      if (a.cell !== b.cell) continue;
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, min = a.r + b.r;
+      if (a.cell !== b.cell || a.gone || b.gone) continue;
+      const dx = b.x - a.x, dyy = b.y - a.y, d = Math.hypot(dx, dyy) || .01, min = a.r + b.r;
       if (d >= min) continue;
-      const nx = dx / d, ny = dy / d, push = (min - d) / 2;
-      a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
-      const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-      if (rel < 0) { const k = -rel * .6; a.vx -= nx * k; a.vy -= ny * k; b.vx += nx * k; b.vy += ny * k; }
+      const ux = dx / d, uy = dyy / d, push = (min - d) / 2;
+      a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+      const rel = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy;
+      if (rel < 0) {
+        if (rel < -180) tock(a.r < b.r ? a : b, -rel / 1400);
+        const k = -rel * .6; a.vx -= ux * k; a.vy -= uy * k; b.vx += ux * k; b.vy += uy * k;
+      }
     }
   }
   function draw() {
     ctx.clearRect(0, 0, W, H);
     for (const o of orbs) {
+      if (o.gone) continue;
       ctx.save();
+      ctx.globalAlpha = .92 * o.alpha;
       ctx.shadowColor = o.c; ctx.shadowBlur = o.r * .9;
       const grad = ctx.createRadialGradient(o.x - o.r * .35, o.y - o.r * .4, o.r * .1, o.x, o.y, o.r);
       grad.addColorStop(0, '#ffffff'); grad.addColorStop(.28, o.c); grad.addColorStop(1, o.c + '55');
-      ctx.fillStyle = grad; ctx.globalAlpha = .92;
+      ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
   }
+  function paintTilt() {
+    const len = Math.max(1, line.x1 - line.x0);
+    rule.style.setProperty('--tilt', (Math.atan2(dy, len) * 180 / Math.PI).toFixed(3) + 'deg');
+  }
   function tick(now) {
     const dt = Math.min(.033, (now - last) / 1000 || .016); last = now;
+    if (springing) {   // 놓으면 탄성 있게 제자리로
+      dv += (-170 * dy - 11 * dv) * dt; dy += dv * dt;
+      if (Math.abs(dy) < .3 && Math.abs(dv) < 4) { dy = 0; dv = 0; springing = false; }
+      paintTilt();
+    }
     for (let s = 0; s < 3; s++) step(dt / 3);
     draw();
-    const fast = orbs.some(o => Math.abs(o.vx) > 14 || Math.abs(o.vy) > 14 || o.y + o.r < bounds[o.cell].top);
+    const fast = dragging || springing || orbs.some(o => !o.gone && (Math.abs(o.vx) > 14 || Math.abs(o.vy) > 14 || o.y + o.r < bounds[o.cell].top));
     calm = fast ? 0 : calm + 1;
     if (calm > 40) { orbs.forEach(o => { o.vx = o.vy = 0; }); draw(); running = 0; return; }
     running = requestAnimationFrame(tick);
   }
-  let calm = 0;
   const wake = () => { calm = 0; if (!running) { last = performance.now(); running = requestAnimationFrame(tick); } };
   function countUp() {
     wrap.querySelectorAll('b[data-count]').forEach(el => {
@@ -261,15 +351,63 @@
     io.disconnect(); document.fonts.ready.then(start);
   }, {rootMargin: '0px 0px -20% 0px'}).observe(wrap);
   new ResizeObserver(() => { if (!started) return; measure(); if (motion.matches) draw(); else wake(); }).observe(wrap);
+
+  // OUT 핸들 끌기
+  function release() {
+    if (!dragging) return;
+    dragging = false; range.classList.remove('is-dragging');
+    if (open) {   // 다 떨어졌으면 위에서 다시
+      open = false;
+      setTimeout(() => { orbs.forEach(o => { if (o.gone) spawnOne(o, o.i, o.cell, 40); }); wake(); }, 260);
+    }
+    springing = true; wake();
+  }
+  handle.addEventListener('pointerdown', e => {
+    if (e.button || !started) return;
+    e.preventDefault(); unlock();
+    handle.setPointerCapture(e.pointerId);
+    dragging = true; springing = false; dv = 0; startY = e.clientY; startDy = dy;
+    range.classList.add('is-dragging'); wake();
+  });
+  handle.addEventListener('pointermove', e => {
+    if (!dragging || motion.matches) return;
+    dy = Math.min(maxDy(), Math.max(0, startDy + e.clientY - startY));
+    if (!open && dy >= maxDy() - 1) { open = true; orbs.forEach(o => { o.vy += 60; }); }
+    paintTilt(); wake();
+  });
+  handle.addEventListener('pointerup', release);
+  handle.addEventListener('pointercancel', release);
+  handle.addEventListener('lostpointercapture', release);
+  handle.addEventListener('keydown', e => {   // 키보드: Enter·Space·↓ 로 한 번 떨어뜨리고 되돌리기
+    if (!['Enter', ' ', 'ArrowDown'].includes(e.key) || !started || motion.matches || dragging) return;
+    e.preventDefault(); unlock();
+    dragging = true; range.classList.add('is-dragging'); wake();
+    const t0 = performance.now(), to = maxDy();
+    const lower = now => {
+      const k = Math.min(1, (now - t0) / 380); dy = to * (1 - Math.pow(1 - k, 3)); paintTilt();
+      if (k < 1) return requestAnimationFrame(lower);
+      open = true; orbs.forEach(o => { o.vy += 60; });
+      setTimeout(release, 900);
+    };
+    requestAnimationFrame(lower);
+  });
+
+  // 구슬에 마우스를 올리면 튄다
   let lx = 0, ly = 0;
   wrap.addEventListener('pointermove', e => {
-    if (!started || motion.matches) return;
+    if (!started || motion.matches || dragging) return;
     const box = wrap.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
-    const vx = (x - lx) * 18, vy = (y - ly) * 18; lx = x; ly = y;
+    const vx = (x - lx) * 14; lx = x; ly = y;
     let hit = false;
     for (const o of orbs) {
-      const d = Math.hypot(o.x - x, o.y - y);
-      if (d < o.r + 26) { o.vx += vx * .5 + (o.x - x) * 6; o.vy += Math.min(0, vy * .5) - 260; hit = true; }
+      if (o.gone) continue;
+      const inside = Math.hypot(o.x - x, o.y - y) < o.r + 6;
+      if (inside && !o.hovered) {
+        o.vy = -(380 + Math.random() * 260) * (o.r > 20 ? .8 : 1);
+        o.vx += vx * .25 + (o.x - x) * 5;
+        tock(o, .8); hit = true;
+      }
+      o.hovered = inside;
     }
     if (hit) wake();
   });

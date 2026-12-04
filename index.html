@@ -39,15 +39,15 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=14"/>
 
 
-<link rel="stylesheet" href="home-structure.css?v=4"/>
-<link rel="stylesheet" href="home-about.css?v=10"/>
-<script defer src="home-about.js?v=8"></script>
+<link rel="stylesheet" href="home-structure.css?v=5"/>
+<link rel="stylesheet" href="home-about.css?v=11"/>
+<script defer src="home-about.js?v=9"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=7"/>
 <link rel="stylesheet" href="team-workflow.css"/>
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
-<script defer src="home-structure.js?v=9"></script>
+<script defer src="home-structure.js?v=10"></script>
 <script defer src="scene-board.js?v=7"></script>
 <script defer src="team-workflow.js?v=2"></script>
 <script defer src="presentation-viewer.js?v=9"></script>
@@ -120,7 +120,7 @@
 <div class="hx-works" id="hx-works">
 <header class="hx-works-head">
 <p class="hx-works-k"><span lang="en">Works</span><b>04</b></p>
-<p class="cl-hero-lede">11년 동안 3D 애니메이션의 라이팅·렌더링·합성을 맡아 왔고, 그 기준으로 AI 광고 두 편을 혼자, 팀 프로젝트 한 편을 총괄 감독으로 만들었습니다.</p>
+<p class="cl-hero-lede">3D 애니메이션 라이팅·렌더링·합성 분야의 다년간 경험과 노하우를 바탕으로, AI 광고 두 편을 제작하고 팀 프로젝트 한 편을 총괄 감독했습니다.</p>
 </header>
 <ul class="hx-films" aria-label="작품 네 편">
 <li class="hx-film hx-film--reel">
@@ -180,11 +180,6 @@
     <header class="about-opening">
       <div class="about-top">
         <p class="about-kicker" lang="en">About</p>
-        <div class="about-range" aria-hidden="true">
-          <span class="about-in"><em>IN</em> 광고 MOV</span>
-          <span class="about-rule"></span>
-          <span class="about-out"><em>OUT</em> HTML</span>
-        </div>
       </div>
       <div class="about-head">
         <h2 id="about-title">
@@ -200,19 +195,34 @@
           <li style="--c:#ff4d4f"><span class="as-label">팀 프로젝트 총괄 감독</span><strong><b data-count="1">1</b>편</strong><span class="as-note">비상구, 해바라기 놀이학교</span></li>
           <li style="--c:#ece8df"><span class="as-label">직접 만든 사이트</span><strong><b data-count="1">1</b>개</strong><span class="as-note">광고 MOV부터 HTML까지</span></li>
         </ul>
+        <div class="about-range">
+          <span class="about-rule"><i class="about-handle" tabindex="0" role="button" aria-label="OUT 핸들: 끌어내리면 구슬이 떨어지고, 놓으면 다시 돌아옵니다"></i></span>
+          <span class="about-in" aria-hidden="true"><em>IN</em> 광고 MOV</span>
+          <button class="about-sfx" type="button" aria-pressed="true">효과음 <b>켬</b></button>
+          <span class="about-out" aria-hidden="true"><em>OUT</em> HTML</span>
+        </div>
         <canvas class="about-orbs" aria-hidden="true"></canvas>
       </div>
       <div class="about-lower">
-        <ol class="about-career" aria-label="경력과 작품">
-          <li><a href="#CG Demo Reel" data-story="reel" data-work="reel"><span class="ac-name">스튜디오더블유바바</span><span class="ac-role">3D 애니메이션 라이팅·렌더링·합성</span><span class="ac-year">2014–2026</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="#반찬통의 왕복" data-story="memory" data-work="memory"><span class="ac-name">반찬통의 왕복</span><span class="ac-role">락앤락 비공식 브랜드 필름 · 기획·연출·편집</span><span class="ac-year">2026</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="#틈GO" data-story="tumgo" data-work="tumgo"><span class="ac-name">틈GO</span><span class="ac-role">가상 서비스 광고 · 기획·연출·편집</span><span class="ac-year">2026</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="team.html" data-work="team"><span class="ac-name">비상구, 해바라기 놀이학교</span><span class="ac-role">Meta Quest 3·3S 팀 프로젝트 · 총괄 감독·엔딩 연출</span><span class="ac-year">2026</span><i aria-hidden="true">→</i></a></li>
-        </ol>
+        <div class="about-career" aria-label="경력과 작품">
+          <section class="ac-group" aria-label="회사">
+            <h3 class="ac-cat">회사</h3>
+            <a href="#CG Demo Reel" data-story="reel" data-work="reel"><span class="ac-name">스튜디오더블유바바</span><span class="ac-role">3D 애니메이션 라이팅·렌더링·합성</span><span class="ac-year">2014–2026</span></a>
+          </section>
+          <section class="ac-group" aria-label="개인작">
+            <h3 class="ac-cat">개인작</h3>
+            <a href="#반찬통의 왕복" data-story="memory" data-work="memory"><span class="ac-name">반찬통의 왕복</span><span class="ac-role">락앤락 비공식 브랜드 필름 · 기획·연출·편집</span><span class="ac-year">2026</span></a>
+            <a href="#틈GO" data-story="tumgo" data-work="tumgo"><span class="ac-name">틈GO</span><span class="ac-role">가상 서비스 광고 · 기획·연출·편집</span><span class="ac-year">2026</span></a>
+          </section>
+          <section class="ac-group" aria-label="팀 프로젝트">
+            <h3 class="ac-cat">팀 프로젝트</h3>
+            <a href="team.html" data-work="team"><span class="ac-name">비상구 <small>(해바라기 놀이학교)</small></span><span class="ac-role">Meta Quest 3·3S · 총괄 감독·엔딩 연출</span><span class="ac-year">2026</span></a>
+          </section>
+        </div>
         <div class="about-tools" aria-label="쓰는 도구">
           <div><p class="at-h">3D · 합성</p><ul><li>Maya</li><li>Redshift</li><li>Nuke</li><li>Blender</li></ul></div>
           <div><p class="at-h">편집 · 모션</p><ul><li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li></ul></div>
-          <div><p class="at-h">생성 AI</p><ul><li>GPT Image</li><li>Google Flow (Veo 3.1)</li><li>Kling</li><li>Seedance</li><li>Runway</li><li>Nano Banana</li><li>ComfyUI</li></ul></div>
+          <div><p class="at-h">생성 AI</p><ul><li>GPT Image</li><li>Google Flow</li><li>Kling</li><li>Seedance</li><li>Runway</li><li>Nano Banana</li><li>ComfyUI</li><li>Higgsfield</li><li>ZCRE</li></ul></div>
           <div><p class="at-h">소리</p><ul><li>ElevenLabs</li><li>Suno</li><li>Mirelo</li></ul></div>
         </div>
       </div>
@@ -233,7 +243,7 @@
     <details class="about-sources">
       <summary>제작 정보·출처</summary>
       <p>정재환 <i>AI 광고 필름</i></p>
-      <p>모두 수업 과제로 만들었습니다. 「반찬통의 왕복」과 틈GO는 혼자, 팀 프로젝트는 팀원과 함께 만들었습니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 틈GO는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://irinamoi.com/" rel="noopener" target="_blank">Irina Moi</a>, <a href="https://www.incroy.com/" rel="noopener" target="_blank">Incroy</a>, <a href="https://abhayrohit.com/" rel="noopener" target="_blank">Abhay Rohit</a>의 사이트를 참고했습니다.</p>
+      <p>CG Demo Reel은 스튜디오더블유바바 재직 중 참여한 작품을 다시 편집한 것으로, 수록된 애니메이션은 AI로 만든 것이 아닙니다. 「반찬통의 왕복」과 틈GO는 수업 과제로 혼자 만들었고, 「비상구, 해바라기 놀이학교」는 3인 팀 수업 과제입니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 틈GO는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://www.awwwards.com/" rel="noopener" target="_blank">Awwwards</a>에 소개된 사이트들을 참고했습니다.</p>
     </details>
   </div>
   <div class="about-signature" aria-hidden="true"><span lang="en">JEONG JAEHWAN</span></div>
