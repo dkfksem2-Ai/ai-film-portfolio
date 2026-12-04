@@ -84,32 +84,68 @@
   clip-path: inset(50%); white-space: nowrap;
 }
 .about-words {
-  display: grid; justify-items: start; row-gap: .06em; font-size: clamp(66px,10vw,176px);
+  display: grid; justify-items: start; justify-self: center; row-gap: .06em; font-size: clamp(66px,10vw,176px);
   line-height: .98; letter-spacing: -.06em;
 }
 .about-words strong { font-weight: 700; }
 .about-words b { font-weight: 300; padding-left: .5em; color: #f2dfad; }
+/* 261204: IN → OUT 줄은 구슬 칸 맨 아래의 바닥. OUT 핸들을 볼륨 조절처럼 왼쪽으로 끌면 바닥이 줄고, 바닥이 사라진 자리의 구슬이 떨어진다 */
 .about-range {
-  display: grid; grid-template-columns: auto minmax(90px,clamp(120px,16vw,260px)) auto; align-items: center; gap: 16px;
-  font-size: clamp(14px,1.05vw,17px); line-height: 1.1; letter-spacing: -.02em; color: #ece8df;
+  position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: 24px; font-size: clamp(14px,1.05vw,17px); line-height: 1.1; letter-spacing: -.02em; color: #ece8df;
 }
 .about-range > span:not(.about-rule) { white-space: nowrap; }
 .about-range em, .about-range .tc-em { font-style: normal; font-size: .7em; font-weight: 600; letter-spacing: .16em; color: #f2dfad; }
 .about-in { font-weight: 700; }
 .about-out { font-weight: 300; letter-spacing: -.02em; }
 .about-rule {
-  position: relative; display: block; height: 10px; margin: 0 4px; transform-origin: left center;
+  position: absolute; left: 0; right: var(--cut, 0px); top: -6px; display: block; height: 12px; transform-origin: left center;
   background:
     linear-gradient(#f2dfad,#f2dfad) center / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, rgb(242 223 173 / .38) 0 1px, transparent 1px 14px) center / 100% 7px no-repeat;
+    repeating-linear-gradient(90deg, rgb(242 223 173 / .38) 0 1px, transparent 1px 18px) center / 100% 8px no-repeat;
 }
-.about-rule::before, .about-rule::after {
-  content: ""; position: absolute; top: 50%; width: 9px; height: 9px;
-  box-sizing: border-box; border: 2px solid #f2dfad; border-radius: 50%;
-  transform: translateY(-50%);
+.about-rule::before {
+  content: ""; position: absolute; top: 50%; left: -4px; width: 9px; height: 9px; border-radius: 50%;
+  background: #f2dfad; transform: translateY(-50%);
 }
-.about-rule::before { left: -4px; background: #f2dfad; }
-.about-rule::after { right: -4px; background: var(--color-paper); }
+.about-handle {
+  position: absolute; right: -10px; top: 50%; width: 20px; height: 20px; box-sizing: border-box; translate: 0 -50%;
+  border: 2px solid #f2dfad; border-radius: 50%; background: var(--color-paper); cursor: grab; touch-action: none;
+  transition: scale .25s cubic-bezier(.2,.8,.2,1), background .2s, border-color .2s, box-shadow .3s;
+}
+.about-handle::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; }   /* 잡기 쉬운 범위 */
+.about-handle { cursor: ew-resize; }
+.about-handle::before {   /* 물결 FX: 핸들 둘레로 두 겹의 고리가 부드럽게 퍼진다 */
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
+  animation: about-ripple 2.6s cubic-bezier(.2,.6,.3,1) infinite;
+}
+@keyframes about-ripple {
+  0% { box-shadow: 0 0 0 0 rgb(242 223 173 / .55), 0 0 0 0 rgb(242 223 173 / .3); }
+  70% { box-shadow: 0 0 0 16px rgb(242 223 173 / 0), 0 0 0 30px rgb(242 223 173 / 0); }
+  100% { box-shadow: 0 0 0 16px rgb(242 223 173 / 0), 0 0 0 30px rgb(242 223 173 / 0); }
+}
+.about-range.is-dragging .about-handle::before { animation-duration: 1.1s; }
+.about-range::before {   /* 줄어든 자리를 보여 주는 빈 레일 */
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; pointer-events: none; opacity: 0;
+  background: repeating-linear-gradient(90deg, rgb(242 223 173 / .28) 0 6px, transparent 6px 12px);
+  transition: opacity .25s ease;
+}
+.about-range.is-cut::before { opacity: 1; }
+@media (any-hover: hover) { .about-handle:hover { scale: 1.15; box-shadow: 0 0 0 6px rgb(242 223 173 / .12); } }
+.about-handle:focus-visible { outline: 2px solid #f2dfad; outline-offset: 4px; }
+.about-range.is-dragging .about-handle {   /* 오로라 네온 글로우 */
+  cursor: ew-resize; scale: 1.3; background: #fff; border-color: #fff;
+  box-shadow: 0 0 8px 2px #fff, 0 0 18px 6px #76d9e5, 0 0 34px 12px rgb(167 139 250 / .7), 0 0 60px 20px rgb(34 197 94 / .35);
+  animation: about-aurora 1.2s linear infinite;
+}
+@keyframes about-aurora { to { filter: hue-rotate(360deg); } }
+.about-sfx {
+  appearance: none; border: 1px solid var(--about-rule); border-radius: 999px; background: rgb(16 22 19 / .5);
+  padding: 6px 12px; color: #a9b4ab; font: 500 12.5px/1 "Pretendard Variable",Pretendard,sans-serif; cursor: pointer;
+}
+.about-sfx b { font-weight: 600; color: #f2dfad; }
+.about-sfx[aria-pressed="false"] b { color: #7f8a82; }
+.about-sfx:focus-visible { outline: 2px solid #f2dfad; outline-offset: 2px; }
 /* 배경: 네 작품 화면을 흐리게 깔고 천천히 바꿔 보여 준다. 경력 줄에 마우스를 올리면 그 작품이 앞으로 */
 #about.home-contact { position: relative; isolation: isolate; }
 .about-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #0d1210; }
@@ -148,7 +184,7 @@
 .about-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .about-stats li {
   position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px;
-  min-height: clamp(300px,40vh,400px); padding: clamp(18px,2.2vw,28px) clamp(16px,2vw,28px) 0;
+  min-height: clamp(300px,40vh,400px); padding: clamp(18px,2.2vw,28px) clamp(16px,2vw,28px) 6px;
 }
 .about-stats li:first-child { padding-left: 0; }
 .about-stats li + li::before {   /* 세로선: 위에서 아래로 */
@@ -171,34 +207,41 @@
   display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,24%); gap: clamp(28px,4vw,72px);
   align-items: start; margin-top: clamp(40px,6.5vh,80px);
 }
-.about-career { list-style: none; margin: 0; padding: 0; }
-.about-career li { position: relative; }
-.about-career li::before {   /* 줄마다 위 가로선이 그려진다 */
+.about-career { display: grid; }
+.ac-group {
+  position: relative; display: grid; grid-template-columns: 8.5em minmax(0,1fr); column-gap: clamp(14px,2vw,32px);
+  padding: clamp(14px,2vh,20px) 0;
+}
+.ac-group::before {   /* 묶음마다 위 가로선이 그려진다 */
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--about-rule);
   transform-origin: left; transition: transform .9s cubic-bezier(.65,0,.2,1) var(--d,0s);
 }
-.about-career li:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--about-rule); }
-.about-career li:nth-child(2) { --d: .1s; } .about-career li:nth-child(3) { --d: .2s; } .about-career li:nth-child(4) { --d: .3s; }
-.about-career a {
-  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,38%) minmax(0,1fr) 6.5em 1.2em;
-  align-items: baseline; gap: 10px clamp(14px,2vw,32px); padding: clamp(16px,2.2vh,22px) 4px;
-  color: #ece8df; text-decoration: none; transition: color .25s ease, padding .35s cubic-bezier(.22,.68,.25,1), opacity .7s ease var(--d,0s), translate .8s cubic-bezier(.2,.8,.2,1) var(--d,0s);
+.ac-group:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--about-rule); }
+.ac-group:nth-child(2) { --d: .12s; } .ac-group:nth-child(3) { --d: .24s; }
+.ac-cat {
+  grid-column: 1; grid-row: 1 / span 3; margin: 0; padding-top: .55em;
+  font: 600 12.5px/1.2 "Pretendard Variable",Pretendard,sans-serif; letter-spacing: .04em; color: #f2dfad;
 }
-.about-career a::before {
-  content: ""; position: absolute; inset: 1px 0 0; z-index: -1; background: #ece8df;
-  transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.22,.68,.25,1);
+.ac-group a {
+  grid-column: 2; display: grid; grid-template-columns: minmax(0,40%) minmax(0,1fr) 6.5em;
+  align-items: baseline; gap: 6px clamp(14px,2vw,32px); padding: 6px 0;
+  color: #ece8df; text-decoration: none;
+  transition: color .25s ease, opacity .7s ease var(--d,0s), translate .8s cubic-bezier(.2,.8,.2,1) var(--d,0s);
 }
-.about-career .ac-name { font-size: clamp(19px,1.75vw,28px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
+.about-career .ac-name { position: relative; width: fit-content; font-size: clamp(19px,1.75vw,28px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
+.about-career .ac-name small { font-size: .62em; font-weight: 500; letter-spacing: -.02em; color: #a9b4ab; }
+.about-career .ac-name::after {   /* 마우스를 올리면 이름 밑줄 */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: #f2dfad;
+  transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.22,.68,.25,1);
+}
 .about-career .ac-role { color: #a9b4ab; font-size: clamp(13.5px,1vw,16px); line-height: 1.4; transition: color .25s ease; }
-.about-career .ac-year { font: 500 clamp(14px,1.05vw,17px)/1 "Bricolage Grotesque","Pretendard Variable",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: #d9d4c8; text-align: right; transition: color .25s ease; }
-.about-career i { justify-self: end; font-style: normal; color: #17231c; opacity: 0; translate: -8px 0; transition: opacity .25s, translate .35s; }
+.about-career .ac-year { font: 500 clamp(14px,1.05vw,17px)/1 "Bricolage Grotesque","Pretendard Variable",sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: #d9d4c8; text-align: right; }
 @media (any-hover: hover) {
-  .about-career a:hover { color: #17231c; padding-inline: 18px 14px; }
-  .about-career a:hover::before { transform: scaleY(1); }
-  .about-career a:hover :is(.ac-role,.ac-year) { color: #33402f; }
-  .about-career a:hover i { opacity: 1; translate: 0 0; }
+  .ac-group a:hover { color: #f2dfad; }
+  .ac-group a:hover .ac-name::after { transform: scaleX(1); }
+  .ac-group a:hover .ac-role { color: #d9d4c8; }
 }
-.about-career a:focus-visible { outline: 2px solid #f2dfad; outline-offset: 2px; }
+.ac-group a:focus-visible { outline: 2px solid #f2dfad; outline-offset: 4px; }
 .about-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 20px; padding-top: 18px; transition: opacity .8s ease .35s, translate .9s cubic-bezier(.2,.8,.2,1) .35s; }
 .about-tools .at-h { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 1px solid #f2dfad66; color: #f2dfad; font-size: 13px; font-weight: 600; letter-spacing: .01em; width: fit-content; }
 .about-tools ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -218,16 +261,18 @@
 .js #about .about-stats-wrap:not(.is-in) .about-stats li::before { transform: scaleY(0); }
 .js #about .about-stats-wrap:not(.is-in) .about-stats li > * { opacity: 0; translate: 0 14px; }
 .about-stats li > * { transition: opacity .7s ease calc(var(--d,.1s) + .2s), translate .8s cubic-bezier(.2,.8,.2,1) calc(var(--d,.1s) + .2s); }
-.js #about .about-lower:not(.is-in) .about-career li::before { transform: scaleX(0); }
-.js #about .about-lower:not(.is-in) .about-career a { opacity: 0; translate: 0 18px; }
+.js #about .about-lower:not(.is-in) .ac-group::before { transform: scaleX(0); }
+.js #about .about-lower:not(.is-in) .ac-group :is(a,.ac-cat) { opacity: 0; translate: 0 18px; }
+.ac-cat { transition: opacity .7s ease var(--d,0s), translate .8s cubic-bezier(.2,.8,.2,1) var(--d,0s); }
 .js #about .about-lower:not(.is-in) .about-tools { opacity: 0; translate: 0 18px; }
 @media (prefers-reduced-motion: reduce) {
   .about-bg img.is-on, .about-bg::after { animation: none; }
   .js #about .about-opening.await-reveal .about-words strong,
   .js #about .about-stats-wrap:not(.is-in) .about-stats li > *,
-  .js #about .about-lower:not(.is-in) :is(.about-career a,.about-tools) { opacity: 1; translate: none; clip-path: none; }
-  .js #about .about-stats-wrap:not(.is-in)::before, .js #about .about-stats-wrap:not(.is-in) .about-stats li::before, .js #about .about-lower:not(.is-in) .about-career li::before { transform: none; }
+  .js #about .about-lower:not(.is-in) :is(.ac-group a,.ac-cat,.about-tools) { opacity: 1; translate: none; clip-path: none; }
+  .js #about .about-stats-wrap:not(.is-in)::before, .js #about .about-stats-wrap:not(.is-in) .about-stats li::before, .js #about .about-lower:not(.is-in) .ac-group::before { transform: none; }
   .about-peek { display: none; }
+  .about-handle::before { animation: none; }
 }
 @media (max-width:899.98px) {
   .about-head { grid-template-columns: 1fr; gap: clamp(22px,4vh,34px); }
@@ -238,16 +283,18 @@
   .about-stats li:nth-child(3)::before { display: none; }
   .about-stats li:nth-child(n+3) { border-top: 1px solid var(--about-rule); }
   .about-lower { grid-template-columns: 1fr; }
-  .about-career a { grid-template-columns: minmax(0,1fr) auto; }
+  .ac-group { grid-template-columns: 1fr; }
+  .ac-cat { grid-row: auto; padding: 0 0 4px; }
+  .ac-group a { grid-column: 1; grid-template-columns: minmax(0,1fr) auto; }
   .about-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .about-career .ac-role { grid-column: 1; grid-row: 2; }
   .about-career .ac-year { grid-column: 2; grid-row: 1; }
-  .about-career i { display: none; }
 }
 @media (max-width:599px) {
   .about-opening { padding-top: 72px; }
   .about-top { gap: 18px; }
-  .about-range { gap: 12px; font-size: 14px; grid-template-columns: auto minmax(60px,1fr) auto; width: 100%; }
+  .about-range { gap: 10px; font-size: 13.5px; }
+  .about-sfx { padding: 5px 10px; font-size: 12px; }
   .about-stats li { min-height: 220px; gap: 8px; padding: 16px 12px 0 14px; }
   .about-stats strong { font-size: 30px; }
 }
@@ -307,8 +354,14 @@
 .seoul-clock { font-size: 14px; font-variant-numeric: tabular-nums; color: #b3c2b5; }
 .about-sources { margin-top: 10px; font-size: 14px; color: #b3c2b5; line-height: 1.6; }
 .about-sources summary { cursor: pointer; width: fit-content; }
-.about-sources p { margin: 8px 0; }
+.about-sources p { margin: 8px 0; max-width: 980px !important; word-break: keep-all; }
 .about-sources a { color: inherit; }
+.about-intros { margin: 14px 0 12px; display: grid; gap: 0; max-width: 980px; border-top: 1px solid var(--about-rule); }
+.about-intros > div { display: grid; grid-template-columns: 15em minmax(0,1fr); gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid var(--about-rule); }
+.about-intros dt { display: grid; gap: 2px; color: #ece8df; font-weight: 600; word-break: keep-all; }
+.about-intros dt span { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: #f2dfad; }
+.about-intros dd { margin: 0; word-break: keep-all; }
+@media (max-width: 699.98px) { .about-intros > div { grid-template-columns: 1fr; } }
 .about-signature {
   width: 100%; overflow: clip; margin-top: 5px; padding-inline: .5%;
   height: min(.78em,22vh); font-size: min(9.8vw,25vh); font-weight: 700; white-space: nowrap; line-height: 1;

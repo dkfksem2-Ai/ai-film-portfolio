@@ -152,3 +152,11 @@ html:has(.home-panel[open]) { overflow: hidden; }
   .hx-cue i::after { animation: none; top: 0; height: 100%; opacity: .5; }
   :root.js:not(.story-document) .hx-works:not(.is-in) .hx-film { opacity: 1; translate: none; }
 }
+
+/* 261204: 제작 이야기 창은 제 내용이 붙은 뒤에 보인다 */
+.story-viewport iframe { transition: opacity .28s ease; }
+.story-viewport iframe.is-booting { opacity: 0; transition: none; }
+
+/* 261204: 제목 둘째 줄 앞의 작은 'AI로' (첫 줄 '그리고'와 같은 크기, 글줄 아래쪽에 붙는다) */
+.cl-hero-title .cl-it.cl-ai { vertical-align: baseline; margin: 0 .38em 0 0; letter-spacing: -.01em; font-family: var(--cl-sans); }
+@media (max-width: 640px) { :root:not(.story-document) .portfolio-home .cl-hero-title .r2 { padding-left: 0; } }

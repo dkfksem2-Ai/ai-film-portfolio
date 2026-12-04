@@ -122,6 +122,10 @@
   anchor.after(root);
   let list = false, request = 0, gesture = null, suppressClick = null;
   const tiles = []; // back to front; source order in the DOM is stable for keyboard/list use
+  const suits = [{mark:'♠', color:'#ece8df'}, {mark:'♥', color:'#ff6b6b'}, {mark:'♦', color:'#ff6b6b'}, {mark:'♣', color:'#ece8df'}];
+  let poker = false, dealing = false, layoutWidth = 0;
+  const live = node('span', 'riffle-live');   // 화면에는 안 보이고 화면 낭독기만 읽는 알림
+  live.setAttribute('role', 'status');
 
   const dialog = node('dialog','board-detail');
   const bar = node('header');
@@ -214,7 +218,7 @@
     const el = node('button','scene-tile');
     const label = node('span','scene-tile-label');
     const number = node('span','scene-tile-number',item.number || String(index+1).padStart(2,'0'));
-    const name = node('strong','scene-tile-name',item.label || item.title);
+    const name = node('strong','scene-tile-name',work === 'reel' ? item.title : item.label || item.title);
     const time = node('span','scene-tile-time',item.time);
     label.append(number,name);
     label.append(time);
@@ -230,21 +234,34 @@
     el.dataset.cut = item.id || String(index+1);
     // Start a new row per work only when a work has several cuts; one cut per work flows as a plain grid.
     if (work === 'reel' && items[index-1]?.title !== item.title && items.some((other, i) => i !== index && other.title === item.title)) el.dataset.first = '';
-    el.append(label,art);
+    if (work === 'reel') {
+      // 261204: 포커카드. 모서리에 번호와 무늬, 가운데 장면, 아래 작품 이름과 한 줄 설명.
+      const suit = suits[index % suits.length];
+      el.classList.add('poker-card');
+      el.style.setProperty('--suit', suit.color);
+      const corner = pos => {
+        const c = node('span', 'poker-corner ' + pos);
+        c.setAttribute('aria-hidden', 'true');
+        c.append(node('b', '', String(index + 1).padStart(2, '0')), node('i', '', suit.mark));
+        return c;
+      };
+      if (item.desc) label.append(node('span', 'poker-note', item.desc));
+      el.append(corner('tl'), art, label, corner('br'));
+    } else el.append(label,art);
     canvas.append(el);
-    const tile = {el, item, video:item.clip ? art : null, x:0, y:0};
+    const tile = {el, item, video:item.clip ? art : null, x:0, y:0, px:0, py:0, pr:0};
     tiles.push(tile);
     el.addEventListener('focus', () => raise(tile));
     el.addEventListener('pointerdown',e => {
       if (e.button || !e.isPrimary || gesture) return;
       suppressClick = null; raise(tile);
-      if (!compact.matches && !list) {
-        gesture = {tile, pointer:e.pointerId, startX:e.clientX, startY:e.clientY, x:tile.x, y:tile.y, moved:false};
+      if (!compact.matches && !list && !dealing) {
+        gesture = {tile, pointer:e.pointerId, startX:e.clientX, startY:e.clientY, x:poker ? tile.px : tile.x, y:poker ? tile.py : tile.y, moved:false};
       }
     });
     el.addEventListener('click',e => {
       if (suppressClick === el && e.detail) return;
-      if (!e.detail || list || compact.matches || e.pointerType === 'touch') enlarge(item);
+      if (!e.detail || list || poker || compact.matches || e.pointerType === 'touch') enlarge(item);
     });
     el.addEventListener('dblclick',e => {
       if (!list && !compact.matches && !dialog.open && !suppressClick && e.pointerType !== 'touch') enlarge(item);
@@ -255,26 +272,136 @@
     if (!g || g.pointer !== e.pointerId) return;
     const dx = e.clientX-g.startX, dy = e.clientY-g.startY;
     if (!g.moved && Math.hypot(dx,dy) < 5) return;
-    if (!g.moved) { g.moved = true; g.tile.el.setPointerCapture(e.pointerId); }
-    move(g.tile,g.x+dx,g.y+dy);
+    if (!g.moved) { g.moved = true; g.tile.el.setPointerCapture(e.pointerId); if (poker) g.tile.el.classList.add('is-lifted'); }
+    if (poker) {
+      const t = g.tile, maxX = canvas.clientWidth - t.el.offsetWidth * .4, maxY = canvas.clientHeight - t.el.offsetHeight * .4;
+      t.px = Math.max(-t.el.offsetWidth * .6, Math.min(maxX, g.x + dx));
+      t.py = Math.max(-t.el.offsetHeight * .3, Math.min(maxY, g.y + dy));
+      place(t);
+    } else move(g.tile,g.x+dx,g.y+dy);
     schedule();
   });
   function endDrag(e) {
     if (!gesture || e.pointerId !== gesture.pointer) return;
     if (gesture.moved) suppressClick = gesture.tile.el;
+    gesture.tile.el.classList.remove('is-lifted');
     gesture = null;
   }
   window.addEventListener('pointerup',endDrag,true);
   window.addEventListener('pointercancel',endDrag,true);
   function resize() {
     if (compact.matches) gesture = null;
-    else if (!list) tiles.forEach(tile => move(tile,tile.x,tile.y));
+    if (poker) {
+      if (!list && !dealing && Math.abs(canvas.clientWidth - layoutWidth) > 2) layout(false);
+    } else if (!compact.matches && !list) tiles.forEach(tile => move(tile,tile.x,tile.y));
     schedule();
+  }
+
+  // ---- 포커카드 배치: 넓은 화면은 부채꼴, 좁은 화면은 두 줄 ----
+  function place(tile) {
+    tile.el.style.transform = 'translate(' + tile.px.toFixed(1) + 'px,' + tile.py.toFixed(1) + 'px) rotate(' + tile.pr.toFixed(2) + 'deg)';
+  }
+  function slots() {
+    const W = canvas.clientWidth, n = tiles.length;
+    if (compact.matches) {
+      const gap = 12, cw = (W - gap) / 2, ch = cw * 1.4;
+      canvas.style.setProperty('--card-w', cw + 'px');
+      canvas.style.setProperty('--board-h', Math.ceil(n / 2) * (ch + gap) + 16 + 'px');
+      return tiles.map((_, i) => ({x:(i % 2) * (cw + gap), y:8 + Math.floor(i / 2) * (ch + gap), r:i % 2 ? 1.2 : -1.2}));
+    }
+    const cw = Math.max(190, Math.min(250, W * .19)), ch = cw * 1.4;
+    const step = Math.min(cw * .7, (W - cw - 40) / Math.max(1, n - 1));
+    const left = (W - (step * (n - 1) + cw)) / 2, mid = (n - 1) / 2;
+    canvas.style.setProperty('--card-w', cw + 'px');
+    canvas.style.setProperty('--board-h', ch + 150 + 'px');
+    return tiles.map((_, i) => {
+      const k = i - mid;
+      return {x:left + i * step, y:46 + k * k * 4.2, r:k * 4.6};
+    });
+  }
+  function layout(animate, order = tiles) {
+    const targets = slots();
+    layoutWidth = canvas.clientWidth;
+    canvas.classList.toggle('is-dealing', !!animate);
+    order.forEach((tile, i) => {
+      const t = targets[i];
+      tile.px = t.x; tile.py = t.y; tile.pr = t.r;
+      tile.el.style.setProperty('--deal-d', animate ? i * 55 + 'ms' : '0ms');
+      tile.el.style.zIndex = i + 1;
+      place(tile);
+    });
+    schedule();
+  }
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function riffleState(button, state) {
+    button.dataset.state = state;
+    button.querySelector('.riffle-sub').textContent = {idle:'카드 섞기', loading:'섞는 중…', success:'다시 펼침'}[state];
+  }
+  async function riffle(button) {
+    if (dealing || list || !poker) return;
+    dealing = true; gesture = null;
+    riffleState(button, 'loading');
+    button.setAttribute('aria-busy', 'true');
+    live.textContent = '';
+    for (const tile of tiles) tile.video?.pause();
+    const reduce = reduced.matches;
+    if (!reduce) {
+      const W = canvas.clientWidth, cw = tiles[0].el.offsetWidth, cx = (W - cw) / 2, top = 46;
+      canvas.classList.add('is-dealing');
+      // 1) 한 덩어리로 모은다
+      tiles.forEach((tile, i) => {
+        tile.px = cx + (Math.random() - .5) * 10; tile.py = top + (Math.random() - .5) * 8; tile.pr = (Math.random() - .5) * 8;
+        tile.el.style.setProperty('--deal-d', i * 25 + 'ms'); place(tile);
+      });
+      await wait(650);
+      // 2) 두 묶음으로 갈라 리플 셔플
+      const half = Math.ceil(tiles.length / 2);
+      tiles.forEach((tile, i) => {
+        const leftPile = i < half;
+        tile.px = cx + (leftPile ? -1 : 1) * cw * .62; tile.pr = leftPile ? -9 : 9; tile.py = top + 10;
+        tile.el.style.setProperty('--deal-d', '0ms'); place(tile);
+      });
+      await wait(420);
+      const a = tiles.slice(0, half), b = tiles.slice(half), merged = [];
+      while (a.length || b.length) { if (a.length) merged.push(a.pop()); if (b.length) merged.push(b.pop()); }
+      merged.forEach((tile, i) => {
+        tile.px = cx + (Math.random() - .5) * 6; tile.py = top + (Math.random() - .5) * 6; tile.pr = (Math.random() - .5) * 5;
+        tile.el.style.zIndex = i + 1; tile.el.style.setProperty('--deal-d', i * 45 + 'ms'); place(tile);
+      });
+      await wait(450 + merged.length * 45);
+    }
+    // 3) 순서를 섞고 다시 편다
+    for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+    tiles.forEach(tile => canvas.append(tile.el));
+    layout(!reduce);
+    await wait(reduce ? 0 : 600 + tiles.length * 55);
+    canvas.classList.remove('is-dealing');
+    riffleState(button, 'success');
+    button.removeAttribute('aria-busy');
+    live.textContent = '카드를 섞어 다시 펼쳤습니다.';
+    await wait(1400);
+    riffleState(button, 'idle');
+    dealing = false;
+    schedule();
+  }
+  function setupPoker() {
+    poker = true;
+    root.classList.add('is-poker');
+    const bar = node('div', 'riffle-bar');
+    const button = node('button', 'riffle-btn');
+    button.dataset.state = 'idle';
+    button.innerHTML = '<span class="riffle-dot" aria-hidden="true"><svg class="riffle-icon" viewBox="0 0 24 24"><path d="M3 7h4c2.5 0 4 1.5 5.5 5S16 17 18.5 17H21M3 17h4c2.5 0 4-1.5 5.5-5S16 7 18.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><i class="riffle-spin"></i><svg class="riffle-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span class="riffle-text" lang="en">Riffle Shuffle</span><span class="riffle-sub">카드 섞기</span>';
+    const hint = node('p', 'riffle-hint', '카드를 끌어 원하는 자리에 놓을 수 있고, 누르면 크게 봅니다.');
+    bar.append(button, hint, live);
+    canvas.after(bar);
+    button.addEventListener('click', () => riffle(button));
+    layout(false);
   }
   switcher.addEventListener('click', () => {
     list = !list;
     root.classList.toggle('is-list',list);
     switcher.textContent = list ? '보드로 보기' : '목록으로 보기';
+    if (poker && !list) layout(false);
     resize();
   });
   document.addEventListener('scroll',schedule,{capture:true,passive:true});
@@ -306,12 +433,13 @@
         const works = new Set(cuts.map(cut => cut.work)).size;
         title.append(node('small', 'scene-board-count', ' · ' + works + '개 작품 · ' + cuts.length + '컷'));
         items = cuts.map(cut => ({
-          id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초',
+          id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초', desc:cut.note,
           label:[cut.work,cut.note].filter(Boolean).join(' · '),
           clip:base+cut.clip, poster:base+cut.poster, resolution:cut.resolution
         }));
       }
       items.forEach(addTile);
+      if (work === 'reel') setupPoker();
       switcher.disabled = false;
       schedule();
     } catch {

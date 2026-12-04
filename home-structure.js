@@ -208,6 +208,12 @@
     address.hash = pendingAnchor;
     pendingAnchor = '';
     frame.src = address.href;
+    // 261204: 새 창이 제 내용을 다 붙이기 전에는 숨겨 둔다(메인 제목이 잠깐 비치던 문제).
+    frame.classList.add('is-booting');
+    const reveal = () => frame.classList.remove('is-booting');
+    frame.addEventListener('story-ready', reveal, {once: true});
+    frame.addEventListener('load', reveal, {once: true});
+    setTimeout(reveal, 4000);
     clearFrame();
     viewport.append(frame);
     closeButton.focus({preventScroll: true});
