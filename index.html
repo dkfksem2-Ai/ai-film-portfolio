@@ -69,16 +69,6 @@
 
 
 
-<!-- 방문자 집계(Vercel Web Analytics). 제작 이야기 패널 안의 화면(?story=)은 따로 세지 않는다 -->
-<script>
-if (!/[?&]story=/.test(location.search)) {
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  var vaScript = document.createElement('script');
-  vaScript.defer = true;
-  vaScript.src = '/_vercel/insights/script.js';
-  document.head.appendChild(vaScript);
-}
-</script>
 </head>
 <body>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
@@ -604,6 +594,16 @@ if (!/[?&]story=/.test(location.search)) {
 <script>
 /* '팀 프로젝트' 칸 검은 잉크 FX (v107) */
 addEventListener('load',function(){try{var t=document.querySelector('.ab-nav .n-team');if(!t||!window.InkFluid)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=navigator.connection;if(c&&c.saveData)return;var ink=window.InkFluid(t,{emit:'edges',timeScale:.5,emitRate:.28,emitForce:.55,inkPerSplat:.28,pointerInk:.16,maxAlpha:.72,curl:6,sheen:.07,densityDissipation:2,particles:30});if(!ink)return;t.classList.add('ink-on');t.addEventListener('pointerenter',function(){ink.puff()});t.addEventListener('focus',function(){ink.puff()});}catch(e){}});
+</script>
+<!-- 방문자 집계(Vercel Web Analytics). 제작 이야기 패널 안의 화면(?story=)은 따로 세지 않는다 -->
+<script>
+if (!/[?&]story=/.test(location.search)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  var vaScript = document.createElement('script');
+  vaScript.defer = true;
+  vaScript.src = '/_vercel/insights/script.js';
+  document.head.appendChild(vaScript);
+}
 </script>
 </body>
 </html>

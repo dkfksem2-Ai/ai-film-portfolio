@@ -797,11 +797,6 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 .why-deck:is(:hover,:focus-visible){background:color-mix(in srgb,#10252a 85%,#70d8dd);box-shadow:0 0 14px color-mix(in srgb,#70d8dd 32%,transparent)}
 .why-deck:focus-visible{outline:2px solid #8fe0e4;outline-offset:3px}
 </style>
-<!-- 방문자 집계(Vercel Web Analytics) -->
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <a class="skip" href="#film">본문으로 건너뛰기</a>
@@ -1435,5 +1430,10 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const v=e.target; if(v.preload!=='auto'){ v.preload='auto'; } io.unobserve(v); } }),{rootMargin:'35% 0px'}); document.querySelectorAll('video').forEach(v=>{ if(v.closest('#t-player')) return; io.observe(v); }); }
 })();
 </script>
+<!-- 방문자 집계(Vercel Web Analytics) -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
