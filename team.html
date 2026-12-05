@@ -1430,5 +1430,10 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
  if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const v=e.target; if(v.preload!=='auto'){ v.preload='auto'; } io.unobserve(v); } }),{rootMargin:'35% 0px'}); document.querySelectorAll('video').forEach(v=>{ if(v.closest('#t-player')) return; io.observe(v); }); }
 })();
 </script>
+<!-- 방문자 집계(Vercel Web Analytics) -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
