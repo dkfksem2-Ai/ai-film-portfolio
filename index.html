@@ -69,6 +69,16 @@
 
 
 
+<!-- 방문자 집계(Vercel Web Analytics). 제작 이야기 패널 안의 화면(?story=)은 따로 세지 않는다 -->
+<script>
+if (!/[?&]story=/.test(location.search)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  var vaScript = document.createElement('script');
+  vaScript.defer = true;
+  vaScript.src = '/_vercel/insights/script.js';
+  document.head.appendChild(vaScript);
+}
+</script>
 </head>
 <body>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
