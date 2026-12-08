@@ -122,7 +122,15 @@
   anchor.after(root);
   let list = false, request = 0, gesture = null, suppressClick = null;
   const tiles = []; // back to front; source order in the DOM is stable for keyboard/list use
-  const suits = [{mark:'♠', color:'#ece8df'}, {mark:'♥', color:'#ff6b6b'}, {mark:'♦', color:'#ff6b6b'}, {mark:'♣', color:'#ece8df'}];
+  // 261208: 빨간 무늬는 극장판 카드에만. 극장판은 ♦·♥, 나머지는 ♠·♣를 번갈아 쓴다.
+  const blackSuits = [{mark:'♠', color:'#ece8df'}, {mark:'♣', color:'#ece8df'}];
+  const redSuits = [{mark:'♦', color:'#ff6b6b'}, {mark:'♥', color:'#ff6b6b'}];
+  const isFilm = it => /^극장판/.test(it?.title || '');
+  const suitFor = (item, index, all) => {
+    const film = isFilm(item);
+    const n = all.slice(0, index).filter(it => isFilm(it) === film).length;
+    return (film ? redSuits : blackSuits)[n % 2];
+  };
   let poker = false, dealing = false, layoutWidth = 0;
   const live = node('span', 'riffle-live');   // 화면에는 안 보이고 화면 낭독기만 읽는 알림
   live.setAttribute('role', 'status');
@@ -236,7 +244,7 @@
     if (work === 'reel' && items[index-1]?.title !== item.title && items.some((other, i) => i !== index && other.title === item.title)) el.dataset.first = '';
     if (work === 'reel') {
       // 261204: 포커카드. 모서리에 번호와 무늬, 가운데 장면, 아래 작품 이름과 한 줄 설명.
-      const suit = suits[index % suits.length];
+      const suit = suitFor(item, index, items);
       el.classList.add('poker-card');
       el.style.setProperty('--suit', suit.color);
       const corner = pos => {
@@ -426,7 +434,7 @@
         await import('./team-data.js');
         items = teamScenes(window.TEAM);
       } else {
-        const response = await fetch(base+'works.json');
+        const response = await fetch(base+'works.json?v=1208');
         if (!response.ok) throw Error('작품 목록');
         const {items:cuts} = await response.json();
         reelDetails(cuts);
