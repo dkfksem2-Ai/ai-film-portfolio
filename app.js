@@ -480,10 +480,7 @@ window.WORKS = [
 
     video.connect(source);
 
-    if (video.isNative) {
-      screenPoster.hidden = false;
-      statusEl.textContent = '영상을 불러오는 중입니다';
-    }
+    // 불러오는 중·재생 버튼은 video-config.js가 영상 위에 띄운다
   }
 
   video.addEventListener('loadeddata', () => {
@@ -530,9 +527,7 @@ window.WORKS = [
       seekTo(c.start);
     }
 
-    if (tab === 'watch' && video.available) {
-      video.play().catch(() => {});
-    }
+    // 창이 열려도 바로 재생하지 않는다: "불러오는 중" → ▶ 재생 버튼에서 멈춤
 
     const toCuts = () => {
       const t = $('#sc-cuts');

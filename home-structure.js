@@ -64,9 +64,7 @@
         const reel = window.PortfolioVideo.create(native);
         const source = window.PORTFOLIO_VIDEO_URLS.reel;
 
-        if (reel.connect(source)) {
-          reel.play().catch(() => {});
-        }
+        reel.connect(source); // 바로 재생하지 않고 ▶ 재생 버튼에서 멈춤
 
         window.addEventListener('portfolio-story-close', () => {
           reel.destroy();

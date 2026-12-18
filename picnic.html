@@ -139,7 +139,7 @@
   <div class="dissolve" id="dissolve" aria-hidden="true"></div>
 
   <script src="assets/notes-memory.js"></script>
-  <script src="video-config.js?v=1218"></script>
+  <script src="video-config.js?v=1218b"></script>
   <script src="notes-config.js"></script>
   <script src="notes-db.js"></script>
   <script src="assets/v921/sky-pano.js"></script>
@@ -500,9 +500,7 @@
       return;
     }
 
-    if (film.connect(source)) {
-      film.play().catch(() => {});
-    }
+    film.connect(source); // 바로 재생하지 않고 ▶ 재생 버튼에서 멈춤
   }
 
   function filmDone() {

@@ -86,9 +86,10 @@ window.PORTFOLIO_VIDEO_URLS = {
     ].join(";");
 
     caption.style.cssText = [
-      "display:inline-block", "padding:12px 20px",
+      "display:inline-block", "padding:15px 28px",
       "border-radius:999px", "background:rgba(0,0,0,.78)",
-      "color:#fff", "font:600 16px sans-serif"
+      "border:1px solid rgba(255,255,255,.35)",
+      "color:#fff", "font:600 18px sans-serif"
     ].join(";");
 
     cover.append(caption);
@@ -103,6 +104,7 @@ window.PORTFOLIO_VIDEO_URLS = {
     let wanted = false;
     let playing = false;
     let ended = false;
+    let started = false;
     let target = null;
     let lastTime = 0;
     let duration = 0;
@@ -111,6 +113,19 @@ window.PORTFOLIO_VIDEO_URLS = {
     let watchdog = 0;
     let nativeEvents = null;
     let errorText = "";
+    let loadTimer = 0;
+
+    function clock(sec) {
+      const s = Math.floor(sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    // 누르기 전에는 재생하지 않고 이 버튼에서 멈춘다
+    function idleLabel() {
+      return target !== null && target >= 1
+        ? `▶ ${clock(target)}부터 재생`
+        : "▶ 재생";
+    }
 
     function emit(type) {
       events.dispatchEvent(new Event(type));
@@ -149,6 +164,7 @@ window.PORTFOLIO_VIDEO_URLS = {
     function showPlayer() {
       cover.style.display = "none";
       if (frame) frame.style.visibility = "visible";
+      if (mode === "native") host.style.display = "none";
     }
 
     function announcePlay() {
@@ -170,7 +186,8 @@ window.PORTFOLIO_VIDEO_URLS = {
       wanted = playing = false;
       errorText = text;
 
-      if (mode === "youtube") {
+      if (mode === "youtube" || (mode === "native" && screening)) {
+        host.style.display = "block";
         showCover(text, false);
       }
 
@@ -181,6 +198,7 @@ window.PORTFOLIO_VIDEO_URLS = {
       serial++;
       stopClock();
       clearTimeout(watchdog);
+      clearTimeout(loadTimer);
       nativeEvents?.abort();
       nativeEvents = null;
 
@@ -190,7 +208,7 @@ window.PORTFOLIO_VIDEO_URLS = {
 
       player = null;
       frame = null;
-      ready = wanted = playing = ended = false;
+      ready = wanted = playing = ended = started = false;
       target = null;
       lastTime = duration = 0;
       errorText = "";
@@ -217,6 +235,13 @@ window.PORTFOLIO_VIDEO_URLS = {
 
       if (mode === "youtube") {
         if (!ready) return;
+        // 아직 한 번도 안 눌렀으면 위치만 기억하고 버튼에 시간 표시
+        if (!started && !wanted) {
+          if (cover.style.display !== "none" && !errorText) {
+            showCover(idleLabel());
+          }
+          return;
+        }
         player.seekTo(t, true);
       } else if (mode === "native") {
         if (native.readyState < 1) return;
@@ -269,14 +294,34 @@ window.PORTFOLIO_VIDEO_URLS = {
         native.style.display = "";
         native.preload = "metadata";
 
+        const armNative = () => {
+          clearTimeout(loadTimer);
+          if (screening && !started && !errorText) {
+            showCover(idleLabel());
+          }
+        };
+
+        if (screening) {
+          host.style.display = "block";
+          showCover("영상을 불러오는 중입니다");
+          // 휴대폰처럼 미리 불러오지 않는 브라우저에서도 버튼이 뜨게
+          loadTimer = setTimeout(armNative, 2500);
+        }
+
         on("loadedmetadata", () => {
           applyTarget();
+          armNative();
           emit("loadedmetadata");
         });
 
         on("loadeddata", () => emit("loadeddata"));
         on("timeupdate", () => emit("timeupdate"));
-        on("play", announcePlay);
+        on("play", () => {
+          started = true;
+          clearTimeout(loadTimer);
+          showPlayer();
+          announcePlay();
+        });
         on("pause", () => emit("pause"));
         on("ended", () => emit("ended"));
 
@@ -346,7 +391,7 @@ window.PORTFOLIO_VIDEO_URLS = {
               emit("loadeddata");
 
               if (wanted) startYouTube();
-              else showCover("▶ 재생");
+              else showCover(idleLabel());
             },
 
             onStateChange(event) {
@@ -360,7 +405,7 @@ window.PORTFOLIO_VIDEO_URLS = {
                   return;
                 }
 
-                wanted = playing = true;
+                wanted = playing = started = true;
                 ended = false;
 
                 clearTimeout(watchdog);
@@ -394,7 +439,7 @@ window.PORTFOLIO_VIDEO_URLS = {
 
               wanted = playing = false;
               clearTimeout(watchdog);
-              showCover("▶ 재생");
+              showCover(idleLabel());
             },
 
             onError(event) {
