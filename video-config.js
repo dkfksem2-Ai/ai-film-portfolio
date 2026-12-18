@@ -1,4 +1,520 @@
 window.PORTFOLIO_VIDEO_URLS = {
-  memory: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/04.%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC%20%EC%97%90%EC%85%8B%20%ED%94%84%EB%A1%9C%EB%8D%95%EC%85%98-%EC%A0%95%EC%9E%AC%ED%99%98.mp4",
-  tumgo: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/01.AI%20%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C%26%EA%B4%91%EA%B3%A0%20%EC%9C%A4%EB%A6%AC%20%EC%A0%95%EC%9E%AC%ED%99%98_Final.mp4"
+  memory: { youtube: "GIKLVsdMQig" },
+  tumgo:  { youtube: "dZDJ5g2Nf7o" },
+  reel:   { youtube: "TNNZWtf6qZk" },
+  team: "assets/team/bisanggu-final-1080p.mp4"
 };
+
+;(() => {
+  "use strict";
+
+  let apiPromise;
+
+  function loadYouTube() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (apiPromise) return apiPromise;
+
+    apiPromise = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      const script = document.createElement("script");
+      let finished = false;
+
+      const finish = (error) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timeout);
+
+        if (window.onYouTubeIframeAPIReady === ready) {
+          window.onYouTubeIframeAPIReady = previous;
+        }
+
+        if (error) {
+          script.remove();
+          apiPromise = undefined;
+          reject(error);
+        } else {
+          resolve(window.YT);
+        }
+      };
+
+      function ready() {
+        try {
+          if (typeof previous === "function") previous();
+        } finally {
+          finish(window.YT?.Player ? null : new Error("YT unavailable"));
+        }
+      }
+
+      const timeout = setTimeout(
+        () => finish(new Error("YouTube API timeout")),
+        15000
+      );
+
+      window.onYouTubeIframeAPIReady = ready;
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.onerror = () => finish(new Error("YouTube API unavailable"));
+      document.head.append(script);
+    });
+
+    return apiPromise;
+  }
+
+  function create(native) {
+    const events = new EventTarget();
+    const host = document.createElement("div");
+    const cover = document.createElement("button");
+    const caption = document.createElement("span");
+
+    const screening = native.id === "screen-video";
+
+    host.style.cssText = screening
+      ? "position:absolute;inset:0;width:100%;height:100%;background:#000"
+      : "position:relative;width:100%;aspect-ratio:16/9;background:#000";
+
+    if (native.closest(".story-reel")) {
+      host.style.maxHeight = "65svh";
+    }
+
+    cover.type = "button";
+    cover.style.cssText = [
+      "position:absolute", "inset:0", "width:100%", "height:100%",
+      "border:0", "padding:0", "cursor:pointer",
+      "background-color:#000", "background-position:center",
+      "background-size:contain", "background-repeat:no-repeat",
+      "color:#fff", "z-index:1"
+    ].join(";");
+
+    caption.style.cssText = [
+      "display:inline-block", "padding:12px 20px",
+      "border-radius:999px", "background:rgba(0,0,0,.78)",
+      "color:#fff", "font:600 16px sans-serif"
+    ].join(";");
+
+    cover.append(caption);
+    host.append(cover);
+    native.after(host);
+    host.style.display = "none";
+
+    let mode = "empty";
+    let player = null;
+    let frame = null;
+    let ready = false;
+    let wanted = false;
+    let playing = false;
+    let ended = false;
+    let target = null;
+    let lastTime = 0;
+    let duration = 0;
+    let timer = 0;
+    let serial = 0;
+    let watchdog = 0;
+    let nativeEvents = null;
+    let errorText = "";
+
+    function emit(type) {
+      events.dispatchEvent(new Event(type));
+    }
+
+    function stopClock() {
+      clearInterval(timer);
+      timer = 0;
+    }
+
+    function tick() {
+      if (!ready || !player) return;
+      const t = player.getCurrentTime();
+      const d = player.getDuration();
+
+      if (Number.isFinite(t)) lastTime = t;
+      if (Number.isFinite(d) && d > 0) duration = d;
+
+      emit("timeupdate");
+    }
+
+    function showCover(text, enabled = true) {
+      if (frame) frame.style.visibility = "hidden";
+
+      cover.style.display = "block";
+      cover.disabled = !enabled;
+      cover.style.cursor = enabled ? "pointer" : "default";
+      cover.style.backgroundImage = native.poster
+        ? `url(${JSON.stringify(native.poster)})`
+        : "none";
+
+      caption.textContent = text;
+      cover.setAttribute("aria-label", text);
+    }
+
+    function showPlayer() {
+      cover.style.display = "none";
+      if (frame) frame.style.visibility = "visible";
+    }
+
+    function announcePlay() {
+      emit("play");
+      document.dispatchEvent(new Event("portfolio-film-play"));
+
+      if (window.parent !== window) {
+        try {
+          window.parent.document.dispatchEvent(
+            new Event("portfolio-film-play")
+          );
+        } catch (_) {}
+      }
+    }
+
+    function fail(text) {
+      stopClock();
+      clearTimeout(watchdog);
+      wanted = playing = false;
+      errorText = text;
+
+      if (mode === "youtube") {
+        showCover(text, false);
+      }
+
+      emit("error");
+    }
+
+    function release() {
+      serial++;
+      stopClock();
+      clearTimeout(watchdog);
+      nativeEvents?.abort();
+      nativeEvents = null;
+
+      if (player) {
+        try { player.destroy(); } catch (_) {}
+      }
+
+      player = null;
+      frame = null;
+      ready = wanted = playing = ended = false;
+      target = null;
+      lastTime = duration = 0;
+      errorText = "";
+
+      native.pause();
+      native.removeAttribute("src");
+      native.load();
+      native.hidden = true;
+      native.style.display = "none";
+
+      host.replaceChildren(cover);
+      host.style.display = "none";
+      mode = "empty";
+    }
+
+    function applyTarget() {
+      if (target === null) return;
+
+      const d = media.duration;
+      const t = Math.max(
+        0,
+        d > 0 ? Math.min(target, Math.max(0, d - 0.05)) : target
+      );
+
+      if (mode === "youtube") {
+        if (!ready) return;
+        player.seekTo(t, true);
+      } else if (mode === "native") {
+        if (native.readyState < 1) return;
+        native.currentTime = t;
+      } else {
+        return;
+      }
+
+      lastTime = t;
+      target = null;
+      emit("timeupdate");
+    }
+
+    function startYouTube() {
+      if (!ready || !wanted) return;
+
+      if (ended && target === null) target = 0;
+      ended = false;
+
+      applyTarget();
+      player.unMute();
+      player.playVideo();
+
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        if (wanted && !playing) {
+          showCover("▶ 재생");
+        }
+      }, 3500);
+    }
+
+    function connect(source) {
+      release();
+
+      const token = serial;
+      const id = typeof source?.youtube === "string"
+        ? source.youtube.trim() : "";
+
+      if (typeof source === "string" && source.trim()) {
+        mode = "native";
+        nativeEvents = new AbortController();
+
+        const on = (name, fn) => {
+          native.addEventListener(name, fn, {
+            signal: nativeEvents.signal
+          });
+        };
+
+        native.hidden = false;
+        native.style.display = "";
+        native.preload = "metadata";
+
+        on("loadedmetadata", () => {
+          applyTarget();
+          emit("loadedmetadata");
+        });
+
+        on("loadeddata", () => emit("loadeddata"));
+        on("timeupdate", () => emit("timeupdate"));
+        on("play", announcePlay);
+        on("pause", () => emit("pause"));
+        on("ended", () => emit("ended"));
+
+        on("error", () => {
+          fail("영상을 재생할 수 없습니다");
+        });
+
+        native.src = source;
+        native.load();
+        return true;
+      }
+
+      host.style.display = "block";
+
+      if (!id) {
+        showCover("영상 준비 중입니다", false);
+        return false;
+      }
+
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+        showCover("영상 ID를 확인해 주세요", false);
+        return false;
+      }
+
+      mode = "youtube";
+      showCover("영상을 불러오는 중입니다", false);
+
+      const mount = document.createElement("div");
+      host.prepend(mount);
+
+      loadYouTube().then(YT => {
+        if (token !== serial) return;
+
+        player = new YT.Player(mount, {
+          width: "100%",
+          height: "100%",
+          videoId: id,
+
+          playerVars: {
+            autoplay: 0,
+            controls: 1,
+            playsinline: 1,
+            rel: 0,
+            ...(location.protocol.startsWith("http")
+              ? { origin: location.origin }
+              : {})
+          },
+
+          events: {
+            onReady(event) {
+              if (token !== serial) return;
+
+              player = event.target;
+              ready = true;
+              frame = player.getIframe();
+
+              frame.style.cssText =
+                "position:absolute;inset:0;width:100%;height:100%;" +
+                "border:0;visibility:hidden";
+
+              frame.title =
+                native.getAttribute("aria-label") || "작품 영상";
+
+              duration = player.getDuration() || 0;
+
+              emit("loadedmetadata");
+              emit("loadeddata");
+
+              if (wanted) startYouTube();
+              else showCover("▶ 재생");
+            },
+
+            onStateChange(event) {
+              if (token !== serial || !ready) return;
+
+              const state = event.data;
+
+              if (state === YT.PlayerState.PLAYING) {
+                if (!wanted && !playing && cover.style.display !== "none") {
+                  player.pauseVideo();
+                  return;
+                }
+
+                wanted = playing = true;
+                ended = false;
+
+                clearTimeout(watchdog);
+                showPlayer();
+                tick();
+                stopClock();
+                timer = setInterval(tick, 200);
+                announcePlay();
+
+              } else if (state === YT.PlayerState.PAUSED) {
+                clearTimeout(watchdog);
+                stopClock();
+                tick();
+                wanted = playing = false;
+                showCover("▶ 이어보기");
+                emit("pause");
+
+              } else if (state === YT.PlayerState.ENDED) {
+                clearTimeout(watchdog);
+                stopClock();
+                tick();
+                wanted = playing = false;
+                ended = true;
+                showCover("▶ 다시 보기");
+                emit("ended");
+              }
+            },
+
+            onAutoplayBlocked() {
+              if (token !== serial) return;
+
+              wanted = playing = false;
+              clearTimeout(watchdog);
+              showCover("▶ 재생");
+            },
+
+            onError(event) {
+              if (token !== serial) return;
+
+              fail(`영상을 재생할 수 없습니다 (오류 ${event.data})`);
+            }
+          }
+        });
+
+        frame = player.getIframe();
+        frame.style.visibility = "hidden";
+
+      }).catch(() => {
+        if (token === serial) {
+          fail("유튜브 영상을 불러올 수 없습니다");
+        }
+      });
+
+      return true;
+    }
+
+    const media = {
+      connect,
+      destroy: release,
+
+      addEventListener(...args) {
+        events.addEventListener(...args);
+      },
+
+      removeEventListener(...args) {
+        events.removeEventListener(...args);
+      },
+
+      get available() {
+        return mode !== "empty";
+      },
+
+      get isNative() {
+        return mode === "native";
+      },
+
+      get errorText() {
+        return errorText;
+      },
+
+      get poster() {
+        return native.poster;
+      },
+
+      set poster(value) {
+        native.poster = value;
+      },
+
+      get currentTime() {
+        if (target !== null) return target;
+        return mode === "native" ? native.currentTime : lastTime;
+      },
+
+      set currentTime(value) {
+        if (!Number.isFinite(value) || mode === "empty") return;
+        target = Math.max(0, value);
+        ended = false;
+        applyTarget();
+      },
+
+      get duration() {
+        return mode === "native"
+          ? (native.duration || 0)
+          : duration;
+      },
+
+      get paused() {
+        return mode === "native" ? native.paused : !playing;
+      },
+
+      get ended() {
+        return mode === "native" ? native.ended : ended;
+      },
+
+      play() {
+        if (mode === "native") {
+          native.muted = false;
+          return native.play();
+        }
+
+        if (mode === "youtube" && !errorText) {
+          wanted = true;
+          startYouTube();
+        }
+
+        return Promise.resolve();
+      },
+
+      pause() {
+        wanted = playing = false;
+        stopClock();
+        clearTimeout(watchdog);
+
+        if (mode === "native") {
+          native.pause();
+        } else if (mode === "youtube") {
+          if (ready && !ended) {
+            tick();
+            player.pauseVideo();
+          }
+
+          if (!errorText) {
+            showCover(ended ? "▶ 다시 보기" : "▶ 이어보기");
+          }
+        }
+      }
+    };
+
+    cover.addEventListener("click", () => {
+      media.play().catch(() => {});
+    });
+
+    return media;
+  }
+
+  window.PortfolioVideo = { create };
+})();

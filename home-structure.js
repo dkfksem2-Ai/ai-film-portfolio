@@ -58,8 +58,24 @@
       main.append(content(work));
       mountCredits(work);
       document.addEventListener('DOMContentLoaded', () => {
-        main.querySelector('video').src = window.PORTFOLIO_VIDEO_URLS.reel;
-      }, {once: true});
+        const native = main.querySelector('.story-reel video');
+        if (!native) return;
+
+        const reel = window.PortfolioVideo.create(native);
+        const source = window.PORTFOLIO_VIDEO_URLS.reel;
+
+        if (reel.connect(source)) {
+          reel.play().catch(() => {});
+        }
+
+        window.addEventListener('portfolio-story-close', () => {
+          reel.destroy();
+        }, { once: true });
+
+        window.addEventListener('pagehide', () => {
+          reel.destroy();
+        }, { once: true });
+      }, { once: true });
     } else {
       if (teamCard) {
         const header = document.createElement('header');
@@ -181,7 +197,17 @@
 
   function clearFrame() {
     const frame = viewport.querySelector('iframe');
-    frame?.contentDocument?.querySelectorAll('video,audio').forEach(media => media.pause());
+
+    if (frame?.contentWindow && frame.contentDocument) {
+      frame.contentWindow.dispatchEvent(
+        new frame.contentWindow.Event('portfolio-story-close')
+      );
+
+      frame.contentDocument
+        .querySelectorAll('video,audio')
+        .forEach(media => media.pause());
+    }
+
     viewport.replaceChildren();
   }
 
@@ -198,6 +224,8 @@
     panel.querySelector('h2').textContent = title;
     panel.dataset.work = work;
     const frame = document.createElement('iframe');
+    frame.allow = 'autoplay; fullscreen';
+    frame.allowFullscreen = true;
     frame.title = title;
     const address = new URL(location.pathname, location.origin);
     address.searchParams.set('story', work);

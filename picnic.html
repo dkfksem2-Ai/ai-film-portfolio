@@ -139,7 +139,7 @@
   <div class="dissolve" id="dissolve" aria-hidden="true"></div>
 
   <script src="assets/notes-memory.js"></script>
-  <script src="video-config.js"></script>
+  <script src="video-config.js?v=1218"></script>
   <script src="notes-config.js"></script>
   <script src="notes-db.js"></script>
   <script src="assets/v921/sky-pano.js"></script>
@@ -471,13 +471,59 @@
   function bgmTo(v){bgmTarget=v;if(v>0&&bgm.paused){bgm.volume=bgmVol;bgm.play().catch(()=>{})}}
   // ---- 영상 먼저: 한 번 본 사람은 바로 쪽지로 ----
   const SEEN='bancham-film-seen';let filmSeen=false;try{filmSeen=localStorage.getItem(SEEN)==='1'}catch(e){}
-  const film=$('#film');
-  function askFilm(){if(filmSeen)return false;$('#ask').hidden=false;$('#hint').classList.add('is-off');return true}
-  function playFilm(){$('#ask').hidden=true;$('#theater').hidden=false;bgmTo(0);if(ac&&master)master.gain.value=0;
-    const url=(window.PORTFOLIO_VIDEO_URLS||{}).memory;
-    if(url&&location.protocol!=='file:'){film.hidden=false;$('#film-empty').hidden=true;if(!film.src)film.src=url;film.play().catch(()=>{})}
-    else{film.hidden=true;$('#film-empty').hidden=false}}
-  function filmDone(){film.pause();filmSeen=true;try{localStorage.setItem(SEEN,'1')}catch(e){}$('#theater').hidden=true;bgmTo(BGM_MAX);if(ac&&master)master.gain.value=soundOn?.5:0;setTimeout(()=>openBox(sharedNote),500)}
+  const film = window.PortfolioVideo.create($('#film'));
+
+  function askFilm() {
+    if (filmSeen) return false;
+
+    $('#ask').hidden = false;
+    $('#hint').classList.add('is-off');
+    return true;
+  }
+
+  function playFilm() {
+    $('#ask').hidden = true;
+    $('#theater').hidden = false;
+    $('#film-empty').hidden = true;
+
+    bgmTo(0);
+
+    if (ac && master) {
+      master.gain.value = 0;
+    }
+
+    const source = window.PORTFOLIO_VIDEO_URLS.memory;
+
+    if (location.protocol === 'file:') {
+      film.destroy();
+      $('#film-empty').hidden = false;
+      return;
+    }
+
+    if (film.connect(source)) {
+      film.play().catch(() => {});
+    }
+  }
+
+  function filmDone() {
+    if ($('#theater').hidden) return;
+
+    film.destroy();
+    filmSeen = true;
+
+    try {
+      localStorage.setItem(SEEN, '1');
+    } catch (_) {}
+
+    $('#theater').hidden = true;
+    bgmTo(BGM_MAX);
+
+    if (ac && master) {
+      master.gain.value = soundOn ? .5 : 0;
+    }
+
+    setTimeout(() => openBox(sharedNote), 500);
+  }
   $('#watch').addEventListener('click',playFilm);
   $('#theater-done').addEventListener('click',filmDone);
   film.addEventListener('ended',filmDone);

@@ -2,11 +2,11 @@ window.__noSnap=true;   /* v14: 자동 이동 끔(남은 확인 코드도 이 �
 /* app.js — index.html 스크립트 묶음 (2026-12-01). 원래 25개 defer 파일을 같은 순서로 합침. 각 구간 머리의 ==== 파일명 ==== 이 원래 파일. */
 
 /* ==================== video-config.js ==================== */
-;window.PORTFOLIO_VIDEO_URLS = {
-  memory: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/04.%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC%20%EC%97%90%EC%85%8B%20%ED%94%84%EB%A1%9C%EB%8D%95%EC%85%98-%EC%A0%95%EC%9E%AC%ED%99%98.mp4",
-  tumgo: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/01.AI%20%EB%A6%AC%ED%84%B0%EB%9F%AC%EC%8B%9C%26%EA%B4%91%EA%B3%A0%20%EC%9C%A4%EB%A6%AC%20%EC%A0%95%EC%9E%AC%ED%99%98_Final.mp4",
-  team: "assets/team/bisanggu-final-1080p.mp4",
-  reel: "https://tmkkkfssvlfdkihs.public.blob.vercel-storage.com/JAE-HWAN_JUNG_CG_SHOWREEL_2026_1080p_Demo_REEL_v3.mp4"
+;window.PORTFOLIO_VIDEO_URLS ??= {
+  memory: { youtube: "" },
+  tumgo: { youtube: "" },
+  reel: { youtube: "" },
+  team: "assets/team/bisanggu-final-1080p.mp4"
 };
 
 
@@ -208,12 +208,9 @@ window.WORKS = [
     reel: {name:'CG Demo Reel',cuts:[]}
   };
   let currentFilm='memory', currentCut=0;
-  // Public film URLs are configured in video-config.js (never put a Blob token here).
-  const configured=window.PORTFOLIO_VIDEO_URLS||{};
-  const videoState = Object.fromEntries(Object.keys(projectData).map(key => [
-    key, {url: configured[key] || null, name: projectData[key].name}
-  ]));
-  const dialog=$('#screening-dialog'),video=$('#screen-video');
+  const configured = window.PORTFOLIO_VIDEO_URLS || {};
+  const dialog = $('#screening-dialog');
+  const video = window.PortfolioVideo.create($('#screen-video'));
   const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`};
   const escapeHTML = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -423,10 +420,10 @@ window.WORKS = [
   };
   const chapEl=$('#sc-chapters');
   const fmtShort=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-  function seekTo(t){
-    if(!videoState[currentFilm].url||video.hidden)return;
-    const go=()=>{video.currentTime=Math.min(t,Math.max(0,(video.duration||t)-.05));};
-    video.readyState>=1?go():video.addEventListener('loadedmetadata',go,{once:true});
+  function seekTo(t) {
+    if (!video.available || !Number.isFinite(t)) return;
+    video.currentTime = t;
+    updateChapters(video.currentTime);
   }
   function renderChapters(){
     const f=filmInfo[currentFilm];chapEl.replaceChildren();
@@ -472,40 +469,121 @@ window.WORKS = [
     $('#sc-meta').innerHTML=f.meta.map(([k,v])=>`<div><dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd></div>`).join('');
     dialog.dataset.film=currentFilm;
   }
-  const statusEl=$('#player-status');
-  function connectMediaIfNeeded(){
-    const state=videoState[currentFilm];
-    video.pause();
-    if(!state.url){video.removeAttribute('src');video.load();video.hidden=true;$('#sc-poster').hidden=false;statusEl.textContent='영상 준비 중입니다';return}
-    $('#sc-poster').hidden=false;statusEl.textContent='영상을 불러오는 중입니다';
-    video.preload=currentFilm==='reel'?'none':'metadata';
-    video.src=state.url;video.load();
-    video.onloadeddata=()=>{video.hidden=false;$('#sc-poster').hidden=true;};
-    video.onerror=()=>{
-      const code=video.error&&video.error.code;
-      const why={2:'네트워크 문제로 영상을 받지 못했습니다',3:'영상을 해독하지 못했습니다',4:'영상 주소를 찾지 못했습니다'}[code]||'영상을 재생할 수 없습니다';
-      console.warn('[portfolio video]',currentFilm,state.url,video.error);
-      video.hidden=true;$('#sc-poster').hidden=false;statusEl.textContent=`${why} (오류 ${code??'-'})`;
-    };
+  const statusEl = $('#player-status');
+  const screenPoster = $('#sc-poster');
+
+  function connectMediaIfNeeded() {
+    const source = configured[currentFilm];
+
+    screenPoster.hidden = true;
+    statusEl.textContent = '';
+
+    video.connect(source);
+
+    if (video.isNative) {
+      screenPoster.hidden = false;
+      statusEl.textContent = '영상을 불러오는 중입니다';
+    }
   }
-  function openFilm(key,tab='watch',cut=0){
-    closePeek();currentFilm=key;currentCut=cut;
-    renderInfo();renderChapters();renderCuts();updateChapters(0);
-    $('#sc-cuts').open=(tab==='making'||tab==='cuts');
+
+  video.addEventListener('loadeddata', () => {
+    screenPoster.hidden = true;
+  });
+
+  video.addEventListener('error', () => {
+    if (!video.isNative) return;
+    screenPoster.hidden = false;
+    statusEl.textContent =
+      video.errorText || '영상을 재생할 수 없습니다';
+  });
+  function openFilm(key, tab = 'watch', cut = 0, startTime = null) {
+    if (!projectData[key] || !filmInfo[key]) return;
+
+    clearTimeout(closing);
+    closing = 0;
+    closePeek();
+
+    currentFilm = key;
+    currentCut = cut;
+
+    renderInfo();
+    renderChapters();
+    renderCuts();
+    updateChapters(0);
+
+    $('#sc-cuts').open = tab === 'making' || tab === 'cuts';
+
+    const sc = dialog.querySelector('.sc');
+
+    if (!dialog.open) {
+      dialog.classList.remove('is-in');
+      dialog.showModal();
+    }
+
     connectMediaIfNeeded();
-    const sc=dialog.querySelector('.sc'),wasOpen=dialog.open;
-    if(!wasOpen){dialog.classList.remove('is-in');dialog.showModal()}
-    // 컷 아카이브: 시트가 올라오기 전에 아카이브 위치로 맞춰 두어, 올라올 때 바로 아카이브가 보이게 한다
-    const toCuts=()=>{const t=$('#sc-cuts');sc.scrollTop=(tab==='making'||tab==='cuts')?Math.max(0,t.offsetTop-80):0};
-    toCuts();requestAnimationFrame(()=>{toCuts();requestAnimationFrame(()=>dialog.classList.add('is-in'))});
-    const c=projectData[key].cuts[cut];if(cut&&c&&filmInfo[key].chapters)seekTo(c.start);
+
+    const c = projectData[key].cuts[cut];
+
+    if (Number.isFinite(startTime)) {
+      seekTo(startTime);
+    } else if (cut && c && filmInfo[key].chapters) {
+      seekTo(c.start);
+    }
+
+    if (tab === 'watch' && video.available) {
+      video.play().catch(() => {});
+    }
+
+    const toCuts = () => {
+      const t = $('#sc-cuts');
+      sc.scrollTop = tab === 'making' || tab === 'cuts'
+        ? Math.max(0, t.offsetTop - 80)
+        : 0;
+    };
+
+    toCuts();
+
+    requestAnimationFrame(() => {
+      if (closing || !dialog.open || currentFilm !== key) return;
+      toCuts();
+
+      requestAnimationFrame(() => {
+        if (!closing && dialog.open && currentFilm === key) {
+          dialog.classList.add('is-in');
+        }
+      });
+    });
   }
-  let closing=0;
-  function closeFilm(){if(!dialog.open)return;video.pause();dialog.classList.remove('is-in');clearTimeout(closing);closing=setTimeout(()=>{if(!dialog.classList.contains('is-in'))dialog.close()},700)}
-  dialog.addEventListener('cancel',e=>{e.preventDefault();closeFilm()});
-  $('#close-modal').addEventListener('click',closeFilm);
-  dialog.addEventListener('click',e=>{if(e.target===dialog)closeFilm()});
-  dialog.addEventListener('close',()=>video.pause());
+  let closing = 0;
+
+  function closeFilm() {
+    if (!dialog.open) return;
+
+    video.destroy();
+    dialog.classList.remove('is-in');
+    clearTimeout(closing);
+
+    closing = setTimeout(() => {
+      if (!dialog.classList.contains('is-in') && dialog.open) {
+        dialog.close();
+      }
+    }, 700);
+  }
+
+  dialog.addEventListener('cancel', e => {
+    e.preventDefault();
+    closeFilm();
+  });
+
+  $('#close-modal').addEventListener('click', closeFilm);
+
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) closeFilm();
+  });
+
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) video.destroy();
+  });
   $('#switch-film').addEventListener('click',()=>openFilm(filmInfo[currentFilm].next));
   $$('[data-open]').forEach(b=>b.addEventListener('click',()=>{
     if(b.classList.contains('header-screening')){
@@ -513,8 +591,6 @@ window.WORKS = [
       if(tEl){const r=tEl.getBoundingClientRect();if(r.top<innerHeight*.55&&r.bottom>innerHeight*.2){openFilm('tumgo');return}}
     }
     openFilm(b.dataset.open);
-    /* v13: 첫 화면 '▶ 영상 보기'는 누르는 즉시 소리와 함께 재생한다(누른 동작 안에서 부르므로 자동재생 제한에 걸리지 않는다) */
-    if(true){/* v14: 어느 '영상 보기' 버튼이든 누르면 소리와 함께 바로 재생 */video.muted=false;const p=video.play();if(p)p.catch(()=>{});}
   }));
   $$('[data-open-notes]').forEach(b=>b.addEventListener('click',()=>openFilm(b.dataset.openNotes,'making')));
   $$('[data-jump]').forEach(b=>b.addEventListener('click',()=>{const [key,n]=b.dataset.jump.split(':');openFilm(key,'watch',Number(n))}));
@@ -536,7 +612,9 @@ window.WORKS = [
       if(p<1)requestAnimationFrame(step);else stop();
     })(t0);
   }
-  window.__glideTo=glideTo;window.__openFilm=(k,t,c)=>openFilm(k,t,c);
+  window.__glideTo = glideTo;
+  window.__openFilm = (k, t, c, seconds) =>
+    openFilm(k, t, c, seconds);
   $$('a[data-glide]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();glideTo(t)}));
   /* 작품 소개 화면: 들어올 때마다 모션그래픽 재생 */
   const intro=$('.section-intro');
@@ -633,7 +711,7 @@ window.WORKS = [
   const guide=$('#layout-guide');
   addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!e.target.closest('input,textarea')&&!dialog.open){guide.hidden=!guide.hidden}});
   if(location.hash==='#guide')guide.hidden=false;
-  addEventListener('beforeunload',()=>Object.values(videoState).forEach(s=>{if(s.url&&s.url.startsWith('blob:'))URL.revokeObjectURL(s.url)}));
+  window.addEventListener('pagehide', () => video.destroy());
 })();
 
 /* V6.2 첫 화면 옅은 영상 배경: 두 티저를 번갈아 반복 */
@@ -737,7 +815,9 @@ window.WORKS = [
     });
   }
 
-  document.getElementById('screen-video')?.addEventListener('play',()=>setBgmState(false));
+  document.addEventListener('portfolio-film-play', () => {
+    setBgmState(false);
+  });
   document.getElementById('playground')?.addEventListener('toggle',e=>{if(!e.currentTarget.open)setBgmState(false)});
 
   // Smooth Fadeout before entering 1999 소풍(picnic.html) or 틈GO 원룸(room.html)
@@ -2414,14 +2494,19 @@ void main(){
  const kick=()=>{if(!raf)raf=requestAnimationFrame(upd)};addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);upd();
 })();
 
-/* ==================== v14 — 제작 과정 '이 장면부터 보기' ==================== */
-;(()=>{
- document.querySelectorAll('[data-film-cut]').forEach(b=>b.addEventListener('click',()=>{
-  const [k,c]=b.dataset.filmCut.split(':');if(!window.__openFilm)return;
-  window.__openFilm(k,'watch',Number(c));
-  const v=document.querySelector('#screening-dialog video');if(!v)return;
-  v.muted=false;const p=v.play();if(p)p.catch(()=>{});            // 누른 동작 안에서 재생(소리 허용)
-  const t=parseFloat(b.dataset.t)||0,go=()=>{try{v.currentTime=t}catch(e){}};   // 영상이 처음 연결될 때는 길이를 안 뒤에 옮긴다
-  v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true});
- }));
+/* ==================== 제작 과정 '이 장면부터 보기' ==================== */
+;(() => {
+  document.querySelectorAll('[data-film-cut]').forEach(b => {
+    b.addEventListener('click', () => {
+      const [key, cut] = b.dataset.filmCut.split(':');
+      const seconds = Number.parseFloat(b.dataset.t);
+
+      window.__openFilm?.(
+        key,
+        'watch',
+        Number(cut),
+        Number.isFinite(seconds) ? seconds : null
+      );
+    });
+  });
 })();
