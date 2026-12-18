@@ -43,3 +43,211 @@
   .pv-thumbnail { flex-basis: 77px; }
   .pv-expand { font-size: 18px; }
 }
+
+/* 제작 과정 · 비상구 엔딩 */
+#process .pr-ending,
+#process .pr-ending-notes {
+  grid-column: 1 / -1;
+  min-width: 0;
+  --ending-accent: #ffb4a8;
+}
+
+#process .pr-ending-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#process .pr-ending-switch button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid #ece8df38;
+  border-radius: 999px;
+  background: transparent;
+  color: #d8d3c9;
+  font: 500 14px/1.3 var(--process-body);
+  letter-spacing: -.015em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#process .pr-ending-switch button:hover {
+  border-color: var(--ending-accent);
+}
+
+#process .pr-ending-switch button[aria-pressed="true"] {
+  border-color: var(--ending-accent);
+  background: var(--ending-accent);
+  color: #251817;
+  font-weight: 700;
+}
+
+#process .pr-ending button:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 4px;
+}
+
+#process .pr-ending-strip {
+  --ending-gap: clamp(16px, 1.7vw, 26px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--ending-gap);
+  row-gap: 22px;
+  margin-top: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+#process .pr-ending-strip figure {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+#process .pr-ending-strip .pr-ev-still button {
+  box-sizing: border-box;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #0b0c0b;
+  line-height: 0;
+}
+
+#process .pr-ending-strip .pr-ev-still img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+#process .pr-ending-strip figure:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--ending-gap);
+  height: 0;
+  padding-top: 28.125%;
+  border-bottom: 1px solid #ece8df55;
+  pointer-events: none;
+}
+
+#process .pr-ending-strip figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  font: 400 13px/1.5 var(--process-body);
+  color: #cfcbc2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#process .pr-ending-strip figcaption strong {
+  color: var(--ending-accent);
+  font: 600 14px/1.4 var(--process-body);
+  letter-spacing: -.015em;
+}
+
+#process .pr-ending-lead {
+  margin: 0;
+  color: #d8d3c9;
+  font: 400 var(--t-body)/1.6 var(--process-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#process .pr-ending-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px clamp(24px, 4vw, 64px);
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ending-note;
+}
+
+#process .pr-ending-list li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  counter-increment: ending-note;
+  color: #d8d3c9;
+  font: 400 var(--t-body)/1.6 var(--process-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#process .pr-ending-list li::before {
+  content: counter(ending-note);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #ffb4a866;
+  border-radius: 50%;
+  color: var(--ending-accent);
+  font: 600 13px/1 var(--process-body);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+  #process .pr-ending-strip {
+    --ending-gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #process .pr-ending-strip figure:nth-child(2)::after {
+    display: none;
+  }
+
+  #process .pr-ending-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  #process .pr-ending-switch {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  #process .pr-ending-switch button {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  #process .pr-ending-strip {
+    --ending-gap: 12px;
+    row-gap: 20px;
+  }
+
+  #process .pr-ending-strip figcaption {
+    margin-top: 8px;
+    gap: 3px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  #process .pr-ending-strip figcaption strong {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  #process .pr-ending-list {
+    gap: 14px;
+  }
+
+  #process .pr-ending-list li {
+    gap: 10px;
+  }
+}

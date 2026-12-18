@@ -377,3 +377,82 @@
     target.addEventListener('click', () => openScene(scenes, 0, mark));
   }
 })();
+
+(() => {
+  'use strict';
+
+  const card = document.querySelector('#process .pr-ending[data-work="team"]');
+  if (!card) return;
+
+  const switches = [...card.querySelectorAll('[data-ending-cut]')];
+  const frames = [...card.querySelectorAll('.pr-ending-strip figure')].map(figure => ({
+    button: figure.querySelector('button'),
+    img: figure.querySelector('img'),
+    title: figure.querySelector('figcaption strong').textContent,
+    caption: figure.querySelector('figcaption span')
+  }));
+
+  const cuts = {
+    c01: frames.map(frame => ({
+      image: frame.img.getAttribute('src'),
+      alt: frame.img.alt,
+      copy: frame.caption.textContent
+    })),
+    c02: [
+      {
+        image: 'assets/v1218/ending/c02-1-previz.webp',
+        alt: '이마 위에 헤드셋을 올린 마네킹을 아래에서 올려다본 블렌더 프리비즈.',
+        copy: '카메라는 블렌더에서 직접(85mm)'
+      },
+      {
+        image: 'assets/v1218/ending/c02-2-start.webp',
+        alt: '이마 위에 Quest를 올리고 입을 벌린 인물을 낮은 각도에서 잡은 시작 원화.',
+        copy: '프리비즈 첫 프레임 구도'
+      },
+      {
+        image: 'assets/v1218/ending/c02-3-draft.webp',
+        alt: '이마 위에 Quest를 올린 인물이 눈을 가늘게 뜬 Draft 영상 장면.',
+        copy: '프리비즈 영상 없이 원화+프롬프트'
+      },
+      {
+        image: 'assets/v1218/ending/c02-4-final.webp',
+        alt: '이마 위에 Quest를 올린 인물이 눈과 입을 크게 벌리며 놀라는 최종본 장면.',
+        copy: '1:08 · 같은 구도'
+      }
+    ]
+  };
+
+  function selectCut(selected) {
+    const cut = cuts[selected.dataset.endingCut];
+    const label = selected.textContent.trim();
+    const gallery = JSON.stringify(cut.map((item, index) => ({
+      value: label,
+      title: frames[index].title,
+      image: item.image,
+      copy: item.copy
+    })));
+
+    switches.forEach(button => {
+      button.setAttribute('aria-pressed', String(button === selected));
+    });
+
+    frames.forEach((frame, index) => {
+      const item = cut[index];
+      if (frame.img.getAttribute('src') !== item.image) {
+        frame.img.src = item.image;
+      }
+      frame.img.alt = item.alt;
+      frame.caption.textContent = item.copy;
+      frame.button.dataset.gallery = gallery;
+      frame.button.setAttribute('aria-label', `${label} · ${frame.title} 크게 보기`);
+    });
+  }
+
+  switches.forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') !== 'true') selectCut(button);
+    });
+  });
+
+  selectCut(switches.find(button => button.dataset.endingCut === 'c01'));
+})();
