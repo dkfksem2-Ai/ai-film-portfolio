@@ -1,0 +1,13 @@
+/* 첫 방문 인트로 (2026-12-22) — index.html 맨 앞에서 한 번만 보인다. intro.js와 짝 */
+.intro { display: none; }
+html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 9990; overflow: hidden; background: #0b0d10; cursor: pointer; opacity: 1; transition: opacity .9s cubic-bezier(.45, 0, .25, 1); }
+html.intro-on .intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+html.intro-on:not(.intro-out) body > :not(.intro) { visibility: hidden; }
+html.intro-out .intro { opacity: 0; pointer-events: none; }
+html.intro-quick .intro { transition-duration: .4s; }
+.intro-skip { position: absolute; right: max(28px, env(safe-area-inset-right)); bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: .72em; min-height: 44px; padding: 0 18px; border: 1px solid #ffffff70; border-radius: 40px; background: #100f128c; color: #fff; font: 600 15px/1 "Pretendard Variable", Pretendard, system-ui, sans-serif; letter-spacing: 0; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity .3s, background .2s; }
+.intro-skip:hover { background: #100f12e6; }
+.intro-skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.intro-skip svg { width: 16px; height: 16px; }
+html.intro-out .intro-skip { opacity: 0; }
+@media (max-width: 640px) { .intro-skip { right: max(16px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); font-size: 14px; } }
