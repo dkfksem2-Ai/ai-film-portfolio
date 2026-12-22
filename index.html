@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="korean-type.css"/>
 <meta name="darkreader-lock"/><!-- v13: 다크 리더 같은 색 반전 확장이 글자만 밝게 바꾸고 커피 얼룩(WebGL)은 그대로 둬 글자가 안 보이던 문제 -->
 <script>try{var pfN=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;if(sessionStorage.getItem("pf-curtain-in")==="1"||(pfN==="back_forward"&&sessionStorage.getItem("pf-team")))document.documentElement.classList.add("pf-cover")}catch(e){}</script>
-<!-- 첫 방문 인트로: 새로고침 · 뒤로가기 · 특정 위치 링크 · 이야기 패널 · 움직임 줄이기 · 데이터 절약이면 건너뜀 -->
-<script>try{(function(){var r=document.documentElement,n=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type,c=navigator.connection;if(sessionStorage.getItem("pf-intro")||r.classList.contains("pf-cover")||n==="back_forward"||location.hash||/[?&](story|return)/.test(location.search)||self!==top||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData)){sessionStorage.setItem("pf-intro","1");return}sessionStorage.setItem("pf-intro","1");r.classList.add("intro-on")})()}catch(e){}</script>
-<link rel="stylesheet" href="intro.css?v=1222"/>
+<!-- 맨 앞 층(인트로 → 모드 선택): 특정 위치 링크 · 이야기 패널 · 안쪽 페이지에서 돌아올 때는 보이지 않음 -->
+<script>try{(function(){var r=document.documentElement,n=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;if(self!==top||location.hash||/[?&](story|return)/.test(location.search)||r.classList.contains("pf-cover")||sessionStorage.getItem("pf-front")==="home"||(document.referrer&&n!=="reload"&&n!=="back_forward"&&new URL(document.referrer).origin===location.origin&&!/\/start\//.test(document.referrer)))return;r.classList.add("front-on")})()}catch(e){}</script>
+<link rel="stylesheet" href="front.css?v=1222b"/>
 
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#0d1117" name="theme-color"/>
@@ -75,8 +75,8 @@
 
 </head>
 <body>
-<div class="intro" id="intro" role="group" aria-label="인트로 영상"><button class="intro-skip" type="button" aria-label="인트로 건너뛰기"><span>건너뛰기</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 6-8 6zM16 4v12"/></svg></button></div>
-<script src="intro.js?v=1222"></script>
+<div class="front" id="front"></div>
+<script src="front.js?v=1222b"></script>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
 <audio id="site-bgm" loop="" preload="none" src="assets/audio/portfolio-bgm.mp3"></audio>
 
