@@ -50,6 +50,7 @@
   let f = 0, want = 0, landed = false, asked = false, ready = 0, wait = 0, sent = -1; // ready: 1 준비됨 · -1 못 씀(그때는 천천히 겹쳐 바꾼다)
   const tell = m => room?.contentWindow?.postMessage(typeof m === 'string' ? { pfRoom: m } : m, '*');
   function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html'; }
+  let upSent = 0; const tellUp = () => { const u = Math.round(P.up || 0); if (u !== upSent) { upSent = u; tell({ pfUp: u }); } }; // 연락처가 올라오면 안내 줄은 사라진다
   function land(on) {
     if (landed === on) return; landed = on; root.classList.toggle('in-room', on);
     if (on) tell('arrive');
@@ -59,7 +60,7 @@
     if (live) { if (u < 1 || sent !== 1) tell({ pfFly: u, r: rect }); } else if (sent !== 1) tell({ pfFly: 1, r: rect, still: 1 });
     sent = live ? u : 1;
     room.style.visibility = u > 0 || live ? 'visible' : 'hidden'; room.style.opacity = Math.max(.002, live ? ss(0, .03, u) : ss(.15, .9, u)); // 들어가기 직전부터 거의 투명하게 켜 두어 첫 순간에 멈추지 않게
-    room.style.transform = u === 1 && P.up ? `translate3d(0,${-P.up.toFixed(1)}px,0)` : 'none';
+    room.style.transform = u === 1 && P.up ? `translate3d(0,${-P.up.toFixed(1)}px,0)` : 'none'; tellUp();
   }
   function draw(s) {
     const c = cam(s), px = mx * W * .004;
@@ -89,6 +90,9 @@
     if (cur !== s || f !== want || Math.abs(mx - tx) > .002) kick(); else last = 0;
     if (cur > H * .3) im.forEach(load); else if (!by.seoul.src) setTimeout(() => im.forEach(load), 1200);
   }
+  // 휴대폰: 내려가는 동안에는 '인트로' 단추를 치우고, 올리거나 맨 위 · 방에 오면 다시 보인다
+  let lastY = scrollY, trip = 0;
+  if (matchMedia('(max-width: 760px)').matches) addEventListener('scroll', () => { const y = scrollY, d = y - lastY; lastY = y; trip = Math.sign(d) === Math.sign(trip) ? trip + d : d; if (Math.abs(trip) > 24 || y < H * .4) root.classList.toggle('nav-away', trip > 0 && y > H * .4 && y < P.max - 60); }, { passive: true });
   function kick() { if (!raf && !root.classList.contains('front-hold')) raf = requestAnimationFrame(tick); }
   load(by.sky); load(clouds[0]); size();
   addEventListener('scroll', kick, { passive: true });

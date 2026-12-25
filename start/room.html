@@ -122,7 +122,7 @@ body{margin:0;color:#faf8f3;font:600 16px/1.4 Frame,"Malgun Gothic",sans-serif;w
 .room-card .go{position:absolute;inset:auto 0 0;display:grid;place-items:end center;height:52%;padding-bottom:.55em;font-size:clamp(14px,1.05em,20px);font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 8px #000;background:linear-gradient(#05070f00,#05070fd9);opacity:0;transition:opacity .25s}
 .room-card.on .go,.room-card:focus-visible .go{opacity:1}
 #nodeTip{display:none}
-#intro[data-pan=yes] #panGuide{bottom:auto!important;top:calc(64px + env(safe-area-inset-top));font-size:14px}
+#intro[data-pan=yes] #panGuide{bottom:auto!important;top:calc(64px + env(safe-area-inset-top));font-size:14px;z-index:6;opacity:calc(1 - var(--up,0)/70)}
 #jumpWorks button{pointer-events:auto;font-size:14px}#panGuide{pointer-events:auto}
 @media(prefers-reduced-motion:reduce){.hint .room-obj img{animation:none}}
 </style></head>
@@ -155,7 +155,7 @@ body{margin:0;color:#faf8f3;font:600 16px/1.4 Frame,"Malgun Gothic",sans-serif;w
  function fly(m){rect=m.r||rect;const was=u;u=m.pfFly;
   if(u<1){hole=0;window.ROOM_SLEEP=u<.9;body.classList.add('flying');if(F?.lost)return;paint()}
   else if(was<1||hole<1){window.ROOM_SLEEP=false;if(!F||F.lost||m.still){hole=1;body.classList.remove('flying');paint();return}if(!raf){last=0;raf=requestAnimationFrame(run)}}}
- addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if('pfFly' in e.data){fly(e.data);return}const m=e.data.pfRoom;if(m==='sleep')window.ROOM_SLEEP=true;if(m==='wake'){window.ROOM_SLEEP=false;RoomEnd.api?.hover(null)}if(m==='arrive'){body.classList.remove('hint');void body.offsetWidth;setTimeout(()=>u===1&&body.classList.add('hint'),F?1150:0)}});
+ addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if('pfFly' in e.data){fly(e.data);return}if('pfUp' in e.data){document.documentElement.style.setProperty('--up',e.data.pfUp);return}const m=e.data.pfRoom;if(m==='sleep')window.ROOM_SLEEP=true;if(m==='wake'){window.ROOM_SLEEP=false;RoomEnd.api?.hover(null)}if(m==='arrive'){body.classList.remove('hint');void body.offsetWidth;setTimeout(()=>u===1&&body.classList.add('hint'),F?1150:0)}});
  addEventListener('resize',()=>{if(hole<1)paint()});
  parent.postMessage({pfRoom:'ready'},'*');
  try{F=window.__fly=await RoomFly.create(stage,RoomEnd.manifest);parent.postMessage({pfRoom:'fly'},'*')}catch(err){console.warn(err);parent.postMessage({pfRoom:'nofly'},'*')}

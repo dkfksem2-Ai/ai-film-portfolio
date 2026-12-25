@@ -84,6 +84,7 @@ dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-ali
  .who{top:10%}#hero{--pad:5vw}
 }
 @media(hover:none) and (pointer:coarse){#strip a{min-height:44px}#foot a.m{padding:8px 0}}
+@media(max-width:760px){#bar::before{content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;background:linear-gradient(#0000008c,#0000);transition:opacity .3s}#bar.dark::before{opacity:0}}
 </style>
 </head>
 <body>

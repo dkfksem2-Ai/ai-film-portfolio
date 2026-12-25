@@ -822,8 +822,20 @@ html.pf-cover::after{content:"";position:fixed;inset:0;z-index:9999;background:#
 .w3-touch,.note-in{display:none}
 /* 좁거나 낮은 화면: 고지 줄이 조작부와 글을 덮지 않게 첫 화면 글 안으로 옮긴다 */
 @media (max-width:900px),(max-height:500px){.hud-br .note{display:none!important}.note-in{display:block;max-width:21em;margin:10px 0 0;font:500 13px/1.5 var(--ui);color:#d0d5cf;word-break:keep-all;text-shadow:0 0 8px #000,0 0 2px #000}}
-@media (max-width:900px){.hud .hud-pct{background:none}}
+@media (max-width:900px){.hud .hud-pct{background:none}#hud-pct{display:none!important}}
 @media (max-height:500px){.hud .hud-pct{display:none}.hero-ui{left:auto;right:var(--pad);transform:none}}
+/* 휴대폰(세로): 영상은 위, 글은 아래. 서로 겹치지 않게 차례로 놓는다 */
+@media (max-width:900px) and (max-aspect-ratio:1/1){
+ :is(.mclip,.endc) .stack-in{display:flex;flex-direction:column;padding:calc(var(--hud) + 82px) 0 calc(var(--hud) + 56px)}
+ :is(.mclip,.endc) .f-media{position:relative;inset:auto;flex:none;width:100%;aspect-ratio:16/9;clip-path:none}
+ :is(.mclip,.endc) :is(.f-media>video,.f-media>img,.holo-ov){object-fit:cover!important;object-position:50% 50%!important}
+ :is(.mclip,.endc) .f-shade{display:none}
+ :is(.mclip,.endc) .f-copy{position:relative;left:auto;right:auto;bottom:auto;padding:24px var(--pad) 0}
+ .mclip .f-list{gap:12px}.mclip .replay{margin-top:18px}
+ .endc .insets{gap:8px}.endc .insets figure{width:auto}
+}
+/* 스크롤할 때 위쪽 메뉴 줄 뒤로 지나가는 글을 어둡게 눌러 겹쳐 보이지 않게 */
+@media (max-width:900px){body:not(.in-hero) .hud::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--hud) + 64px);background:linear-gradient(#050504 52%,#05050400);pointer-events:none}.hud-tl{z-index:1}}
 @media (max-width:900px){.w3-bg img{object-position:70% 50%}.w3-bg::after{background:linear-gradient(0deg,#050504 20%,rgba(5,5,4,.72) 52%,rgba(5,5,4,.05) 82%)}.walk3d .hh.l{font-size:44px}}
 @media (hover:none) and (pointer:coarse){.w3-pc{display:none}.w3-touch{display:block}.w3-bg{pointer-events:none}.chapters button.lab{min-height:44px}.exp-card .state span{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
 @media (min-width:1001px) and (max-width:1780px){.credits .wrap{padding-right:clamp(110px,8vw,140px)}}
