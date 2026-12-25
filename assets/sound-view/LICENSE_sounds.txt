@@ -1,0 +1,5 @@
+소리 출처 (모두 상업적 사용 가능, 표기 의무 없음)
+- 현악 합주 · 하프 · 업라이트 피아노 · 글로켄슈필: VSCO 2 Community Edition, Versilian Studios — CC0 1.0 — https://github.com/sgossner/VSCO-2-CE
+- 플라스틱 미끄러짐 한 겹: SFX Kit by Wyzowl (@fastmotion/sfx) — CC0 1.0
+- 발소리 바탕: Kenney — CC0 1.0 (assets/step319/LICENSE_kenney.txt)
+- 나머지(지하 공간, 물방울, 열차, 볼풀 공, 귀신, 철창, 단추): 직접 합성
