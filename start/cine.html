@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>정재환 · CG Lighting & AI Filmmaking</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+@font-face{font-family:PT;src:url(assets/cine/pt-black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Frame;src:url(assets/frame-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Frame;src:url(assets/frame-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Frame;src:url(assets/frame-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--sun:#efece2;--ink:#2a211c;--acc:#bb4022;--hot:#e4572e;--pad:clamp(20px,3.4vw,64px)}
+*{box-sizing:border-box;margin:0}
+html{background:#efece2;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{color:#fff;font:600 17px/1.5 Frame,"Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a,button{color:inherit;font:inherit;text-decoration:none}button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#film{position:relative}
+#pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pin:after{content:"";position:absolute;inset:auto 0 0;height:58%;background:radial-gradient(60% 88% at 0% 100%,#000d,#0009 45%,#0000),radial-gradient(48% 80% at 100% 100%,#000b,#0006 45%,#0000),linear-gradient(#0000 62%,#000a);pointer-events:none;opacity:var(--scrim,1)}
+header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2.4vh,26px) var(--pad);pointer-events:none}
+header>*{pointer-events:auto}
+#home{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
+#home svg{width:20px}
+header{font-size:16px;font-weight:700;transition:color .25s}#home svg{width:18px}#contact{min-height:44px;display:inline-flex;align-items:center}header a:hover{text-decoration:underline;text-underline-offset:.3em}
+header.dark{color:var(--ink)}
+#bar{transition:transform .3s}#bar.off{transform:translateY(-110%)}.nb{white-space:nowrap}.yr{display:none}
+#hero{position:absolute;inset:0;z-index:3;color:var(--ink);pointer-events:none}#hero>*{position:absolute;pointer-events:auto;font-size:clamp(15px,1.08vw,21px);line-height:1.35}.who{top:11%;right:var(--pad);text-align:right}.year{bottom:4%;right:var(--pad)}#next{bottom:calc(4% - 12px);left:var(--pad);color:var(--acc);font-weight:700;min-height:44px}#next:hover{text-decoration:underline;text-underline-offset:.3em}
+#cap{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:calc(clamp(92px,13vh,132px))}
+.c{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;opacity:0;visibility:hidden}
+.c h2 i{font:700 .42em Frame;margin-right:.7em;vertical-align:.42em;letter-spacing:0}.c h2{font-weight:800;font-size:clamp(28px,3.1vw,52px);line-height:1.15;letter-spacing:-.025em}
+.c p{margin-top:8px;font-size:clamp(16px,1.25vw,20px);color:#fffe}
+.act{display:flex;gap:10px;flex:none}
+.b{min-height:48px;padding:0 22px;display:inline-flex;align-items:center;font-weight:700;white-space:nowrap;transition:background .2s,color .2s}
+.b.f{background:var(--sun);color:var(--ink)}.b.f:hover{background:var(--hot);color:#fff}
+.b.l{box-shadow:inset 0 0 0 1.5px #fff}.b.l:hover{background:#fff;color:var(--ink)}
+#line{position:absolute;z-index:4;left:var(--pad);right:var(--pad);bottom:clamp(18px,3vh,34px);height:52px}
+#line i{position:absolute;left:0;right:0;top:9px;height:2px;background:#fff6}
+#line i b{position:absolute;inset:0;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+#dot{position:absolute;top:10px;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 3px #fff;pointer-events:none;z-index:2}
+#line button{position:absolute;top:-6px;height:58px;padding-top:28px;font-size:15px;color:#fffc;white-space:nowrap;min-width:44px;transform:translateX(-50%)}
+#line button:before{content:"";position:absolute;left:50%;top:10px;width:2px;height:12px;margin-left:-1px;background:#fff}
+#line button:first-of-type{transform:none;text-align:left}#line button:first-of-type:before{left:0}
+#line button:last-of-type{transform:translateX(-100%);text-align:right}#line button:last-of-type:before{left:auto;right:0}
+#line button[aria-current]{color:#fff;font-weight:800}
+#end{position:relative;z-index:2;background:var(--sun);color:var(--ink);padding:clamp(84px,13vh,140px) var(--pad) 0;overflow:clip}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+#end h2{font:800 clamp(36px,4.6vw,100px)/1 Frame,sans-serif;letter-spacing:-.02em}
+.hd span{font-size:16px}
+.strip{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:clamp(30px,5.5vh,60px) -8px 0}
+.strip li{position:relative;padding:16px 18px 20px;background:#deceb5;color:#281e18;box-shadow:0 -1px 0 #24170b33,0 6px 28px #251c1322;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform:rotate(-1.6deg);display:flex;flex-direction:column}
+.strip li:nth-child(2){background:#512e23;color:#f9e9d0;transform:translateY(16px) rotate(1.2deg)}.strip li:nth-child(3){background:#d69b6d;transform:translateY(-4px) rotate(-1deg)}.strip li:nth-child(4){background:#202b2b;color:#f6e8d4;transform:translateY(12px) rotate(1.5deg)}
+.st{display:flex;justify-content:space-between;gap:10px;font-size:clamp(15px,1vw,18px);line-height:1.4;font-weight:700;min-height:2.8em}.st small{font-size:15px}
+.lt{font:800 clamp(64px,6.6vw,128px)/.82 Frame;letter-spacing:-.02em;margin:8px 0 14px -.05em}
+.strip .t{display:block;width:100%;position:relative;overflow:hidden;aspect-ratio:16/10;background:#000}
+.strip img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.strip .t span{position:absolute;left:10px;bottom:10px;background:#090909d9;color:#fff;padding:5px 13px;border-radius:30px;font-size:15px;font-weight:700}.strip .t span:before{content:"▶";font-size:.68em;margin-right:.7em}
+.strip h3{font-size:clamp(22px,1.9vw,36px);font-weight:800;margin-top:14px;letter-spacing:-.02em;line-height:1.2}
+.ro{font-size:16px;margin:4px 0 10px}
+.strip a{align-self:flex-start;margin-top:auto;padding:10px 0 2px;border-bottom:1.5px solid;font-weight:700}
+#foot{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:62svh;padding:17svh 0 26px;text-align:center}
+#foot small{font-size:clamp(16px,1.4vw,24px)}
+.m{font:800 clamp(27px,7.3vw,170px)/1.16 Frame;letter-spacing:-.015em;white-space:nowrap}.m em{color:var(--acc);font-style:normal}
+#foot>div{display:flex;justify-content:space-between;width:100%}#foot>div>*{min-height:44px;display:inline-flex;align-items:center;font-size:16px;font-weight:700}
+#foot>div>*:hover,.m:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:.05em}
+@media(hover:hover){.strip li:hover{transform:translateY(-12px) rotate(0);z-index:3}.strip .t:hover img{transform:scale(1.05)}}
+dialog{border:0;padding:0;background:#000;color:#fff;width:min(94vw,calc(86svh*16/9));max-width:none;max-height:none;margin:auto;overflow:visible}
+dialog::backdrop{background:#000d}
+dialog .v{aspect-ratio:16/9;position:relative}dialog iframe,dialog video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#x{position:absolute;right:0;bottom:100%;min-height:48px;padding:0 6px;font-weight:700}
+dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px}
+#nogl{display:none}
+@media(max-width:760px){
+ .c{flex-direction:column;align-items:flex-start;gap:14px}.c p{max-width:30ch}
+ .yr{display:inline;color:#ffd9a0;margin-left:.15em}#pin:after{height:52%;background:linear-gradient(#0000,#000b 45%,#000e)}
+ #cap{bottom:92px}.b{min-height:46px;padding:0 18px}
+ #line button{font-size:0}#line button[aria-current]{font-size:15px}
+ #line button:not(:first-of-type):not(:last-of-type){min-width:52px}
+ .strip{grid-template-columns:1fr;margin:34px 0 0}.strip li+li{margin-top:-10px}.ro{padding-right:76px}.lt{position:absolute;right:16px;bottom:20px;margin:0;font-size:72px;opacity:.9}.st{min-height:0;margin-bottom:12px}.hd span{display:none}
+ .who{top:10%}#hero{--pad:5vw}
+}
+</style>
+</head>
+<body>
+<header id="bar" class="dark"><a id="home" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg>모드 선택</a><a id="contact" href="#contact">Contact ↘</a></header>
+<main>
+<h1 class="sr">CG Lighting &amp; AI Filmmaking, 정재환</h1>
+<section id="film" aria-label="스크롤로 보는 네 작품">
+ <div id="pin"><canvas id="gl" aria-hidden="true"></canvas><div id="hero"><p class="who">JEONG JAEHWAN<br>정재환</p><button type="button" id="next">작품 보기 &nbsp;↓</button><span class="year">Showreel &amp; Films &nbsp;(2026)</span></div><div id="cap"></div>
+ <nav id="line" aria-label="장면 이동"><i><b></b></i><span id="dot"></span></nav></div>
+</section>
+<section id="end" aria-labelledby="eh">
+ <div class="hd"><h2 id="eh">Selected Films</h2><span>정재환의 이야기</span></div><ul class="strip" id="strip"></ul>
+ <footer id="foot"><small>정재환 &nbsp;/&nbsp; 3D 라이팅 · 렌더링 · 합성 &amp; AI 영상</small><a class="m" href="mailto:dkfksem2@gmail.com">dkfksem2<em>@gmail.com</em> ↗</a>
+ <div><button type="button" id="again">처음으로 ↑</button><a href="../index.html#hx">콘텐츠 모드로 ↗</a></div></footer>
+</section>
+</main>
+<dialog aria-label="영상"><div class="v" id="v"></div><button id="x" type="button">닫기 ✕</button></dialog>
+<script src="../video-config.js"></script>
+<script>if(location.protocol==="file:")document.write('<script src="assets/cine/data.js"><\/script>')</script>
+<script src="cine-fx.js"></script>
+<script src="cine.js"></script>
+</body></html>
