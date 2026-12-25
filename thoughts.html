@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>담아 둔 생각 · 정재환</title><meta name="robots" content="noindex"><meta name="description" content="정재환이 작품을 만들며 담아 둔 생각들.">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#000;color:#f4f6f8;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:none;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:4px}
+#L{position:fixed;inset:0;overflow:hidden}
+.t{position:absolute;left:0;top:0;white-space:pre-line;text-align:left;line-height:1.36;letter-spacing:-.015em;font-weight:500;color:#e2e8ef;will-change:transform,opacity;padding:7px 9px;transition:color .25s,background .25s}
+.t.l{text-align:right}.t.on{color:#fff;font-weight:700;background:#000c;border-radius:7px}
+.h{position:absolute;left:0;top:0;text-align:left;padding:10px 12px;font-weight:700;letter-spacing:-.025em;font-size:clamp(17px,1.5vw,26px);line-height:1.2;will-change:transform,opacity;white-space:nowrap;text-shadow:0 0 14px #000,0 0 4px #000}
+.h small{display:block;margin-top:5px;font-size:max(13px,.64em);font-weight:500;letter-spacing:0;color:#c3ccd7}.h.l{text-align:right}.h:hover small,.h.on small{color:#fff}
+#ttl{position:fixed;left:clamp(20px,4.2vw,84px);bottom:clamp(26px,6svh,72px);pointer-events:none;opacity:0;transition:opacity 1.1s}
+#ttl h1{font-weight:700;font-size:clamp(32px,min(4.6vw,9svh),92px);line-height:1.2;letter-spacing:-.045em}#ttl p{margin-top:14px;color:#aab4c0;font-size:clamp(14px,1.05vw,18px)}
+.s-map #ttl{opacity:1}
+#top{position:fixed;left:clamp(20px,4.2vw,84px);right:clamp(20px,4.2vw,84px);top:clamp(16px,3.4svh,36px);display:flex;justify-content:space-between;align-items:center;font-size:15px;pointer-events:none}#top>*{pointer-events:auto}
+#top b{font-weight:700}#top span{color:#9aa5b3;margin-left:10px}
+.b{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff38;background:#0008;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}.b:hover{background:#fff;color:#000}
+#bar{position:fixed;left:50%;bottom:clamp(20px,4.6svh,52px);transform:translateX(-50%);display:flex;gap:16px;align-items:center;opacity:0;pointer-events:none;transition:opacity .5s;white-space:nowrap}#bar p{font-size:15px;color:#aab4c0}#bar b{color:#fff;font-weight:700;margin-right:8px}
+.s-work #bar{opacity:1;pointer-events:auto}
+#card{position:fixed;z-index:1;left:50%;top:50%;width:min(34vw,64svh);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.86);transition:opacity .4s,transform .7s cubic-bezier(.16,.8,.2,1)}#card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px #ffffff2e,0 0 70px #bcd8ff40}#card.on{opacity:1;transform:translate(-50%,-50%)}
+#skip{position:fixed;right:clamp(20px,4.2vw,84px);bottom:clamp(20px,4.6svh,52px)}#skip{display:none}.s-intro #skip{display:inline-flex}
+@media(max-width:760px){.t{font-size:14px!important}#ttl{bottom:calc(20px + env(safe-area-inset-bottom))}#ttl p{max-width:20em}#card{width:64vw}#bar p{display:none}.h{font-size:16px;padding:8px}#top span{display:none}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas><div id="L"></div>
+<header id="top"><p><b>정재환</b><span>AI Film Portfolio</span></p><a class="b" href="index.html#hx">홈으로</a></header>
+<div id="ttl"><h1>담아 둔 생각,<br>AI로 생성된 세계.</h1><p id="hint"></p></div>
+<div id="card"><img alt=""></div>
+<div id="bar"><button class="b" id="back">← 전체 보기</button><p><b id="bn"></b><span id="bs"></span></p><a class="b" id="go" href="#">작품 보기</a></div>
+<button class="b" id="skip">건너뛰기</button>
+<script>
+'use strict';
+/* 문장은 모두 이 사이트의 작품 페이지, 제작 노트, 팀 기획서에 이미 있는 내용에서 가져왔다. [문장, 그림(없으면 생략)] */
+const V='assets/v109/thumb-',M='assets/',W=[
+{id:'me',n:'정재환',s:'그림에서 AI까지',c:[.80,.88,1],a:-90,href:'index.html#hx',go:'홈으로',t:[
+ ['초등학교 때부터\n그림을 그렸습니다.'],['대학에선 조소를 전공했어요.'],['마음에 담아 둔 세상을\n한 장면씩 꺼냅니다.'],['11년의 CG 작업을 거쳐\nAI로 영상을 만듭니다.'],['지금은 그 눈으로.'],['광고 MOV부터 HTML까지.'],['직접 만든 사이트.']]},
+{id:'reel',n:'CG Demo Reel',s:'빛을 다룬 11년',c:[.36,.74,1],a:-160,href:'index.html#CG%20Demo%20Reel',go:'작품 보기',img:V+'reel.webp',t:[
+ ['3D 애니메이션의 빛을 11년.'],['라이팅, 렌더링, 합성.'],['장면의 조명과 색을 조율하고,'],['앞뒤 컷을 이어 보며\n최종 완성도를 판단했습니다.'],['파이널팀 팀장 4년.'],['수록된 애니메이션은\nAI로 만든 것이 아닙니다.'],['Maya, Redshift, Nuke.'],['스튜디오더블유바바\n2014–2026'],['1분 48초.']]},
+{id:'memory',n:'반찬통의 왕복',s:'락앤락 비공식 광고',c:[1,.80,.42],a:150,href:'index.html#%EB%B0%98%EC%B0%AC%ED%86%B5%EC%9D%98%20%EC%99%95%EB%B3%B5',go:'작품 보기',img:V+'memory.webp',t:[
+ ['담는 건,\n반찬만이 아니니까.',M+'making/m17-adult.webp'],['엄마 눈에는\n여전히 일곱 살 아이.',M+'making/m17-child.webp'],['27년 뒤, 아들이 채워 돌려준다.',M+'memory-reality.webp'],['1999년 소풍은 도트로.',M+'memory-pixel.webp'],['2007년 교실은 3D로.',M+'memory-3d.webp'],['2026년 현관은 실사로.',M+'memory-reality.webp'],['이 장면을 위해\n만든 작품입니다.',M+'making/m17-child.webp'],['도트를 픽셀 단위로 흩었다가,',M+'making/m05-before.webp'],['같은 자리의 3D로 모은다.',M+'making/m05-after.webp'],['화면은 4:3에서 16:9로.',M+'making/m05-after.webp'],['통은 늘 화면 가운데 아래에.',M+'v914/mem-mom.webp'],['잠금 소리는 칩튠에서\n실제 소리로.'],['엔드 카피는 크림색 한 가지.'],['감정은 남았는데\n제품이 덜 남았다.'],['엄마 손과 아들 손을 잇는\n매치컷.',M+'v914/mem-mom.webp']]},
+{id:'tumgo',n:'틈GO',s:'가상 수거 서비스 광고',c:[.42,.95,.62],a:30,href:'index.html#%ED%8B%88GO',go:'작품 보기',img:V+'tumgo.webp',t:[
+ ['퇴근하고 나면, 빨래는\n늘 제일 마지막이었다.',M+'v914/tg-laundry.webp'],['문 앞에 두세요.\n나머지는 틈GO가.',M+'v927/tg-door.webp'],['계단에서 처음 만난 로봇.',M+'v109/thumb-tumgo.webp'],['찢어진 청바지,\n수선은 언제?',M+'v914/tg-mend.webp'],['가방이 순간이동하면\n마술이 된다.',M+'v1205/tumgo/28.webp'],['장면이 바뀌어도 같은 가방.',M+'v1205/tumgo/35.webp'],['AI가 뭉갠 글자는\n그대로 쓸 수 없었다.',M+'v1206/tumgo-mask/wash-ai-crop.webp'],['검은 레이어로 덮고,',M+'v1206/tumgo-mask/wash-black-crop.webp'],['숫자를 새로 놓았다.',M+'v1206/tumgo-mask/wash-clock-crop.webp'],['가림은 프레임마다 손으로.',M+'v1206/tumgo-mask/mon-masked-crop.webp'],['글자를 바닥 원근에 맞춘다.',M+'v1206/tumgo-mask/mon-masked-crop.webp'],['촬영 현장에서 확인하는 세탁.',M+'v918/tg-watch.webp'],['42컷을 기획했습니다.']]},
+{id:'team',n:'비상구',s:'팀 프로젝트 · 총괄 감독',c:[1,.50,.40],a:-20,href:'team.html',go:'팀 페이지 보기',img:V+'team.webp',t:[
+ ['헤드셋을 벗기 전까지는,\n진짜 공포였다.','assets/team/lobby-horror-800.webp'],['화면 속으로 한 걸음.','assets/team/endcard-clean-800.webp'],['같은 자리, 다른 세계.','assets/team/lobby-real-800.webp'],['보는 사람도 같이 속습니다.'],['“우리도 해볼까?”','assets/team/duo-sheet-800.webp'],['어깨 위의 손.','assets/team/ending-hand-first-800.webp'],['편집에서는\n1.3초만 살렸습니다.','assets/team/ending-hand-last-800.webp'],['걷는 동안\n두 공간이 겹친다.'],['서아는 처음부터\n현실에 없었다.','assets/team/cookie-last-800.webp'],['제품은 마지막에,\n카피는 홀로그램으로.','assets/team/copy-holo-hold-800.webp'],['기능을 설명하지 않고\n체감시킵니다.'],['마네킹의 움직임이 옮겨 와서\n참조에서 뺐다.'],['프리비즈는 구도와 동선까지.'],['카메라는 어깨에서\n얼굴로.','assets/team/ending-hand-first-800.webp'],['렌즈 속 GAME OVER.','assets/team/gameover-lift-first-800.webp'],['출구로 걸어 나가는 건\n도윤 혼자.','assets/team/cookie-first-800.webp']]}];
+const T=[];W.forEach((w,k)=>w.t.forEach((x,i)=>T.push({k,i,x:x[0],img:x[1]||null,p:[0,0,0],s:1})));
+const $=q=>document.querySelector(q),B=document.body,cv=$('#c'),L=$('#L'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=()=>innerWidth<=760;
+$('#hint').textContent=`작품을 만들며 남긴 생각 ${T.length}개. 별을 눌러 들어가 보세요.`;
+/* ---------- 계산 도구 ---------- */
+let sd=7;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,sm=x=>(x=cl(x),x*x*(3-2*x)),eo=x=>1-Math.pow(1-cl(x),4),ei=x=>Math.pow(cl(x),3);
+const F=1/Math.tan(23*Math.PI/180);
+const cam={d:9,x:0,y:0,yaw:0,pit:.0,rol:0},G={beam:0,len:1,core:0,warp:0,field:0,spread:0,hub:0,link:0};
+function view(p){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cx=Math.cos(cam.pit),sx=Math.sin(cam.pit);let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1]*cx-z*sx;z=p[1]*sx+z*cx;const c=Math.cos(cam.rol),s=Math.sin(cam.rol);return[x*c-y*s-cam.x,x*s+y*c-cam.y,z-cam.d]}
+function proj(p){const v=view(p),z=-v[2];if(z<.05)return null;return[(v[0]*F/z*innerHeight/2)+innerWidth/2,innerHeight/2-v[1]*F/z*innerHeight/2,z]}
+/* ---------- 라벨 ---------- */
+W.forEach((w,k)=>{const e=document.createElement('button');e.className='h';e.innerHTML=`${w.n}<small>${w.s} · ${w.t.length}</small>`;e.onclick=()=>enter(k);e.onpointerenter=()=>hotHub=k;e.onpointerleave=()=>hotHub=-1;e.onfocus=()=>hotHub=k;e.onblur=()=>hotHub=-1;L.append(e);w.el=e;const a=w.a*Math.PI/180;w.dir=[Math.cos(a),-Math.sin(a)]});
+T.forEach((t,i)=>{const e=document.createElement('button');e.className='t';e.textContent=t.x;e.tabIndex=-1;e.onpointerenter=()=>pick(i);e.onpointerleave=ev=>{if(ev.pointerType==='mouse')pick(-1)};e.onfocus=()=>pick(i);e.onclick=()=>pick(i);L.append(e);t.el=e});
+let hotHub=-1,hot=-1,auto=-1,st='intro',cur=-1,links=[];
+const card=$('#card'),cimg=card.firstChild;cimg.onerror=()=>card.classList.remove('on');
+function pick(i){if(st!=='work')return;hot=i;const t=T[i];if(t&&t.img){if(!cimg.src.endsWith(t.img))cimg.src=t.img;card.classList.add('on')}else card.classList.remove('on')}
+/* 문장 자리: 가운데를 비우고, 겹치지 않게, 큰 것부터 */
+function layout(set,scaleK=1){sd=set.length*97+11;const w=innerWidth,h=innerHeight,m=small(),D=4.2,px=h/2*F/D,box=[];
+ const list=set.map(i=>T[i]);list.forEach((t,n)=>{const r=rnd();t.fs=(m?14:cl(w/92,14,22)*(st==='intro'&&KEY.includes(T.indexOf(t))?1.5:mix(.86,1.42,n<5&&st!=='intro'?1:r*r)))*scaleK;t.el.style.fontSize=t.fs.toFixed(1)+'px'});
+ const size=list.map(t=>[t.el.offsetWidth,t.el.offsetHeight]);
+ list.map((t,n)=>n).sort((a,b)=>(st==='intro')*(KEY.includes(T.indexOf(list[b]))-KEY.includes(T.indexOf(list[a])))||size[b][0]*size[b][1]-size[a][0]*size[a][1]).forEach(n=>{const t=list[n],[bw,bh]=size[n];const key=st==='intro'&&KEY.indexOf(T.indexOf(t));let best=null,bs=-1e9;
+  for(let k=0;k<420;k++){let side=rnd()<.5?-1:1,dx=side*mix(m?12:w*.075,w*.5-14,rnd()),dy=mix(-h*.5+(m?74:84),h*.5-(m?bh+96:104),rnd());if(st==='intro'&&key>=0){dx=(m?[-.02,.02,-.02]:[-.15,.17,-.11])[key]*w*mix(.85,1.15,rnd());dy=(m?[-.22,.10,.24]:[-.17,.07,.25])[key]*h*mix(.85,1.15,rnd())}const x0=dx<0?dx-bw-10:dx+10,x1=x0+bw,y0=dy-bh/2,y1=dy+bh/2;const mg=st==='intro'||m?10:52;if(x0<-w/2+mg||x1>w/2-mg||y1>h/2-(m?86:92))continue;const cd=Math.hypot(cl(0,x0,x1),cl(0,y0,y1)*1.25);if(cd<(m?44:h*.14))continue;if(st!=='intro'){const cw=(m?w*.64:Math.min(w*.34,h*.64))/2+(m?6:22),ch=cw*.5625+(m?14:20);if(x0<cw&&x1>-cw&&y0<ch&&y1>-ch)continue}
+   let gap=1e9;for(const b of box){const gx=Math.max(b[0]-x1,x0-b[1]),gy=Math.max(b[2]-y1,y0-b[3]);const g=Math.max(gx,gy*1.6);if(g<gap)gap=g}if(gap<(m?3:7))continue;const s=Math.min(gap,70)-Math.hypot(dx,dy*1.4)*.06+rnd()*26;if(s>bs){bs=s;best=[dx,dy,x0,x1,y0,y1]}}
+  t.ok=!!best;if(!best)return;box.push([best[2],best[3],best[4],best[5]]);const z=mix(-.55,.55,rnd()),q=(D-z)/D;t.p=[best[0]/px*q,-best[1]/px*q,z];t.l=best[0]<0;t.el.classList.toggle('l',t.l)})}
+/* ---------- WebGL ---------- */
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl){location.replace('index.html#hx')}
+const hdr=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');gl.getExtension('OES_texture_float_linear');
+function P(v,f){const p=gl.createProgram();[[35633,v],[35632,f]].forEach(([t,s])=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,35713))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});gl.linkProgram(p);const u={};for(let i=0;i<gl.getProgramParameter(p,35718);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}}
+const CAM=`uniform vec3 uC;uniform vec4 uR;uniform vec2 uV;uniform float uT;const float F=${F.toFixed(6)};
+vec3 vw(vec3 p){float x=p.x*cos(uR.x)+p.z*sin(uR.x),z=-p.x*sin(uR.x)+p.z*cos(uR.x),y=p.y*cos(uR.y)-z*sin(uR.y);z=p.y*sin(uR.y)+z*cos(uR.y);return vec3(x*cos(uR.z)-y*sin(uR.z)-uC.x,x*sin(uR.z)+y*cos(uR.z)-uC.y,z-uC.z);}
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}`;
+const LINE=`in vec4 a;in vec4 b;uniform float uG,uL,uW,uM;out vec2 q;out vec3 c;out float g;
+void main(){vec2 k=vec2(gl_VertexID%2,gl_VertexID/2);vec3 A,E;float w=uW,s=a.w;g=uG*b.w;c=b.rgb;
+ if(uM<.5){float br=1.+.012*sin(uT*.7+s*40.);A=normalize(a.xyz)*.02;E=a.xyz*uL*br;g*=.62+.38*sin(uT*(.5+h1(s)*1.6)+s*60.);}
+ else if(uM<1.5){float r=fract(h1(s)+uT*(.32+.5*h1(s+3.)))*3.2;vec3 d=normalize(a.xyz);A=d*(r+.05);E=d*(r+.05+uL*(.25+r*.5));g*=smoothstep(0.,.5,r)*smoothstep(3.2,2.2,r);w*=1.+h1(s+9.);}
+ else if(uM<2.5){float t=uT*(1.6+2.6*h1(s))+h1(s+1.)*9.,n=floor(t),f=fract(t);float an=6.2832*h1(s*7.+n),r=(.05+.62*h1(s+n*3.)*h1(s+n))*uL;vec3 d=vec3(cos(an),sin(an),h1(s+n*5.)-.5);A=d*r*f*.8;E=d*r*(f*.8+.25);g*=(1.-f)*(1.-f)*1.6;}
+ else {A=vec3(0.);E=a.xyz;}
+ vec3 x=vw(A),y=vw(E);const float N=-.06;if(x.z>N&&y.z>N){gl_Position=vec4(2.,2.,2.,1.);return;}
+ if(x.z>N)x=mix(y,x,(N-y.z)/(x.z-y.z));if(y.z>N)y=mix(x,y,(N-x.z)/(y.z-x.z));
+ vec2 X=x.xy*F/-x.z*uV.y*.5,Y=y.xy*F/-y.z*uV.y*.5,D=Y-X;float l=max(length(D),.001);D/=l;float zz=k.x<.5?-x.z:-y.z;float wp=max(w*uV.y/900.*clamp(3.2/zz,.55,3.2),.8);g*=min(1.,w*uV.y/900.*clamp(3.2/zz,.55,3.2)/.8);
+ vec2 o=mix(X,Y,k.x)+vec2(-D.y,D.x)*(k.y-.5)*wp*3.;q=vec2(k.x,(k.y-.5)*3.);gl_Position=vec4(o/(uV*.5),0.,1.);}`;
+const pL=P(CAM+LINE,`in vec2 q;in vec3 c;in float g;uniform float uM;out vec4 o;void main(){float e=exp(-q.y*q.y*3.2);float f=uM<.5?(.10+.90*pow(clamp(1.-q.x,0.,1.),1.5)+.22*smoothstep(.80,1.,q.x)):uM<2.5?smoothstep(0.,.8,q.x):(1.-.45*abs(q.x-.5));vec3 k=mix(vec3(1.),c,uM<.5?.35+.6*q.x:.7);o=vec4(min(k*e*max(f,0.)*g,vec3(40.)),1.);}`);
+const pP=P(CAM+`in vec4 a;in vec4 b;uniform float uG,uL,uW;out vec3 c;out float g;void main(){vec3 v=vw(a.xyz*uL*(1.+.012*sin(uT*.7+a.w*40.)));float z=-v.z;g=uG*(.55+.45*sin(uT*(.6+h1(a.w)*2.)+a.w*90.))*step(.05,z);c=b.rgb;gl_Position=vec4(v.xy*F/z*vec2(uV.y/uV.x,1.),0.,1.);float s=uW*(.5+1.5*h1(a.w+2.)*h1(a.w+4.))*uV.y/900.*clamp(3.6/z,.5,4.);g*=min(1.,s/2.2);gl_PointSize=max(s,2.2);}`,`in vec3 c;in float g;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float d=dot(p,p);o=vec4(mix(vec3(1.),c,.45)*g*smoothstep(1.,.25,d),1.);}`);
+const QV=`out vec2 u;void main(){vec2 k=vec2(gl_VertexID%2,gl_VertexID/2);u=k;gl_Position=vec4(k*2.-1.,0.,1.);}`;
+const pC=P(QV,`in vec2 u;uniform vec2 uV,uP;uniform float uG,uS,uT;uniform vec3 uK;uniform float uA;out vec4 o;float h(float n){return fract(sin(n*91.7)*4375.85);}float n1(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
+void main(){vec2 p=(u*uV-uP)/uV.y;float d=length(p)/uS,a=atan(p.y,p.x)*3.8197;float r=.45+.9*n1(a*7.+uT*.25)*n1(a*3.-uT*.17+20.);float k1=n1(a*19.+uT*.5),k2=n1(a*47.-uT*.8+9.);float sp=pow(k1,5.)*1.5+pow(k2,7.)*1.2;float c=exp(-d*d*420.)*5.+exp(-d*24.)*.9+uA*exp(-d*7.)*sp*1.15+uA*exp(-d*2.4)*.050*r;c+=.13*uA*exp(-abs(p.y)/uS*90.)*exp(-abs(p.x)/uS*1.5);o=vec4(mix(vec3(1.),uK,cl(d*.7))*c*uG,1.);}`.replace('cl(d*.7)','clamp(d*.7,0.,1.)'));
+const pB=P(QV,`in vec2 u;uniform sampler2D t;uniform vec2 d;out vec4 o;void main(){vec3 c=texture(t,u).rgb*.227;c+=(texture(t,u+d*1.385).rgb+texture(t,u-d*1.385).rgb)*.316;c+=(texture(t,u+d*3.231).rgb+texture(t,u-d*3.231).rgb)*.0703;o=vec4(c,1.);}`);
+const pF=P(QV,`in vec2 u;uniform sampler2D t,b1,b2,b3;uniform float uT;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54);}void main(){vec3 c=texture(t,u).rgb+texture(b1,u).rgb*.30+texture(b2,u).rgb*.20+texture(b3,u).rgb*.16;c=1.-exp(-c*1.25);vec2 p=u-.5;c*=1.-.42*dot(p,p)*1.6;c+=vec3(.0035,.006,.012)*(1.-dot(p,p)*2.);c+=(h(u*917.+fract(uT))-.5)/160.;o=vec4(c,1.);}`);
+function inst(data){const v=gl.createVertexArray(),b=gl.createBuffer();return{v,b,n:data.length/8,set(d,dyn){gl.bindVertexArray(v);gl.bindBuffer(34962,b);gl.bufferData(34962,d,dyn?35048:35044);this.n=d.length/8;for(const p of[pL,pP])['a','b'].forEach((n,i)=>{const l=gl.getAttribLocation(p.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,5126,false,32,i*16);gl.vertexAttribDivisor(l,1)}})}}}
+/* 두 프로그램의 속성 번호를 같게 */
+for(const p of[pL,pP]){gl.bindAttribLocation(p.p,0,'a');gl.bindAttribLocation(p.p,1,'b');gl.linkProgram(p.p);for(const n in p.u)p.u[n]=gl.getUniformLocation(p.p,n)}
+const N=small()?1500:3600,beams=new Float32Array(N*8);
+for(let i=0;i<N;i++){let x,y,z,r,c=[.86,.92,1];const z0=rnd()*2-1,th=rnd()*6.2832,q=Math.sqrt(1-z0*z0);x=q*Math.cos(th);y=q*Math.sin(th);z=z0;r=.35+Math.pow(rnd(),1.7)*1.75;
+ let bk=-1,bd=-2;W.forEach((w,k)=>{const d=x*w.dir[0]+y*w.dir[1];if(d>bd){bd=d;bk=k}});const w=W[bk],near=sm((bd-.55)/.4);
+ if(rnd()<.20){const j=.20*Math.sqrt(-2*Math.log(rnd()+1e-6))*.5;x=w.dir[0]*1.32+j*Math.cos(th);y=w.dir[1]*1.12+j*Math.sin(th);z=(rnd()-.5)*.35;r=1;c=w.c}else c=c.map((v,n)=>mix(v,w.c[n],near*.75));
+ beams.set([x*r,y*r,z*r,rnd(),...c,.35+rnd()*.9],i*8)}
+const Sb=inst(beams);Sb.set(beams);const ws=new Float32Array(900*8);for(let i=0;i<900;i++){const z=rnd()*2-1,t=rnd()*6.2832,q=Math.sqrt(1-z*z);ws.set([q*Math.cos(t),q*Math.sin(t),z,rnd()+i,.8,.9,1,1],i*8)}const Sw=inst(ws);Sw.set(ws);const Ss=inst(ws);Ss.set(ws.slice(0,150*8));const St=inst(new Float32Array(8)),Sh=inst(new Float32Array(8)),Sp=inst(new Float32Array(8));
+let RT=[],VW=0,VH=0,Q=1;const E=gl.createVertexArray();
+function rt(w,h){const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(3553,t);gl.texImage2D(3553,0,hdr?34842:32856,w,h,0,6408,hdr?5131:5121,null);for(const[k,v]of[[10241,9729],[10240,9729],[10242,33071],[10243,33071]])gl.texParameteri(3553,k,v);gl.bindFramebuffer(36160,f);gl.framebufferTexture2D(36160,36064,3553,t,0);return{t,f,w,h}}
+function size(){RT.forEach(r=>{gl.deleteTexture(r.t);gl.deleteFramebuffer(r.f)});const d=Math.min(devicePixelRatio||1,1.75,2560/innerWidth)*Q;VW=cv.width=Math.max(2,innerWidth*d|0);VH=cv.height=Math.max(2,innerHeight*d|0);RT=[rt(VW,VH)];for(const k of[4,10,26])RT.push(rt(VW/k|0,VH/k|0),rt(VW/k|0,VH/k|0))}
+function U(p,o){gl.useProgram(p.p);for(const k in o){const l=p.u[k],v=o[k];if(l==null)continue;Array.isArray(v)?gl['uniform'+v.length+'f'](l,...v):gl.uniform1f(l,v)}}
+let T0=performance.now(),now=0;
+function draw(){const C={uC:[cam.x,cam.y,cam.d],uR:[cam.yaw,cam.pit,cam.rol,0],uV:[VW,VH],uT:now};
+ gl.bindFramebuffer(36160,RT[0].f);gl.viewport(0,0,VW,VH);gl.disable(3042);gl.clearColor(0,0,0,1);gl.clear(16384);gl.enable(3042);gl.blendFunc(1,1);
+ const line=(s,m,g,l,w)=>{if(g<.003||!s.n)return;U(pL,{...C,uM:m,uG:g,uL:l,uW:w});gl.bindVertexArray(s.v);gl.drawArraysInstanced(5,0,4,s.n)},pts=(s,g,l,w)=>{if(g<.003||!s.n)return;U(pP,{...C,uG:g,uL:l,uW:w});gl.bindVertexArray(s.v);gl.drawArraysInstanced(0,0,1,s.n)};
+ line(Sb,0,G.beam*.34,G.len,1.05);pts(Sb,G.beam*1.15,G.len,4.4);line(Sw,1,G.warp,.35+G.warp*.5,1.2);line(Ss,2,Math.min(2.4,G.core*1.9),1,1.15);
+ // 문장으로 이어지는 선: 희미한 실, 고른 것은 밝게
+ const li=[],ho=[],tp=[];if(G.field>.01)T.forEach((t,i)=>{if(!t.vis)return;const c=W[t.k].c,p=t.q;if(t.g>.01){ho.push(...p,i,...mixc(c,.25),t.g*1.5)}li.push(...p,i,...c,.10);tp.push(...p,i+.5,...c,1)});
+ if(G.hub>.01)W.forEach((w,k)=>{const p=[w.dir[0]*1.32*G.len,w.dir[1]*1.12*G.len,0];if(w.g>.01)ho.push(...p,k,...mixc(w.c,.35),w.g*1.6*G.hub)});
+ if(li.length){St.set(new Float32Array(li),1);line(St,3,G.field*G.link,1,.9);Sp.set(new Float32Array(tp),1);pts(Sp,G.field*1.6,1,9)}if(ho.length){Sh.set(new Float32Array(ho),1);line(Sh,3,1,1,2.2)}
+ const flare=(p,g,s,k,a)=>{const q=proj(p);if(!q||g<.004)return;U(pC,{uV:[VW,VH],uP:[q[0]/innerWidth*VW,VH-q[1]/innerHeight*VH],uG:g,uS:s,uT:now,uK:k,uA:a});gl.bindVertexArray(E);gl.drawArrays(5,0,4)};
+ flare([0,0,0],G.core,cl(.42*4.2/cam.d,.08,1.7),[.62,.80,1],1);
+ if(G.hub>.01)W.forEach(w=>flare([w.dir[0]*1.32*G.len,w.dir[1]*1.12*G.len,0],G.hub*(.7+w.g*.8),.30*4.2/cam.d*(1+w.g*.6),w.c,.6));
+ if(G.field>.01)T.forEach(t=>{if(t.g>.01&&t.vis)flare(t.q,t.g*G.field*1.1,.34,W[t.k].c,.8)});
+ gl.disable(3042);gl.bindVertexArray(E);const tex=(u,t,n)=>{gl.activeTexture(33984+n);gl.bindTexture(3553,t);gl.uniform1i(u,n)};let src=RT[0];for(let k=0;k<3;k++){const a=RT[1+k*2],b=RT[2+k*2];for(let r=0;r<2;r++){for(const[s,d,x,y]of[[r?a:src,b,1,0],[b,a,0,1]]){gl.bindFramebuffer(36160,d.f);gl.viewport(0,0,d.w,d.h);U(pB,{d:[x/d.w,y/d.h]});tex(pB.u.t,s.t,0);gl.drawArrays(5,0,4)}}src=a}
+ gl.bindFramebuffer(36160,null);gl.viewport(0,0,VW,VH);U(pF,{uT:now});tex(pF.u.t,RT[0].t,0);tex(pF.u.b1,RT[1].t,1);tex(pF.u.b2,RT[3].t,2);tex(pF.u.b3,RT[5].t,3);gl.drawArrays(5,0,4)}
+const mixc=(c,k)=>c.map(v=>mix(v,1,k));
+/* ---------- 연출 ---------- */
+let ts=0,show=new Set(T.map((_,i)=>i)),mx=0,my=0,sx=0,sy=0;
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+const KEY=[0,7,2].map((n,i)=>[()=>T.findIndex(t=>t.x.startsWith('초등학교')),()=>T.findIndex(t=>t.x.startsWith('3D 애니메이션의')),()=>T.findIndex(t=>t.x.startsWith('마음에 담아'))][i]());
+function set(s){st=s;ts=now;B.className='s-'+s;T.forEach(t=>t.el.tabIndex=s==='work'&&show.has(T.indexOf(t))?0:-1);W.forEach(w=>w.el.tabIndex=s==='map'?0:-1)}
+function enter(k){if(st!=='map')return;cur=k;hotHub=-1;const w=W[k];show=new Set();set('dive');$('#bn').textContent=w.n;$('#bs').textContent=w.s;$('#go').href=w.href;$('#go').textContent=w.go}
+function home(){if(st!=='work')return;pick(-1);card.classList.remove('on');set('rise')}
+$('#back').onclick=home;$('#skip').onclick=()=>{show=new Set();set('map');ts=now-9};addEventListener('keydown',e=>{if(e.key==='Escape')st==='work'?home():st==='intro'&&$('#skip').click()});
+function step(){const t=now-ts;let D=cam.d,yaw=cam.yaw;auto=-1;
+ if(st==='intro'){ // 어둠 → 점 → 폭발 → 생각들 → 다시 중심으로 → 전체
+  const a=t;G.hub=0;cam.x=cam.y=0;
+  if(a<1.5){cam.d=mix(5.2,3.4,ei(a/1.5));G.core=sm((a-.25)/.9)*(.35+.10*Math.sin(a*9));G.beam=0;G.warp=0;G.field=0}
+  else if(a<3.4){const b=a-1.5,k=eo(b/.38);G.core=mix(.5,3.4,k)*mix(1,.28,sm((b-.35)/1.2));G.beam=2.6*k*(1-sm((b-.42)/.75));G.len=mix(.05,1.25,eo(b/.55));cam.d=mix(3.4,1.35,k)+sm((b-.5)/1.4)*2.85;cam.rol=.35*(1-eo(b/1.9));G.warp=sm((b-.30)/.4)*(1-sm((b-1.25)/.6))*1.1;G.field=sm((b-1.05)/.7);G.spread=eo((b-1.0)/1.5);G.link=1}
+  else if(a<8.2){const b=a-3.4;G.core=.92+.08*Math.sin(b*3);G.beam=0;G.warp=0;G.field=1;G.spread=eo((b+.9)/1.5);cam.rol=0;cam.d=mix(4.2,3.5,sm(b/4.8));const n=Math.floor((b-.55)/1.35);if(b>.55&&n<3)auto=KEY[n];links=KEY.slice(0,cl(n+1,0,3));const f=T[KEY[cl(n,0,2)]];if(f&&b>.5){fx=f.p[0]*.22;fy=f.p[1]*.22}}
+  else if(a<9.1){const b=a-8.2,k=ei(b/.9);cam.d=mix(3.5,.72,k);G.field=1-sm(b/.55);G.spread=mix(1,1.9,k);G.core=mix(1,4.2,k);G.beam=1.6*sm((b-.3)/.5);G.len=mix(.35,1,sm(b/.8));G.warp=.9*sm(b/.4);links=[];fx=fy=0}
+  else{const b=a-9.1;T.forEach(x=>x.g=0);show=new Set();mapIn(b);if(b>2.6){set('map');ts=now-2.6}}}
+ else if(st==='map'){mapIn(t+0)}
+ else if(st==='dive'){const w=W[cur],k=ei(t/.85),h=[w.dir[0]*1.32,w.dir[1]*1.12];if(t<.85){cam.d=mix(MD(),.55,k);fx=h[0]*sm(t/.6);fy=h[1]*sm(t/.6);G.hub=1-sm(t/.35);G.beam=mix(1.75,2.4,k);G.core=mix(1,3,k);G.warp=sm(t/.5)}
+  else{if(!show.size){show=new Set(T.map((x,i)=>x.k===cur?i:-1).filter(i=>i>=0));T.forEach((x,i)=>{x.g=0;x.ok=0});layout([...show],small()?1:1.16);fx=fy=0;fcx=fcy=0;B.classList.add('s-work')}const b=t-.85;cam.d=mix(1.1,4.2,eo(b/1.25));G.beam=2.2*(1-sm(b/.35));G.core=mix(3,1,sm(b/.9));G.warp=1.1*(1-sm((b-.25)/.6));G.field=sm((b-.2)/.6);G.spread=eo((b-.1)/1.3);G.len=1;G.link=1;if(b>1.35)set('work')}}
+ else if(st==='work'){cam.d=4.2;G.core=.95+.06*Math.sin(now*2.6);G.beam=G.warp=0;G.field=1;G.spread=1;const f=T[hot];fx=f?f.p[0]*.07:0;fy=f?f.p[1]*.07:0}
+ else if(st==='rise'){if(t<.7){const k=ei(t/.7);cam.d=mix(4.2,.7,k);G.field=1-sm(t/.4);G.spread=1+k*.8;G.core=mix(1,3.8,k);G.beam=1.6*sm((t-.2)/.4);G.warp=sm(t/.3)*.8}else{show=new Set();mapIn(t-.7);if(t>3){set('map');ts=now-2.3}}}
+ fcx+=(fx-fcx)*.055;fcy+=(fy-fcy)*.055;sx+=(mx-sx)*.04;sy+=(my-sy)*.04;const par=st==='map'?.10:.045;cam.x=fcx;cam.y=fcy;cam.pit=-sy*par*.6;cam.yaw=sx*par+(st==='map'||G.hub>0?Math.sin(now*.11)*.10:0)}
+let fx=0,fy=0,fcx=0,fcy=0;const MD=()=>small()?6.6:4.25;
+function mapIn(b){const k=eo(b/2.2);fx=small()?0:-.36;fy=small()?-.25:-.10;cam.d=mix(.72,MD(),k);cam.rol=-.45*(1-k);G.len=1;G.warp=.9*(1-sm(b/.7));G.beam=mix(3,1.75,sm(b/1.5));G.core=mix(4.2,1.3,sm(b/1.3));G.field=0;G.hub=sm((b-.9)/1)}
+function labels(){const f=G.field;T.forEach((t,i)=>{const on=show.has(i)&&t.ok&&f>.01;const want=(i===hot||i===auto||(st==='intro'&&links.includes(i)))?1:0;t.g+=(want-t.g)*(want?.16:.10);t.vis=on;const e=t.el;if(!on){if(t.sh){e.style.visibility='hidden';t.sh=0}return}
+  const s=G.spread,p=t.q=[t.p[0]*s,t.p[1]*s,t.p[2]],q=proj(p);if(!q){e.style.visibility='hidden';t.sh=0;return}if(!t.sh){e.style.visibility='visible';t.sh=1}const k=4.2/q[2]*mix(.55,1,cl(s)),dim=(hot>=0||auto>=0||links.length)?mix(st==='intro'?.74:.55,1,t.g):1,z=mix(st==='intro'?.56:.86,1,cl((t.p[2]+.55)/1.1));
+  e.classList.toggle('on',t.g>.5);e.style.opacity=(f*dim*mix(z,1,t.g)*sm((s-.25)/.5)).toFixed(3);e.style.zIndex=t.g>.5?2:0;e.style.transform=`translate(${(q[0]+(t.l?-10*k:10*k)).toFixed(1)}px,${q[1].toFixed(1)}px) translate(${t.l?'-100%':'0'},-50%) scale(${k.toFixed(3)})`;e.style.transformOrigin=t.l?'100% 50%':'0 50%'});
+ W.forEach((w,k)=>{const e=w.el,g=hotHub===k?1:0;w.g=(w.g||0)+(g-(w.g||0))*.14;if(G.hub<.02){e.style.visibility='hidden';return}const q=proj([w.dir[0]*1.32*G.len,w.dir[1]*1.12*G.len,0]);if(!q){e.style.visibility='hidden';return}e.style.visibility='visible';const l=w.dir[0]<-.2&&!(small()),c=Math.abs(w.dir[0])<.2;e.classList.toggle('l',l);e.classList.toggle('on',!!g);e.style.opacity=(G.hub*(hotHub>=0&&!g?.5:1)).toFixed(3);let X=q[0]+(l?-20:20),Y=q[1];if(small()){const bw=e.offsetWidth;X=cl(q[0]-bw/2,8,innerWidth-bw-8);Y=q[1]+30}
+  e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(${l?'-100%':'0'},-50%)`})}
+let slow=0,last=0,force=null;
+function tick(){const n=(performance.now()-T0)/1000,dt=n-last;last=n;now=force??n;step();labels();draw();if(force===null){slow=dt>.030&&dt<.5?slow+1:Math.max(0,slow-1);if(slow>40&&Q>.55){Q*=.8;slow=0;size()}requestAnimationFrame(tick)}}
+function relayout(){size();layout(st==='intro'||!show.size?T.map((_,i)=>i).filter((_,i)=>!small()||KEY.includes(i)||i%3===0):[...show],st==='intro'?1:small()?1:1.16);if(small()&&st==='intro')T.forEach((t,i)=>{if(!(KEY.includes(i)||i%3===0))t.ok=0})}
+T.forEach(t=>{t.g=0;t.el.style.visibility='hidden'});let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(relayout,120)});
+window.__sim=(t,dt=1/60)=>{force=force??0;while(force<t){force=Math.min(t,force+dt);now=force;step();labels()}now=force;draw()};
+(document.fonts?.ready||Promise.resolve()).then(()=>{relayout();T0=performance.now();set(calm.matches?'map':'intro');if(calm.matches){show=new Set();ts=-9}if(new URLSearchParams(location.search).has('sim')){force=0;now=0;ts=calm.matches?-9:0;return}requestAnimationFrame(tick)});
+</script></body></html>

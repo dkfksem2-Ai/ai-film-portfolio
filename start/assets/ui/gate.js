@@ -1,5 +1,5 @@
 // 모드 선택 화면. 금속 테두리는 거리장에서 깎고, 커서를 조명으로 써서 비춘다.
-// 커서가 지나간 자리는 물 표면의 파동(높이장)과, 그 위에 얇게 끌리는 빛(유체 풀이)으로 남는다.
+// 커서가 지나간 자리는 물 표면의 파동(높이장)으로 남는다. 연기처럼 끌리던 색 막은 뺐다(12/22 18:12).
 (() => {
 'use strict';
 const VS=`#version 300 es
@@ -30,7 +30,7 @@ wave:H+`uniform sampler2D t; uniform vec2 px,p,prev,asp; uniform float push,keep
 blur:H+`uniform sampler2D t; uniform vec2 px;
  void main(){vec3 s=vec3(0);float n=0.;for(int i=-12;i<=12;i++){float w=exp(-float(i*i)/50.);s+=w*texture(t,v+px*float(i)).rgb;n+=w;}o=vec4(s/n,1.);}`,
 view:H+`
-uniform sampler2D uRoom,uSoft,uArt0,uArt1,uVel,uDye,uWave;
+uniform sampler2D uRoom,uSoft,uArt0,uArt1,uVel,uWave;
 uniform vec2 uRes,uMouse,uDyePx; uniform float uTime,uBg,uClear,uLamp,uUnit;
 uniform vec4 uBox[2]; uniform vec4 uSt[2]; uniform vec2 uPlate[2]; uniform vec2 uAsp[2]; uniform vec2 uFocus[2]; uniform float uRoomAsp;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -60,16 +60,29 @@ vec3 room(vec2 uv){
 float perimeter(vec2 p,vec2 b){                   // 위 문장에서 양옆으로 내려가 아래에서 만나는 길이(0..1)
  p=clamp(p,-b,b); vec2 e=b-abs(p); float s=e.y<e.x?(p.y>0.?abs(p.x):b.x+2.*b.y+b.x-abs(p.x)):b.x+b.y-p.y; return s/(2.*b.x+2.*b.y);
 }
+// 콘텐츠 테두리: 홈을 따라 놓인 별이 차례로 켜지고, 지나온 길이 별자리 선처럼 이어진다
+float starAt(float j,float n,float side){return (j+.5+.62*(hash(vec2(j,side*7.+3.))-.5))/n;}
+vec3 stars(float s,float t,float half_,float side,float k){
+ float n=max(6.,floor(half_/(74.*k))),u=s/half_,g=0.,ln=0.;
+ for(int q=0;q<2;q++){
+  float h=fract(uTime*.15+float(q)*.5+side*.21),gone=fract(h-u+1.);
+  ln+=exp(-gone*9.)*smoothstep(0.,.035,gone);
+ }
+ float j=floor(u*n);
+ for(float i=-1.;i<=1.;i+=1.){
+  float c=clamp(j+i,0.,n-1.),at=starAt(c,n,side); vec2 a=abs(vec2(s-at*half_,t-11.5*k));
+  float lit=0.; for(int q=0;q<2;q++){float h=fract(uTime*.15+float(q)*.5+side*.21);lit+=exp(-fract(h-at+1.)*8.5);}
+  float tw=.5+.5*sin(uTime*(1.1+1.7*hash(vec2(c,side+5.)))+c*2.4),e=.10+.20*tw*tw+1.45*lit,sz=.75+.7*hash(vec2(c+9.,side));
+  g+=e*(exp(-a.x/(1.15*k)-a.y/(8.5*k*sz))+exp(-a.y/(1.15*k)-a.x/(12.*k*sz))+1.3*exp(-dot(a,a)/(5.5*k*k*sz))+.16*exp(-dot(a,a)/(120.*k*k)));
+ }
+ return vec3(g,ln,0.);
+}
 void main(){
- vec2 px=v*uRes, vel=texture(uVel,v).xy;
- vec2 push=clamp(vel*.022,-11.,11.)*uUnit;
- vec3 dye=texture(uDye,v).rgb;
- float l=dot(dye,vec3(.34)),lx=dot(texture(uDye,v+vec2(uDyePx.x,0)).rgb,vec3(.34))-dot(texture(uDye,v-vec2(uDyePx.x,0)).rgb,vec3(.34)),
-       ly=dot(texture(uDye,v+vec2(0,uDyePx.y)).rgb,vec3(.34))-dot(texture(uDye,v-vec2(0,uDyePx.y)).rgb,vec3(.34));
+ vec2 px=v*uRes;
  // 물 표면의 기울기
  vec2 wp=uDyePx/1.5; float hx=texture(uWave,v+vec2(wp.x,0)).x-texture(uWave,v-vec2(wp.x,0)).x,hy=texture(uWave,v+vec2(0,wp.y)).x-texture(uWave,v-vec2(0,wp.y)).x;
  vec3 wn=normalize(vec3(-hx*5.5,-hy*5.5,1.));
- vec2 bend=push*.35-wn.xy*30.*uUnit;
+ vec2 bend=-wn.xy*34.*uUnit;
  vec3 bg=room(v+bend/uRes);
  vec2 vg=v-.5; bg*=1.-.75*dot(vg,vg);
  float alpha=uBg; vec3 col=bg*alpha;
@@ -87,8 +100,9 @@ void main(){
   float sh=smoothstep(46.*k,-10.*k,shape(p+vec2(0.,15.*k),b,k))*.62*op*(1.-step(0.,t));
   col*=1.-sh; alpha=alpha+(1.-alpha)*sh;
   float around=perimeter(p,b),lit=smoothstep(around-.02,around+.05,run*1.08);
-  float wave=.62+.38*sin(uTime*2.1-around*17.+1.4*sin(uTime*.7+around*9.));
-  if(d>0.){float g=exp(-d/(15.*k))*.30+exp(-d/(52.*k))*.20;col+=tint*g*lit*hov*wave*op*(1.+1.6*hit);}
+  float wave=i==0?.62+.38*sin(uTime*2.1-around*17.+1.4*sin(uTime*.7+around*9.)):.16+.05*sin(uTime*1.3);
+  vec3 sky=i==1&&d<64.*k&&t<76.*k?stars(around*(2.*b.x+2.*b.y),t,2.*b.x+2.*b.y,step(0.,p.x),k)*lit*hov:vec3(0.);
+  if(d>0.){float g=exp(-d/(15.*k))*.30+exp(-d/(52.*k))*.20;col+=tint*g*lit*hov*wave*op*(1.+1.6*hit)+(tint*.6+.4)*sky.x*exp(-d/(5.*k))*op*.8+tint*sky.y*(exp(-d/(13.*k))*.42)*op;}
   // 네 귀의 별
   vec2 c=abs(p)-b; float cr=length(c),star=exp(-abs(c.x)/(1.1*k)-abs(c.y)/(7.5*k))+exp(-abs(c.y)/(1.1*k)-abs(c.x)/(7.5*k));
   float bead=smoothstep(4.4*k,3.6*k,cr); vec3 bn=normalize(vec3(sign(p)*c/(4.4*k),.75));
@@ -115,7 +129,7 @@ void main(){
    // 홈: 켜지면 문장에서 시작한 빛이 양옆으로 흐른다
    float groove=smoothstep(9.*k,10.*k,t)*smoothstep(13.9*k,13.*k,t);
    float head=exp(-abs(around-run*1.08)*60.)*step(.01,run)*step(run,.995);
-   vec3 inner=vec3(.012,.013,.017)+tint*groove*(lit*hov*(.35+1.05*wave)+head*2.2+hit*1.6);
+   vec3 inner=vec3(.012,.013,.017)+tint*groove*(lit*hov*((i==0?.35:.06)+1.05*wave)+head*2.2+hit*1.6);
    // 안쪽 그림과 글자판
    float y0=-b.y+uPlate[i].x,pt=smoothstep(16.5*k,17.5*k,t);
    vec2 as=uAsp[i],q=p; vec2 lo=vec2(-b.x,y0-46.*k),hi=b; vec2 ctr=.5*(lo+hi),half_=.5*(hi-lo);
@@ -141,16 +155,15 @@ void main(){
    vec3 mn=normalize(vec3(-(p-vec2(0.,b.y-5.*k))/max(md,.01)*ms,1.)); vec3 mm=f0*1.15*(studio(reflect(vec3(0,0,-1),mn))*.7+.06)+f0*at*2.6*pow(max(dot(mn,h),0.),30.);
    en=mix(en,mm,smoothstep(0.,.8*k,mr));
    vec3 pan=mix(inner,body,pt); pan=mix(pan,m*(1.-.35*dim),rail); pan=mix(pan,en,disc);
+   if(i==1){pan+=mix(tint,vec3(1.),.25*sky.y)*sky.y*groove*1.5+tint*sky.y*.20*exp(-(t-17.*k)/(13.*k))*step(17.*k,t);vec3 s=(tint*.45+.62)*sky.x*exp(-max(0.,t-20.*k)/(7.*k));pan+=s*(1.-min(pan,vec3(1.))*.5);}
    float aa=smoothstep(0.,1.2*uUnit,t)*op;
    col=mix(col,pan,aa); alpha=alpha+(1.-alpha)*aa;
   }
  }
  // 유체: 얇은 빛 막과 물결의 반짝임
- vec3 lh=normalize(vec3(-.42,.62,.66)+vec3(0.,0.,1.));
- float spark=pow(max(dot(wn,lh),0.),60.)-pow(lh.z,60.),glint=max(0.,spark)*.72+max(0.,dot(wn.xy,normalize(vec2(-.5,.8))))*.13;
+ float slope_=dot(wn.xy,normalize(vec2(-.5,.8))); float glint=.17*smoothstep(.02,.9,slope_)*max(0.,slope_);
  vec3 hue=mix(vec3(1.,.70,.40),vec3(.46,.74,1.),smoothstep(.34,.66,v.x));
- float edge=length(vec2(lx,ly)); vec3 film=(1.-exp(-dye*.55))*.34+dye/(l+.03)*smoothstep(.015,.20,edge)*.20;
- film+=hue*glint; film=min(film,vec3(.5));
+ vec3 film=min(hue*glint,vec3(.16)); col*=1.-.22*max(0.,-slope_);
  col=col+film*(1.-col); alpha=max(alpha,min(1.,dot(film,vec3(.4))));
  col+=(hash(px+fract(uTime))-.5)/255.;
  o=vec4(col,clamp(alpha,0.,1.));
@@ -212,14 +225,12 @@ async function prepare(){
 function fluid(){
  const a=innerWidth/innerHeight,h=innerWidth<800?112:150,w=Math.round(h*a),dh=innerWidth<800?256:400,dw=Math.round(dh*a);
  if(fl&&fl.w===w&&fl.dw===dw)return;
- fl={w,h,dw,dh,u:pair(w,h),q:pair(w,h),d:target(w,h,true),c:target(w,h,true),dye:pair(dw,dh),wave:pair(dw,dh),clock:0,energy:0};
+ fl={w,h,dw,dh,u:pair(w,h),q:pair(w,h),d:target(w,h,true),c:target(w,h,true),wave:pair(dw,dh),clock:0,energy:0};
 }
-const mixc=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 function splat(x,y,ox,oy,vx,vy,power){
  const p=[x/innerWidth,1-y/innerHeight],prev=[ox/innerWidth,1-oy/innerHeight],asp=[innerWidth/innerHeight,1];
  pass('splat',fl.u.w,{t:fl.u.r,p,prev,asp,c:[vx,-vy,0],r:.0006});fl.u.swap();
- const w=Math.min(1,Math.max(0,(p[0]-.34)/.32)),c=mixc([1,.55,.20],[.20,.55,1],w).map(q=>q*power);
- pass('splat',fl.dye.w,{t:fl.dye.r,p,prev,asp,c,r:.00013});fl.dye.swap();fl.energy=1;
+ fl.energy=1;
 }
 function ripple(dt){
  const p=[mouse.x/innerWidth,1-mouse.y/innerHeight],prev=fl.at||p,asp=[innerWidth/innerHeight,1];
@@ -234,7 +245,6 @@ function flow(dt){
  for(let i=0;i<14;i++){pass('prs',fl.q.w,{q:fl.q.r,d:fl.d,px});fl.q.swap()}
  pass('grad',fl.u.w,{q:fl.q.r,u:fl.u.r,px});fl.u.swap();
  pass('move',fl.u.w,{u:fl.u.r,t:fl.u.r,px,dt,fade:1.5});fl.u.swap();
- pass('move',fl.dye.w,{u:fl.u.r,t:fl.dye.r,px,dt,fade:1.7});fl.dye.swap();
  fl.energy*=Math.exp(-dt*.62);
 }
 function draw(now){
@@ -254,7 +264,7 @@ function draw(now){
  // 카드 자리는 화면 배치를 그대로 읽는다
  const box=[],state=[],plate=[],asp=[],any=st.some(s=>s.on);let busy=false;
  cards.forEach((c,i)=>{
-  const r=c.getBoundingClientRect(),s=st[i],goal=s.on?1:(!any&&i===0?.42:0);
+  const r=c.getBoundingClientRect(),s=st[i],goal=s.on?1:(!any?(i===0?.42:.50):0);
   s.op=+getComputedStyle(c).opacity;
   s.hov+=(goal-s.hov)*(1-Math.exp(-dt*(goal>s.hov?9:5)));
   s.run=goal>0&&s.op>.8?Math.min(1,s.run+dt*(s.on?1.9:.8)):Math.max(0,s.run-dt*(s.hov<.03?4:0));
@@ -264,12 +274,12 @@ function draw(now){
   state.push(s.op,s.hov,s.run,s.hit);
   plate.push((c.querySelector('.info').getBoundingClientRect().height)*dpr,k*dpr);
   const t=i?tex.b:tex.a;asp.push(t.w,t.h);
-  if(Math.abs(goal-s.hov)>.004||s.op<.999||s.hit>.01||s.run<1&&goal>0||s.on)busy=true;
+  if(Math.abs(goal-s.hov)>.004||s.op<.999||s.hit>.01||goal>0)busy=true;
  });
  const age=(now-shown)/1000,ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
  const clear=from==='burst'||from==='room'?1-ease(age/.95):0;
  gl.disable(gl.BLEND);
- pass('view',null,{uRoom:tex.room,uSoft:tex.soft,uArt0:tex.a,uArt1:tex.b,uVel:fl.u.r,uDye:fl.dye.r,uWave:fl.wave.r,uRes:[W,Hh],uDyePx:[1.5/fl.dw,1.5/fl.dh],uMouse:[mouse.x*dpr,(innerHeight-mouse.y)*dpr],
+ pass('view',null,{uRoom:tex.room,uSoft:tex.soft,uArt0:tex.a,uArt1:tex.b,uVel:fl.u.r,uWave:fl.wave.r,uRes:[W,Hh],uDyePx:[1.5/fl.dw,1.5/fl.dh],uMouse:[mouse.x*dpr,(innerHeight-mouse.y)*dpr],
   uTime:now/1000%600,uBg:+getComputedStyle(sky).opacity,uClear:clear,uLamp:mouse.lamp,uUnit:dpr,uBox:{v4:box},uSt:{v4:state},uPlate:{v2:plate},uAsp:{v2:asp},uFocus:{v2:[.5,box[2]/box[3]>1.45?.66:.555,.5,.46]},uRoomAsp:16/9});
  // 느린 기기에서는 해상도를 먼저 내린다
  slow=dt>.026?slow+1:Math.max(0,slow-1);if(slow>24&&scale>.55){scale*=.8;slow=0}

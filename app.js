@@ -1602,8 +1602,8 @@ window.WORKS = [
  function fadeBgm(ms){if(!bgm||bgm.paused)return;const v0=bgm.volume,t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/ms);bgm.volume=Math.max(0,v0*(1-p));if(p<1)requestAnimationFrame(step);else bgm.pause()};requestAnimationFrame(step)}
 
  function visitExperience(href){
-  const owner=window.frameElement?.closest('#story-panel') ? window.parent : window;
-  owner.location.assign(href);
+  const owner=self!==top ? top : window;
+  owner.location.href=new URL(href,location.href).href;
  }
  function goPicnic(a,href){
   const r=a.getBoundingClientRect(),ov=document.createElement('div'),box=document.createElement('div');

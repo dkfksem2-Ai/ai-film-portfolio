@@ -18,9 +18,34 @@
     'void main(){vec2 p=(v-.5)/uOver+.5;vec2 u=(p-uR.xy)/uR.zw;float s=sd(u);' +
     'for(int i=0;i<3;i++){u=(p-uShift*(s-uSP)-uR.xy)/uR.zw;s=sd(u);}' +
     'u=(p-uShift*(s-uSP)-uR.xy)/uR.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)discard;gl_FragColor=texture2D(uTex,u);}';
-  const FS_STAR = HEAD + 'uniform sampler2D uTex,uDepth;uniform float uGain;' +
-    'void main(){vec2 p=(v-.5)/uOver+.5;float s=mix(uS0,uS1,texture2D(uDepth,p).r);vec2 q=p-uShift*(s-uSP);' +
-    'vec3 c=(q.x<0.||q.y<0.||q.x>1.||q.y>1.)?vec3(0.):texture2D(uTex,q).rgb;gl_FragColor=vec4(c*uGain,1.);}';
+  // 별자리. uTwinkle의 BA는 가까운 별이 가진 위상(sin, cos)과 영향력이다. 별마다 다른 박자로 밝아졌다 잦아들고, 선은 느리게 숨 쉰다.
+  const FS_STAR = HEAD + `uniform sampler2D uTex,uDepth,uTwinkle;uniform float uGain,uSky;uniform vec2 uSize;
+    void main(){vec2 p=(v-.5)/uOver+.5;float s=mix(uS0,uS1,texture2D(uDepth,p).r);vec2 q=p-uShift*(s-uSP);
+    vec3 c=(q.x<0.||q.y<0.||q.x>1.||q.y>1.)?vec3(0.):texture2D(uTex,q).rgb;
+    if(uSky>0.){
+      vec2 n=(texture2D(uTwinkle,q).ba*255.-128.)/127.;float near=min(1.,length(n));vec2 d=n/max(near,.02);
+      vec2 d2=vec2(2.*d.x*d.y,d.y*d.y-d.x*d.x);
+      float w=.56*(d.x*cos(uSky*1.37)+d.y*sin(uSky*1.37))+.44*(d2.x*cos(uSky*2.29)+d2.y*sin(uSky*2.29));
+      vec2 g=q*uSize;float line=.5+.5*sin(g.x*.0061+g.y*.0043-uSky*.83+1.6*sin(g.y*.0052+uSky*.31));
+      c*=mix(.70+.42*line,1.+.46*w,smoothstep(.0,.5,near));
+    }
+    gl_FragColor=vec4(c*uGain,1.);}`;
+  // 별 하나하나의 빛 번짐과 가끔 튀는 십자 반짝임
+  const VS_GLINT = `attribute vec4 aStar;attribute vec3 aCol;attribute vec3 aBeat;
+    uniform vec2 uShift,uSize;uniform float uSP,uOver,uSky,uPx;varying vec3 vCol;varying vec3 vLit;
+    void main(){vec2 p=aStar.xy/uSize+uShift*(aStar.z-uSP);gl_Position=vec4((p-.5)*uOver*vec2(2.,-2.),0.,1.);
+    float node=step(.01,aStar.w);
+    float glow=.5+.5*sin(uSky*aBeat.y+aBeat.x);
+    float flash=pow(max(0.,sin(uSky*aBeat.y*.43+aBeat.z)),mix(26.,15.,aStar.w));
+    vCol=aCol;vLit=vec3(glow,flash,node);gl_PointSize=uPx*mix(54.,mix(92.,250.,aStar.w*aStar.w),node);}`;
+  const FS_GLINT = `precision highp float;varying vec3 vCol;varying vec3 vLit;
+    void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);if(r>1.)discard;float edge=(1.-r)*(1.-r);
+    float core=exp(-r*r*(vLit.z>.5?190.:60.)),halo=exp(-r*r*13.);
+    vec2 a=abs(p);float ray=exp(-a.x*62.-a.y*4.6)+exp(-a.y*62.-a.x*4.6);
+    vec2 b=abs(vec2(p.x+p.y,p.x-p.y))*.7071;ray+=.34*(exp(-b.x*70.-b.y*9.)+exp(-b.y*70.-b.x*9.));
+    vec3 c=vCol*halo*(.05+.24*vLit.x+.34*vLit.y)+mix(vCol,vec3(1.),.72)*core*(.20+.45*vLit.x+.8*vLit.y);
+    c+=mix(vCol,vec3(1.),.5)*ray*(vLit.z>.5?.05*vLit.x+.95*vLit.y:.10*vLit.x+.55*vLit.y);
+    gl_FragColor=vec4(min(vec3(1.),c*edge),1.);}`;
 
   // 4-6. 모양은 원래 별과 길 그림에서만 가져온다. 흐름 지도는 시간차만 준다.
   // RG는 뿌리부터의 누적 거리, BA는 가까운 마디가 가진 위상과 영향력이다.
@@ -158,9 +183,9 @@
   function load(url) {
     return new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => no(Error('load ' + url.slice(0, 60))); im.src = url; });
   }
-  function program(gl, fs) {
+  function program(gl, fs, vs) {
     const p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs || VS], [gl.FRAGMENT_SHADER, fs]]) {
       const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
       gl.attachShader(p, s);
@@ -309,6 +334,33 @@
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       gl.disable(gl.SCISSOR_TEST);
     }
+    const sky = root.ROOM_STARS || [], glint = sky.length ? program(gl, FS_GLINT, VS_GLINT) : null;
+    let skyTime = 0, painted = 0, dots = null;
+    if (glint) {
+      const w = Math.ceil(W / 4), h = Math.ceil(H / 4), sum = new Float32Array(w * h * 2), data = new Uint8Array(w * h * 4), rows = [];
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (const [x, y, s, size, r, g, b] of sky) {
+        const phi = rnd() * turn, R = size ? 9 + 7 * size : 4, cx = x / 4, cy = y / 4;
+        rows.push(x, y, s, size, r, g, b, phi, size ? .9 + 1.5 * rnd() : 1.2 + 2.4 * rnd(), rnd() * turn);
+        for (let j = Math.max(0, Math.floor(cy - R)); j <= Math.min(h - 1, cy + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(w - 1, cx + R); i++) {
+          const d = ((i + .5 - cx) ** 2 + (j + .5 - cy) ** 2) / (R * R); if (d >= 1) continue;
+          const k = 1 - d * d, o = (j * w + i) * 2; if (k > Math.hypot(sum[o], sum[o + 1])) { sum[o] = k * Math.sin(phi); sum[o + 1] = k * Math.cos(phi); }
+        }
+      }
+      for (let i = 0; i < w * h; i++) { data[i * 4 + 2] = Math.round(128 + 127 * sum[i * 2]); data[i * 4 + 3] = Math.round(128 + 127 * sum[i * 2 + 1]); }
+      const t = tex.twinkle = gl.createTexture(); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      dots = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rows), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    }
+    function paintGlints() {
+      const u = glint.u, sh = shift(); gl.useProgram(glint.p); gl.bindBuffer(gl.ARRAY_BUFFER, dots);
+      const at = [['aStar', 4, 0], ['aCol', 3, 16], ['aBeat', 3, 28]].map(([n, c, o]) => { const l = gl.getAttribLocation(glint.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, gl.FLOAT, false, 40, o); return l; });
+      gl.uniform2f(u.uShift, sh[0], sh[1]); gl.uniform2f(u.uSize, W, H); gl.uniform1f(u.uSP, man.sp); gl.uniform1f(u.uOver, man.overscan); gl.uniform1f(u.uSky, skyTime); gl.uniform1f(u.uPx, cw / W);
+      gl.drawArrays(gl.POINTS, 0, sky.length);
+      at.forEach(l => { if (l) gl.disableVertexAttribArray(l); });
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    }
     let boxWidth = 0, boxHeight = 0;
     function paintSelection() {
       // 선택 중에만 두 길과 번짐을 포함한 영역을 GPU 안에서 복사한다.
@@ -370,10 +422,13 @@
       gl.disable(gl.SCISSOR_TEST);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);                        // 별자리는 screen
       common(star); bind(1, 'starDepth', star.u.uDepth);
-      bind(0, 'star', star.u.uTex); gl.uniform1f(star.u.uGain, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      bind(0, 'star', star.u.uTex); gl.uniform1f(star.u.uGain, 1); gl.uniform2f(star.u.uSize, W, H);
+      const alive = glint && !reduced.matches; gl.uniform1f(star.u.uSky, alive ? skyTime + 1 : 0); if (glint) bind(2, 'twinkle', star.u.uTwinkle);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (glow.dish > .003) paintBlue('dish');
       if (glow.bag > .003) paintBlue('bag');
       if (glow.monitor > .003 || glow.headset > .003) paintSelection();
+      if (alive) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.enable(gl.BLEND); paintGlints(); }
       if (api.onpaint) api.onpaint(api);
     }
     const modal=document.querySelector('dialog');
@@ -384,6 +439,7 @@
     }
     function frame(t) {
       raf=0;
+      if(root.ROOM_SLEEP&&painted){last=0;return} // 홈에서 방이 아직 보이지 않을 때는 쉰다
       if(lost||document.hidden||modal?.open||stage.hidden||!stage.clientWidth||!stage.clientHeight){
         clearMotion(); return;
       }
@@ -402,9 +458,12 @@
       }
       // 위상을 각각 한 바퀴 안에서 유지한다. 비활성 탭에서 흐른 시간은 합산하지 않는다.
       if(!still && (hoverKey||busy)) for(let i=0;i<3;i++) phase[i]=(phase[i]+turn*dt/(1000*period[i]))%turn;
-      if(busy||(!still&&hoverKey)) raf=requestAnimationFrame(frame);
+      // 별은 아무것도 건드리지 않아도 계속 빛난다. 그때는 초당 40장 안팎이면 충분하다.
+      const live=!still&&!!glint;
+      if(live) skyTime=(skyTime+elapsed*.001)%3600;
+      if(busy||live||(!still&&hoverKey)) raf=requestAnimationFrame(frame);
       else last=0;
-      paint();
+      if(busy||hoverKey||!live||t-painted>22){painted=t;paint();}
     }
     const kick=()=>{if(!raf&&!lost&&!document.hidden&&!modal?.open)raf=requestAnimationFrame(frame)};
     function visibility(){
@@ -437,13 +496,13 @@
         lost = true; cancelAnimationFrame(raf); clearTimeout(timer); ro.disconnect(); canvas.remove();
         if (!gl.isContextLost()) {
           Object.values(tex).forEach(t => gl.deleteTexture(t));
-          gl.deleteProgram(blue.p); gl.deleteBuffer(buf); gl.deleteProgram(room.p); gl.deleteProgram(card.p); gl.deleteProgram(star.p); gl.deleteProgram(tint.p);
+          gl.deleteProgram(blue.p); gl.deleteBuffer(buf); if (glint) { gl.deleteProgram(glint.p); gl.deleteBuffer(dots); } gl.deleteProgram(room.p); gl.deleteProgram(card.p); gl.deleteProgram(star.p); gl.deleteProgram(tint.p);
         }
       }
     };
     canvas.addEventListener('webglcontextlost', () => { lost = true; if (opts.onlost) opts.onlost(); });   // 잃으면 호스트가 정지 그림(still)으로 바꿈
     stage.prepend(canvas);
-    const ro = new ResizeObserver(() => paint()); ro.observe(stage);
+    const ro = new ResizeObserver(() => { paint(); kick(); }); ro.observe(stage);
     try { paint(); } catch (error) { api.destroy(); throw error; }
     return api;
   }

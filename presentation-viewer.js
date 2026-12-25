@@ -191,7 +191,8 @@
   swipe(openButton);
   openButton.addEventListener('click', () => {
     // The story is an iframe. A modal in its host covers the whole browser viewport.
-    const host = window.parent.document;
+    let host = document;
+    try { host = window.parent.document || document; } catch {}
     lightbox = host.createElement('dialog');
     lightbox.className = 'pv-full';
     lightbox.setAttribute('aria-label', deck.title + ' 화면 가득 보기');

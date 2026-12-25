@@ -1,0 +1,29 @@
+/* 첫 문구 (2026-12-24). 윗줄은 모델링해 렌더링한 그림, 아랫줄은 hero-light.js가 그린다. 그림판이 없으면 아랫줄도 원래 글자로 보인다. */
+:root:not(.story-document) .portfolio-home .hx:not(.is-playing) .hx-gate, :root:not(.story-document) .portfolio-home .hx:not(.is-playing) .cl-hero-in { width: 100%; max-width: none; }
+.hero-light { position: absolute; display: block; pointer-events: none; z-index: 2; }
+.cl-hero-in > .cl-hero-title { position: relative; z-index: 1; }
+.cl-hero-in > .hero-who, .cl-hero-in > .hx-cue { z-index: 1; }
+/* 렌더 그림: 글자가 차지하는 자리(5.08em x .907em)만 줄에 앉히고, 그림의 여백은 밖으로 넘긴다 */
+.hx-gate .cl-hero-title .h-a, .hx-gate .cl-hero-title .h-a > span { overflow: visible !important; }
+.t3 { position: relative; display: inline-block; width: 5.08em; height: .907em; vertical-align: -.107em; letter-spacing: 0; }
+.t3 img { position: absolute; left: -.2415em; bottom: -.243em; width: 5.537em; max-width: none; height: auto; }
+.hx-gate .cl-hero-title .h-a .cl-it { margin-left: .62em; vertical-align: .62em; color: #aab4b2 !important; }
+.gen { font: inherit; letter-spacing: inherit; }
+@property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 118%; }
+.t3-key { -webkit-mask-image: linear-gradient(98deg, #000 calc(var(--sweep) - 18%), transparent var(--sweep)); mask-image: linear-gradient(98deg, #000 calc(var(--sweep) - 18%), transparent var(--sweep)); }
+html:is(.hero-wait, .hero-lit) .hx-gate .cl-hero-title .row > span { transform: none !important; opacity: 1 !important; animation: none !important; transition: none; }
+html.hero-lit .gen { color: transparent !important; }
+html:is(.hero-wait, .hero-lit):not(.hero-on) .t3-key { --sweep: 0%; }
+html:is(.hero-wait, .hero-lit):not(.hero-on) :is(.t3-dim, .h-a .cl-it, .h-b) { opacity: 0; }
+html.hero-on .t3-dim { animation: t3-dim .5s ease both; }
+html.hero-on .t3-key { animation: t3-key 1.55s .25s cubic-bezier(.45, .05, .3, 1) both; }
+html.hero-on .h-a .cl-it { animation: t3-dim .7s 1.35s ease both; }
+html.hero-on .h-b { animation: t3-dim .5s .9s ease both; }
+@keyframes t3-dim { from { opacity: 0; } }
+@keyframes t3-key { from { --sweep: 0%; } to { --sweep: 118%; } }
+.hero-who { position: relative; margin: clamp(26px, 4.4svh, 52px) 0 0; color: #c3ccc9; font: 400 clamp(15px, 1.22vw, 22px)/1.6 var(--ll-body, "Pretendard Variable", sans-serif); letter-spacing: -.015em; text-align: center; word-break: keep-all; }
+.hero-who b { color: #f6efe2; font-weight: 600; }
+html:is(.hero-wait, .hero-lit):not(.hero-said) :is(.hero-who, .hx-gate .hx-cue) { opacity: 0; animation: none; }
+html.hero-lit.hero-said :is(.hero-who, .hx-gate .hx-cue) { opacity: 1; transition: opacity .9s ease; }
+@media (max-width: 760px) { .hero-who { max-width: 19em; font-size: 15px; } .hx-gate .cl-hero-title .h-a .cl-it { margin-left: .4em; } }
+@media (prefers-reduced-motion: reduce) { html.hero-on :is(.t3-dim, .t3-key, .h-a .cl-it, .h-b) { animation: none; } }

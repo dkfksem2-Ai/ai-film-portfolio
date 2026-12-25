@@ -62,7 +62,7 @@
     float diff=clamp(dot(n,L)*.85+.15,0.,1.);
     float atten=mix(.42,1.25,pow(dep,1.3));              // 가까운 것일수록 더 밝게
 
-    vec3 moon=vec3(.14,.165,.215);
+    vec3 moon=vec3(.14,.165,.215)*mix(1.,3.3,uHolo);          // 직접 비춰 보기: 손전등 밖도 방의 윤곽은 읽히게
     vec3 warm=vec3(1.,.91,.76);
     float lum=dot(albedo,vec3(.299,.587,.114));
     float floorMask=smoothstep(.55,.9,dep);                      // 가까운 바닥
@@ -128,15 +128,30 @@
       float w=uLensR, hgt=uLensR*.82;
       vec2 a=(lp-vec2(-w*.6,0.))/vec2(w,hgt), b=(lp-vec2(w*.6,0.))/vec2(w,hgt);
       float da=length(a), db=length(b), dmin=min(da,db);
-      lens=smoothstep(1.,.93,dmin);
+      vec2 nr=da<db?a:b;                                       // 가까운 렌즈의 중심에서 바깥으로
+      lens=smoothstep(1.,.965,dmin);
       vec3 real;
-      vec2 ca=(lp/uRes)*.006;
-      real.r=texture2D(uLit,uvL+ca).r; real.g=texture2D(uLit,uvL).g; real.b=texture2D(uLit,uvL-ca).b;
+      float bend=smoothstep(.55,1.,dmin); bend*=bend*smoothstep(0.,.34,abs(da-db));          // 유리 가장자리로 갈수록 상이 휘고 색이 갈라진다
+      vec2 rf=-nr*bend*.030, ca=(lp/uRes)*.006+nr*bend*.0075;
+      real.r=texture2D(uLit,uvL+rf+ca).r; real.g=texture2D(uLit,uvL+rf).g; real.b=texture2D(uLit,uvL+rf-ca).b;
       float scan=.96+.04*sin(frag.y*1.6+uTime*6.);
-      real*=scan;
-      float rim=smoothstep(.86,.97,dmin)*smoothstep(1.04,.97,dmin);
+      real*=scan*(1.-.62*smoothstep(.70,1.,dmin));             // 안쪽 그늘
+      float seam=smoothstep(.10,0.,abs(da-db))*smoothstep(.45,.8,dmin); real*=1.-.16*seam;
+      // 렌즈 밖: 하우징의 어두운 고무 테와 새어 나온 빛
+      float cup=smoothstep(1.17,1.10,dmin)*smoothstep(.985,1.01,dmin);
+      float leak=exp(-max(dmin-1.12,0.)*7.)*step(1.,dmin);
+      vec3 edge=texture2D(uLit,uvL-nr*.05).rgb;
+      col+=edge*leak*.30*(.6+.4*fbm(frag/90.+uTime*.05));
+      float ridge=.5+.5*sin(atan(nr.y,nr.x)*150.);
+      col=mix(col,vec3(.018,.019,.022)+vec3(.05)*ridge*smoothstep(1.03,1.15,dmin)+edge*.10*smoothstep(1.06,1.,dmin),cup*.94);
       col=mix(col,real,lens);
-      col+=vec3(.93,.9,.84)*rim*.75;                       // 렌즈 테두리
+      // 빛나는 유리 테: 위쪽이 밝고, 아주 얇은 색 띠
+      float hi=.35+.65*smoothstep(-.9,.9,nr.y)+.25*sin(atan(nr.y,nr.x)*3.+uTime*.7);
+      float rim=smoothstep(.945,.985,dmin)*smoothstep(1.02,.995,dmin);
+      col+=vec3(.95,.93,.88)*rim*hi*.95;
+      col+=vec3(.35,.75,1.)*smoothstep(.90,.945,dmin)*smoothstep(.975,.945,dmin)*.22+vec3(1.,.45,.25)*smoothstep(1.,1.015,dmin)*smoothstep(1.04,1.015,dmin)*.20;
+      float gl1=smoothstep(.10,0.,abs(length((nr-vec2(-.18,.22))*vec2(1.,1.05))-.70))*smoothstep(.25,.75,nr.y-nr.x*.6);
+      col+=vec3(.8,.9,1.)*gl1*lens*.10;                        // 유리에 스치는 반사
     }
 
     // 홀로그램 전환(Quest 패스스루처럼): 누른 지점에서 가상 세계가 파란 복셀 가장자리로 부서지며 현실이 드러난다
@@ -195,16 +210,26 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(0);
 
+    // 파일을 더블클릭해 연 경우(file://) 브라우저가 옆 그림을 WebGL에 못 쓰게 막는다. 그때만 같은 그림을 담은 js를 읽는다.
+    function source(url) {
+      if (location.protocol !== 'file:') return Promise.resolve(url);
+      const name = url.split('/').pop(), box = window.__localPic = window.__localPic || {};
+      if (box[name]) return Promise.resolve(box[name]);
+      return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/team/local/' + name + '.js'; s.onload = () => box[name] ? ok(box[name]) : no(Error(name)); s.onerror = no; document.head.append(s); });
+    }
     function tex(unit, url) {
+      return source(url).then(u => load(unit, u));
+    }
+    function load(unit, url) {
       return new Promise((res, rej) => {
         const im = new Image(); im.decoding = 'async';
-        im.onload = () => {
+        im.onload = () => { try {
           gl.activeTexture(gl.TEXTURE0 + 7); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); im._t = t;
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          res(im);
+          res(im); } catch (e) { rej(e); }   // 막히면 조용히 검은 화면으로 남지 않고 정지 화면으로 넘어간다
         };
         im.onerror = rej; im.src = url;
       });

@@ -16,6 +16,9 @@
   const main = document.querySelector('main');
   const panel = document.getElementById('story-panel');
   const url = new URL(location.href);
+  // 파일을 더블클릭해 열면(file:) 안쪽 창이 바깥 창을 볼 수 없어 frameElement가 비어 있다.
+  // 그때 자기를 바깥 페이지로 착각해 창을 한 번 더 띄우던 문제: 최상위 창인지로 판단하고, 말은 postMessage로 건넨다.
+  const embedded = window.self !== window.top;
   const content = name => document.getElementById('story-' + name).content.cloneNode(true);
 
   function workFromHash(hash) {
@@ -33,7 +36,8 @@
   }
 
   function frameAction(type, detail) {
-    window.frameElement.dispatchEvent(new CustomEvent(type, {bubbles: true, detail}));
+    if (window.frameElement) window.frameElement.dispatchEvent(new CustomEvent(type, {bubbles: true, detail}));
+    else window.parent.postMessage({pfStory: type, detail}, '*');
   }
 
   function mountCredits(work) {
@@ -142,11 +146,11 @@
 
   const frameWork = url.searchParams.get('story');
   // A bookmarked iframe URL opens the normal page, with the same shareable fragment.
-  if (Object.hasOwn(works, frameWork) && !window.frameElement) {
+  if (Object.hasOwn(works, frameWork) && !embedded) {
     location.replace(publicURL(frameWork));
     return;
   }
-  if (window.frameElement && Object.hasOwn(works, frameWork)) {
+  if (embedded && Object.hasOwn(works, frameWork)) {
     document.documentElement.classList.add('story-document');
     document.documentElement.dataset.work = frameWork;
     document.title = works[frameWork];
@@ -154,6 +158,11 @@
     else mountStory(frameWork);
     panel.remove();
     document.addEventListener('DOMContentLoaded', () => frameAction('story-ready'), {once: true});
+    if (!window.frameElement) window.addEventListener('message', e => {
+      if (e.source !== window.parent || !e.data?.pfGoto) return;
+      const section = document.getElementById(e.data.pfGoto);
+      section?.scrollIntoView({behavior: 'instant', block: 'start'});
+    });
 
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
@@ -320,6 +329,12 @@
       }
       if (signal.aborted) return;
       const doc = frame.contentDocument;
+      if (!doc) {
+        frame.contentWindow.postMessage({pfGoto: destination === 'process' ? 'process' : 'cl-tumgo'}, '*');
+        await play(covered, covered, 120);
+        await play(covered, reduce ? {opacity: 0} : {transform: 'translateY(100%)'}, reduce ? 75 : 480);
+        return;
+      }
       const section = doc?.getElementById(destination === 'process' ? 'process' : 'cl-tumgo');
       if (!section) return;
       const heading = doc.getElementById(section.getAttribute('aria-labelledby')) || section.querySelector('h2');
@@ -360,6 +375,11 @@
     e.stopPropagation();
     navigate(work, trigger, href === '#process' ? href : '');
   }, true);
+  window.addEventListener('message', e => {
+    const frame = viewport.querySelector('iframe'), type = e.data?.pfStory;
+    if (!frame || e.source !== frame.contentWindow || !['story-ready', 'story-navigate', 'story-skip', 'story-close'].includes(type)) return;
+    frame.dispatchEvent(new CustomEvent(type, {bubbles: true, detail: e.data.detail}));
+  });
   panel.addEventListener('story-navigate', e => navigate(e.detail, null));
   panel.addEventListener('story-skip', e => skipStory(e.detail));
   panel.addEventListener('story-close', requestClose);

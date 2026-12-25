@@ -1,0 +1,25 @@
+.portfolio-home .hx-id, .portfolio-home .hx-id span,
+:is(.portfolio-home, .home-contact) :is(.about-sfx, .about-sfx b, .ac-cat, .about-intros dt span, .about-range em),
+.hx-watch > span, #qn-play > span { font-size: 13px !important; }
+.hx-film--team .hx-watch > span { font-size: 1em !important; }
+/* 보이는 크기는 거의 그대로 두고, 실제로 눌리는 자리를 넓힌다 */
+.hx-jump { min-height: 32px; display: inline-flex !important; align-items: center; }
+.hx-jump::after { bottom: 4px !important; }
+.about-sfx { position: relative; min-height: 32px; }
+.about-sources > summary { padding-block: 6px; width: max-content; }
+.about-sources p a { display: inline-block; padding: 6px 0; }
+@media (max-width: 760px) {
+  :is(.portfolio-home, .home-contact) :is(.hx-works-k, .hx-works-k span, .hx-film-t small, .hx-film-t small span, .hx-role, .about-kicker, .as-note, .ac-name small),
+  .object-row .object-caption small { font-size: 13px !important; }
+  .object-row .object-caption small { letter-spacing: -.035em; white-space: nowrap; }
+}
+@media (hover: none) and (pointer: coarse), (max-width: 760px) {
+  .hx-watch, .hx-film--tumgo .hx-watch, .hx-film--team .hx-watch { min-height: 44px; }
+  .hx-jump { min-height: 44px; }
+  .hx-jump::after { bottom: 10px !important; }
+  .hx-play { min-height: 46px; }
+  .about-sfx::after { content: ""; position: absolute; inset: -8px -10px; }
+  .contact-actions a { min-height: 44px; display: inline-flex; align-items: center; }
+  .about-sources > summary { padding-block: 12px; }
+  .about-sources p a { padding: 12px 0; }
+}

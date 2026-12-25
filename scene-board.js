@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  // 파일로 직접 열었을 때는 fetch·import가 막혀 스크립트로 불러온다
+  const script = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.append(el); });
   const work = document.documentElement.dataset.work;
   const anchor = document.querySelector(work === 'team' ? '.story-team-intro' : '.story-reel');
   if (!anchor || !['team', 'reel'].includes(work)) return;
@@ -181,7 +183,7 @@
     request = 0;
     const allowed = new Set();
     let slots = primary && !primary.paused && !primary.ended ? 3 : 4;
-    if (!list && !document.hidden && window.frameElement?.isConnected && !reduced.matches && !document.querySelector('dialog[open]')) {
+    if (!list && !document.hidden && (window.frameElement ? window.frameElement.isConnected : self !== top) && !reduced.matches && !document.querySelector('dialog[open]')) {
       const bounds = intersection(canvas.getBoundingClientRect(), {left:0,top:0,right:innerWidth,bottom:innerHeight});
       const covers = [];
       for (const tile of [...tiles].reverse()) {
@@ -431,12 +433,17 @@
     try {
       let items;
       if (work === 'team') {
-        await import('./team-data.js');
+        await (location.protocol === 'file:' ? script('./team-data.js') : import('./team-data.js'));
         items = teamScenes(window.TEAM);
       } else {
-        const response = await fetch(base+'works.json?v=1208');
-        if (!response.ok) throw Error('작품 목록');
-        const {items:cuts} = await response.json();
+        let data;
+        if (location.protocol === 'file:') { await script(base+'works.data.js'); data = window.PF_WORKS; }
+        else {
+          const response = await fetch(base+'works.json?v=1208');
+          if (!response.ok) throw Error('작품 목록');
+          data = await response.json();
+        }
+        const {items:cuts} = data;
         reelDetails(cuts);
         const works = new Set(cuts.map(cut => cut.work)).size;
         title.append(node('small', 'scene-board-count', ' · ' + works + '개 작품 · ' + cuts.length + '컷'));
