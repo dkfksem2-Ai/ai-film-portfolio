@@ -10,7 +10,7 @@
   const WATER = .649;                    // 한강 그림에서 수면이 시작되는 높이
   const HTX = .6331, HTY = .4087;        // 언덕 동네 그림에서 남산타워 밑동의 자리
   const small = Math.max(innerWidth, innerHeight * .75) * Math.min(devicePixelRatio || 1, 2) < 1500;
-  const load = i => { if (i.src) return; const n = N[i.dataset.k]; i.style.width = n[0] + 'px'; i.style.height = n[1] + 'px'; i.addEventListener('load', () => { i.classList.add('on'); kick(); }, { once: true }); i.src = `assets/ds/${i.dataset.k}${small ? '-m' : ''}.webp`; };
+  const load = i => { if (i.src) return; const n = N[i.dataset.k]; i.style.width = n[0] + 'px'; i.style.height = n[1] + 'px'; i.decoding = 'async'; i.addEventListener('load', () => { const on = () => { i.classList.add('on'); kick(); }; i.decode ? i.decode().then(on, on) : on(); }, { once: true }); i.src = `assets/ds/${i.dataset.k}${small ? '-m' : ''}.webp`; };
   const ray = $('#ray'), con = $('.n-con'), hero = $('#hx'), head = $('.hx-works-head'), spacer = $('#flight');
   let W = 0, H = 0, P = [], sky, seoul, river, hill, cur = -1, raf = 0, last = 0, mx = 0, tx = 0;
   const top = e => e.getBoundingClientRect().top + scrollY;

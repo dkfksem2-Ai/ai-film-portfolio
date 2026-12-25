@@ -498,6 +498,7 @@ window.WORKS = [
 
     clearTimeout(closing);
     closing = 0;
+    if (dialog.inert) { dialog.close(); dialog.inert = false; dialog.classList.remove('is-leaving'); }
     closePeek();
 
     currentFilm = key;
@@ -552,16 +553,24 @@ window.WORKS = [
   let closing = 0;
 
   function closeFilm() {
-    if (!dialog.open) return;
+    if (!dialog.open || dialog.inert) return;
 
     video.destroy();
-    dialog.classList.remove('is-in');
     clearTimeout(closing);
 
+    // 닫히는 동안에도 뒤의 화면을 바로 누를 수 있게, 잠그는 창에서 보통 창으로 바꿔 내려보낸다
+    dialog.close();
+    dialog.inert = true;
+    dialog.classList.add('is-leaving');
+    dialog.show();
+    void dialog.offsetWidth;
+    dialog.classList.remove('is-in');
+
     closing = setTimeout(() => {
-      if (!dialog.classList.contains('is-in') && dialog.open) {
-        dialog.close();
-      }
+      closing = 0;
+      dialog.close();
+      dialog.inert = false;
+      dialog.classList.remove('is-leaving');
     }, 700);
   }
 

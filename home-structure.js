@@ -410,7 +410,9 @@
   } catch {}
   // A bookmarked work must also have a home entry immediately behind the panel.
   const initialWork = workFromHash(location.hash);
-  if (initialWork && !history.state?.storyEntry) {
+  // 생각 지도에서 왔으면 끼워 넣지 않는다. 뒤로 한 번에 지도로 돌아간다.
+  const fromThoughts = (() => { try { const f = sessionStorage.getItem('pf-from'); sessionStorage.removeItem('pf-from'); return f === 'thoughts' || /\/thoughts(\.html)?$/.test(document.referrer.split(/[?#]/)[0]); } catch { return false; } })();
+  if (initialWork && !history.state?.storyEntry && !fromThoughts) {
     const home = new URL(location.href);
     home.hash = '';
     history.replaceState(history.state, '', home);

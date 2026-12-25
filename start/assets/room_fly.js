@@ -54,6 +54,9 @@
     const order = man.order, jobs = { hill: fly('hill'), room: fly('room'), win: fly('win'), sharp: fly('sharp'), depth: lay(man.room.depth) };
     for (const k of order) { jobs['c_' + k] = lay(man.cards[k].file); if (man.cards[k].depth) jobs['d_' + k] = lay(man.cards[k].depth); }
     const names = Object.keys(jobs), im = {}; (await Promise.all(names.map(n => pic(jobs[n])))).forEach((x, i) => { im[names[i]] = x; });
+    // 그림은 뒤에서 미리 풀어 두고 한 장씩 나눠 올린다(스크롤이 멈추지 않게)
+    const breath = () => new Promise(r => setTimeout(r, 0)), shot = {};
+    if (root.createImageBitmap) await Promise.all(names.filter(n => !/^(depth|d_)/.test(n)).map(async n => { try { shot[n] = await createImageBitmap(await fetch(jobs[n], { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); }), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }); } catch { /* 예전 방식으로 올린다 */ } }));
 
     const cv = document.createElement('canvas'); cv.id = 'fly'; cv.setAttribute('aria-hidden', 'true');
     const gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: !!root.FLY_KEEP }); if (!gl) throw Error('webgl');
@@ -66,8 +69,9 @@
     const P = { hill: prog(VS_HILL, FS_HILL), room: prog(VS, FS_ROOM), side: prog(VS_SIDE, FS_SIDE), card: prog(VS, FS_CARD), dot: prog(VS_DOT, FS_DOT), hole: prog(VS_FULL, FS_HOLE) };
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.enableVertexAttribArray(0);
     const tex = {}; for (const n of names) if (!/^(depth|d_)/.test(n)) {
-      const t = tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im[n]);
+      const t = tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shot[n] || im[n]); shot[n]?.close?.();
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      await breath();
     }
     const pixels = i => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height); return (u, v) => { const X = clamp(u) * (d.width - 1), Y = clamp(v) * (d.height - 1), a = X | 0, b = Y | 0, e = Math.min(a + 1, d.width - 1), f = Math.min(b + 1, d.height - 1), p = X - a, q = Y - b, g = (x, y) => d.data[(y * d.width + x) * 4]; return ((g(a, b) * (1 - p) + g(e, b) * p) * (1 - q) + (g(a, f) * (1 - p) + g(e, f) * p) * q) / 255; }; };
     // 그물망: x·y는 그림 0..1, z는 깊이 s
@@ -148,7 +152,10 @@
       }
       if (hole > 0) { gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.SRC_ALPHA); const h = P.hole; gl.useProgram(h.p); gl.uniform3f(h.u.uHole, st[0] * dpr, Y - st[1] * dpr, hole * (1.15 * Math.max(1, vw / vh) + .3)); gl.uniform2f(h.u.uRes, X, Y); gl.bindBuffer(gl.ARRAY_BUFFER, full); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     }
-    document.getElementById('intro').append(cv); draw(.5, [0, 0, innerWidth, innerWidth * .75]); cv.style.visibility = 'hidden';
+    cv.style.visibility = 'hidden'; document.getElementById('intro').append(cv);
+    // 창을 지나고 별자리가 열리는 순간에 쓸 것까지 미리 한 번씩 그려 둔다
+    for (const [u, h] of [[.5, 0], [.03, 0], [.93, 0], [1, .4]]) { draw(u, [0, 0, innerWidth, innerWidth * .75], h); await breath(); }
+    seen = slow = 0; q = 1; fit();
     return { cv, draw, pose, at, get R() { return place(); }, get lost() { return lost; }, PANE };
   }
   root.RoomFly = { create };

@@ -21,11 +21,12 @@ button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:non
 .s-work #bar{opacity:1;pointer-events:auto}
 #card{position:fixed;z-index:1;left:50%;top:50%;width:min(34vw,64svh);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.86);transition:opacity .4s,transform .7s cubic-bezier(.16,.8,.2,1)}#card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px #ffffff2e,0 0 70px #bcd8ff40}#card.on{opacity:1;transform:translate(-50%,-50%)}
 #skip{position:fixed;right:clamp(20px,4.2vw,84px);bottom:clamp(20px,4.6svh,52px)}#skip{display:none}.s-intro #skip{display:inline-flex}
-@media(max-width:760px){.t{font-size:14px!important}#ttl{bottom:calc(20px + env(safe-area-inset-bottom))}#ttl p{max-width:20em}#card{width:64vw}#bar p{display:none}.h{font-size:16px;padding:8px}#top span{display:none}}
+@media(max-width:760px){.t{font-size:14px!important}}@media(max-width:760px),(max-aspect-ratio:11/10){#ttl{bottom:calc(20px + env(safe-area-inset-bottom))}#ttl p{max-width:20em}#card{width:64vw}#bar p{display:none}.h{font-size:16px;padding:8px}#top span{display:none}}
+@media(max-height:480px){#ttl{bottom:max(14px,env(safe-area-inset-bottom))}#ttl h1{font-size:23px}#ttl h1 br{display:none}#ttl p{margin-top:3px;font-size:14px;max-width:none}}
 </style></head><body>
 <canvas id="c" aria-hidden="true"></canvas><div id="L"></div>
 <header id="top"><p><b>정재환</b><span>AI Film Portfolio</span></p><a class="b" href="index.html#hx">홈으로</a></header>
-<div id="ttl"><h1>담아 둔 생각,<br>AI로 생성된 세계.</h1><p id="hint"></p></div>
+<div id="ttl"><h1>담아 둔 생각, <br>AI로 생성된 세계.</h1><p id="hint"></p></div>
 <div id="card"><img alt=""></div>
 <div id="bar"><button class="b" id="back">← 전체 보기</button><p><b id="bn"></b><span id="bs"></span></p><a class="b" id="go" href="#">작품 보기</a></div>
 <button class="b" id="skip">건너뛰기</button>
@@ -44,7 +45,7 @@ const V='assets/v109/thumb-',M='assets/',W=[
 {id:'team',n:'비상구',s:'팀 프로젝트 · 총괄 감독',c:[1,.50,.40],a:-20,href:'team.html',go:'팀 페이지 보기',img:V+'team.webp',t:[
  ['헤드셋을 벗기 전까지는,\n진짜 공포였다.','assets/team/lobby-horror-800.webp'],['화면 속으로 한 걸음.','assets/team/endcard-clean-800.webp'],['같은 자리, 다른 세계.','assets/team/lobby-real-800.webp'],['보는 사람도 같이 속습니다.'],['“우리도 해볼까?”','assets/team/duo-sheet-800.webp'],['어깨 위의 손.','assets/team/ending-hand-first-800.webp'],['편집에서는\n1.3초만 살렸습니다.','assets/team/ending-hand-last-800.webp'],['걷는 동안\n두 공간이 겹친다.'],['서아는 처음부터\n현실에 없었다.','assets/team/cookie-last-800.webp'],['제품은 마지막에,\n카피는 홀로그램으로.','assets/team/copy-holo-hold-800.webp'],['기능을 설명하지 않고\n체감시킵니다.'],['마네킹의 움직임이 옮겨 와서\n참조에서 뺐다.'],['프리비즈는 구도와 동선까지.'],['카메라는 어깨에서\n얼굴로.','assets/team/ending-hand-first-800.webp'],['렌즈 속 GAME OVER.','assets/team/gameover-lift-first-800.webp'],['출구로 걸어 나가는 건\n도윤 혼자.','assets/team/cookie-first-800.webp']]}];
 const T=[];W.forEach((w,k)=>w.t.forEach((x,i)=>T.push({k,i,x:x[0],img:x[1]||null,p:[0,0,0],s:1})));
-const $=q=>document.querySelector(q),B=document.body,cv=$('#c'),L=$('#L'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=()=>innerWidth<=760;
+const $=q=>document.querySelector(q),B=document.body,cv=$('#c'),L=$('#L'),calm=matchMedia('(prefers-reduced-motion:reduce)'),small=()=>innerWidth<=760||innerWidth<innerHeight*1.1;
 $('#hint').textContent=`작품을 만들며 남긴 생각 ${T.length}개. 별을 눌러 들어가 보세요.`;
 /* ---------- 계산 도구 ---------- */
 let sd=7;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,sm=x=>(x=cl(x),x*x*(3-2*x)),eo=x=>1-Math.pow(1-cl(x),4),ei=x=>Math.pow(cl(x),3);
@@ -60,7 +61,7 @@ const card=$('#card'),cimg=card.firstChild;cimg.onerror=()=>card.classList.remov
 function pick(i){if(st!=='work')return;hot=i;const t=T[i];if(t&&t.img){if(!cimg.src.endsWith(t.img))cimg.src=t.img;card.classList.add('on')}else card.classList.remove('on')}
 /* 문장 자리: 가운데를 비우고, 겹치지 않게, 큰 것부터 */
 function layout(set,scaleK=1){sd=set.length*97+11;const w=innerWidth,h=innerHeight,m=small(),D=4.2,px=h/2*F/D,box=[];
- const list=set.map(i=>T[i]);list.forEach((t,n)=>{const r=rnd();t.fs=(m?14:cl(w/92,14,22)*(st==='intro'&&KEY.includes(T.indexOf(t))?1.5:mix(.86,1.42,n<5&&st!=='intro'?1:r*r)))*scaleK;t.el.style.fontSize=t.fs.toFixed(1)+'px'});
+ const list=set.map(i=>T[i]);list.forEach((t,n)=>{const r=rnd();t.fs=(m?cl(w/46,14,18):cl(w/92,14,22)*(st==='intro'&&KEY.includes(T.indexOf(t))?1.5:mix(.86,1.42,n<5&&st!=='intro'?1:r*r)))*scaleK;t.el.style.fontSize=t.fs.toFixed(1)+'px'});
  const size=list.map(t=>[t.el.offsetWidth,t.el.offsetHeight]);
  list.map((t,n)=>n).sort((a,b)=>(st==='intro')*(KEY.includes(T.indexOf(list[b]))-KEY.includes(T.indexOf(list[a])))||size[b][0]*size[b][1]-size[a][0]*size[a][1]).forEach(n=>{const t=list[n],[bw,bh]=size[n];const key=st==='intro'&&KEY.indexOf(T.indexOf(t));let best=null,bs=-1e9;
   for(let k=0;k<420;k++){let side=rnd()<.5?-1:1,dx=side*mix(m?12:w*.075,w*.5-14,rnd()),dy=mix(-h*.5+(m?74:84),h*.5-(m?bh+96:104),rnd());if(st==='intro'&&key>=0){dx=(m?[-.02,.02,-.02]:[-.15,.17,-.11])[key]*w*mix(.85,1.15,rnd());dy=(m?[-.22,.10,.24]:[-.17,.07,.25])[key]*h*mix(.85,1.15,rnd())}const x0=dx<0?dx-bw-10:dx+10,x1=x0+bw,y0=dy-bh/2,y1=dy+bh/2;const mg=st==='intro'||m?10:52;if(x0<-w/2+mg||x1>w/2-mg||y1>h/2-(m?86:92))continue;const cd=Math.hypot(cl(0,x0,x1),cl(0,y0,y1)*1.25);if(cd<(m?44:h*.14))continue;if(st!=='intro'){const cw=(m?w*.64:Math.min(w*.34,h*.64))/2+(m?6:22),ch=cw*.5625+(m?14:20);if(x0<cw&&x1>-cw&&y0<ch&&y1>-ch)continue}
@@ -126,6 +127,7 @@ const KEY=[0,7,2].map((n,i)=>[()=>T.findIndex(t=>t.x.startsWith('초등학교'))
 function set(s){st=s;ts=now;B.className='s-'+s;T.forEach(t=>t.el.tabIndex=s==='work'&&show.has(T.indexOf(t))?0:-1);W.forEach(w=>w.el.tabIndex=s==='map'?0:-1)}
 function enter(k){if(st!=='map')return;cur=k;hotHub=-1;const w=W[k];show=new Set();set('dive');$('#bn').textContent=w.n;$('#bs').textContent=w.s;$('#go').href=w.href;$('#go').textContent=w.go}
 function home(){if(st!=='work')return;pick(-1);card.classList.remove('on');set('rise')}
+$('#go').addEventListener('click',()=>{try{sessionStorage.setItem('pf-from','thoughts')}catch{}});
 $('#back').onclick=home;$('#skip').onclick=()=>{show=new Set();set('map');ts=now-9};addEventListener('keydown',e=>{if(e.key==='Escape')st==='work'?home():st==='intro'&&$('#skip').click()});
 function step(){const t=now-ts;let D=cam.d,yaw=cam.yaw;auto=-1;
  if(st==='intro'){ // 어둠 → 점 → 폭발 → 생각들 → 다시 중심으로 → 전체
@@ -141,7 +143,7 @@ function step(){const t=now-ts;let D=cam.d,yaw=cam.yaw;auto=-1;
  else if(st==='work'){cam.d=4.2;G.core=.95+.06*Math.sin(now*2.6);G.beam=G.warp=0;G.field=1;G.spread=1;const f=T[hot];fx=f?f.p[0]*.07:0;fy=f?f.p[1]*.07:0}
  else if(st==='rise'){if(t<.7){const k=ei(t/.7);cam.d=mix(4.2,.7,k);G.field=1-sm(t/.4);G.spread=1+k*.8;G.core=mix(1,3.8,k);G.beam=1.6*sm((t-.2)/.4);G.warp=sm(t/.3)*.8}else{show=new Set();mapIn(t-.7);if(t>3){set('map');ts=now-2.3}}}
  fcx+=(fx-fcx)*.055;fcy+=(fy-fcy)*.055;sx+=(mx-sx)*.04;sy+=(my-sy)*.04;const par=st==='map'?.10:.045;cam.x=fcx;cam.y=fcy;cam.pit=-sy*par*.6;cam.yaw=sx*par+(st==='map'||G.hub>0?Math.sin(now*.11)*.10:0)}
-let fx=0,fy=0,fcx=0,fcy=0;const MD=()=>small()?6.6:4.25;
+let fx=0,fy=0,fcx=0,fcy=0;const MD=()=>small()?cl(1.32*F*innerHeight/2/(innerWidth/2-74),4.6,6.6):4.25;
 function mapIn(b){const k=eo(b/2.2);fx=small()?0:-.36;fy=small()?-.25:-.10;cam.d=mix(.72,MD(),k);cam.rol=-.45*(1-k);G.len=1;G.warp=.9*(1-sm(b/.7));G.beam=mix(3,1.75,sm(b/1.5));G.core=mix(4.2,1.3,sm(b/1.3));G.field=0;G.hub=sm((b-.9)/1)}
 function labels(){const f=G.field;T.forEach((t,i)=>{const on=show.has(i)&&t.ok&&f>.01;const want=(i===hot||i===auto||(st==='intro'&&links.includes(i)))?1:0;t.g+=(want-t.g)*(want?.16:.10);t.vis=on;const e=t.el;if(!on){if(t.sh){e.style.visibility='hidden';t.sh=0}return}
   const s=G.spread,p=t.q=[t.p[0]*s,t.p[1]*s,t.p[2]],q=proj(p);if(!q){e.style.visibility='hidden';t.sh=0;return}if(!t.sh){e.style.visibility='visible';t.sh=1}const k=4.2/q[2]*mix(.55,1,cl(s)),dim=(hot>=0||auto>=0||links.length)?mix(st==='intro'?.74:.55,1,t.g):1,z=mix(st==='intro'?.56:.86,1,cl((t.p[2]+.55)/1.1));
@@ -153,5 +155,5 @@ function tick(){const n=(performance.now()-T0)/1000,dt=n-last;last=n;now=force??
 function relayout(){size();layout(st==='intro'||!show.size?T.map((_,i)=>i).filter((_,i)=>!small()||KEY.includes(i)||i%3===0):[...show],st==='intro'?1:small()?1:1.16);if(small()&&st==='intro')T.forEach((t,i)=>{if(!(KEY.includes(i)||i%3===0))t.ok=0})}
 T.forEach(t=>{t.g=0;t.el.style.visibility='hidden'});let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(relayout,120)});
 window.__sim=(t,dt=1/60)=>{force=force??0;while(force<t){force=Math.min(t,force+dt);now=force;step();labels()}now=force;draw()};
-(document.fonts?.ready||Promise.resolve()).then(()=>{relayout();T0=performance.now();set(calm.matches?'map':'intro');if(calm.matches){show=new Set();ts=-9}if(new URLSearchParams(location.search).has('sim')){force=0;now=0;ts=calm.matches?-9:0;return}requestAnimationFrame(tick)});
+(document.fonts?.ready||Promise.resolve()).then(()=>{relayout();T0=performance.now();const at=calm.matches||(performance.getEntriesByType('navigation')[0]||{}).type==='back_forward';set(at?'map':'intro');if(at){show=new Set();ts=-9}if(new URLSearchParams(location.search).has('sim')){force=0;now=0;ts=calm.matches?-9:0;return}requestAnimationFrame(tick)});
 </script></body></html>

@@ -67,7 +67,7 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 #stage{--factor:1.02}
 #stage>canvas{pointer-events:none}
 #stage[data-depth=loading] #plate{transform:scale(var(--factor))}
-#stage[data-depth=webgl] #plate{visibility:hidden}
+#stage[data-depth=webgl] #plate{transform:scale(var(--factor))}
 #stage:not([data-small=yes]) .room-caption{font-weight:700;line-height:1;letter-spacing:.02em;padding-bottom:.5em}
 #stage .room-still{transition:box-shadow .25s ease}
 .room-card:is(:hover,:focus-visible) .room-still{box-shadow:0 14px 44px #0009,0 0 26px #fff3}
@@ -131,7 +131,7 @@ body{margin:0;color:#faf8f3;font:600 16px/1.4 Frame,"Malgun Gothic",sans-serif;w
  <div id="nodeTip" role="tooltip" hidden></div>
  <div id="panGuide"><span>좌우로 밀어 둘러보기</span><div id="rail"></div><div id="jumpWorks" role="group" aria-label="작품 위치"></div></div>
 </section>
-<script src="../assets/ui/space-sfx.js"></script>
+<script>try{if(parent!==window&&parent.SpaceSfx)window.SpaceSfx=parent.SpaceSfx}catch{}if(!window.SpaceSfx)document.write('<script src="../assets/ui/space-sfx.js"><\/script>')</script>
 <script src="assets/depth3.js"></script>
 <script src="assets/room_end.js"></script>
 <script src="assets/room_fly.js"></script>

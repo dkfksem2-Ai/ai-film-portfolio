@@ -271,10 +271,7 @@
     });
     el.addEventListener('click',e => {
       if (suppressClick === el && e.detail) return;
-      if (!e.detail || list || poker || compact.matches || e.pointerType === 'touch') enlarge(item);
-    });
-    el.addEventListener('dblclick',e => {
-      if (!list && !compact.matches && !dialog.open && !suppressClick && e.pointerType !== 'touch') enlarge(item);
+      enlarge(item);
     });
   }
   window.addEventListener('pointermove',e => {

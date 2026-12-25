@@ -160,3 +160,7 @@ html.in-room .about-footer, html.in-room .about-sources { opacity: 1 !important;
 :root:not(.story-document) .contact-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; } :root:not(.story-document) .contact-actions #about-mail { font-size: clamp(24px, 2.2vw, 44px) !important; }
 :root:not(.story-document) :is(.contact-bio p, .about-sources) { color: #dbe2ec; }
 @media (max-width: 760px) { :root:not(.story-document) .about-footer { flex-direction: column; align-items: flex-start; } :root:not(.story-document) .contact-bio { grid-template-columns: 1fr; } :root:not(.story-document) .contact-bio h3 { grid-row: auto; } }
+/* 작은 글자와 손가락으로 누를 곳 (검토 28) */
+.hx-film-t small { font-size: clamp(14px, .92vw, 16px) !important; } .hx-role { font-size: max(13.5px, 1em); } .ac-name small { font-size: max(13px, .62em) !important; } .hx-films .hx-film-t small { font-size: clamp(14px, .92vw, 16px) !important; }
+.hx-works-head > :first-child { font-size: clamp(14px, .95vw, 15px); }
+@media (hover: none) and (pointer: coarse) { .qn .qn-l, .qn .qn-play { min-height: 44px; } }

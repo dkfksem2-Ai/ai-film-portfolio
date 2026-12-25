@@ -1,10 +1,4 @@
-/* 끝 화면 v3.1 — 깊이 층 렌더러 (Claude, 2026-12-21)
-   방 한 장(room.jpg)을 깊이 지도(room_depth.png)로 화소마다 밀고, 그 위에 가구 카드를 manifest.order 순서(뒤→앞)로 얹는다.
-   카드는 두 가지: 상수 깊이 s로 통째 움직이는 카드 / 자기 깊이 지도(depth, dRange)로 화소마다 움직이는 카드(책상 상판, 의자).
-   별자리는 자기 깊이 지도로 민다. 이동량(px) = k * 화면폭 * (s - sp) * 커서(-1..1).  s: 뒤 벽 1.0, 클수록 카메라 쪽.
-   v3 → v3.1: 책상·의자·협탁을 한 장(R1)으로 묶어 다리가 바닥에서 밀리던 것을 고침. 다리마다 바닥에 닿는 점의 깊이로 움직인다.
-   사용: const api = await RoomDepth.create(stageElement, manifest, file => url)
-        api.aim(mx,my)  api.hover(key|null)  api.project(x,y,s)  api.delta(x,y,s) → 화면 px 이동량  api.onpaint = fn */
+
 (function (root) {
   'use strict';
   const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*vec2(.5,-.5)+.5;gl_Position=vec4(a,0.,1.);}';
@@ -205,7 +199,19 @@
     for (const k of keys) files['path_' + k] = man.paths[k].file;
     const names = Object.keys(files), imgs = {};
     (await Promise.all(names.map(n => load(resolve(files[n]))))).forEach((im, i) => { imgs[names[i]] = im; });
-    if (opts.valid && !opts.valid()) return null;               // 불러오는 사이에 호스트가 취소했으면 만들지 않음(아스트라 #424)
+    const halt = () => opts.valid && !opts.valid(), breath = () => new Promise(r => setTimeout(r, 0));
+    // 그림을 풀고 크기를 맞추는 일은 뒤에서 미리 한다. 그래픽카드에는 한 장씩 나눠 올려 스크롤이 멈추지 않게 한다.
+    const wide = () => Math.max(2, Math.min(imgs.room.naturalWidth, Math.round(stage.getBoundingClientRect().width * Math.min(root.devicePixelRatio || 1, 2))));
+    const ratio = (n, w) => /depth/i.test(n) ? 1 : Math.min(1, w * man.overscan / (n === 'star' || n.startsWith('path_') ? imgs[n].naturalWidth : W));
+    const made = {}, blob = u => fetch(u, { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); });
+    if (root.createImageBitmap) {
+      const w = wide();
+      await Promise.all(names.map(async n => {
+        const im = imgs[n], k = ratio(n, w), tw = Math.max(1, Math.round(im.naturalWidth * k)), th = Math.max(1, Math.round(im.naturalHeight * k));
+        try { made[n] = await createImageBitmap(await blob(resolve(files[n])), Object.assign({ premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }, tw !== im.naturalWidth || th !== im.naturalHeight ? { resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' } : {})); } catch { /* 못 만들면 아래에서 예전 방식으로 올린다 */ }
+      }));
+    }
+    if (halt()) return null;                                    // 불러오는 사이에 호스트가 취소했으면 만들지 않음
 
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
@@ -224,25 +230,23 @@
     function upload(name, scale) {
       const im = imgs[name]; let src = im;
       const tw = Math.max(1, Math.min(maxTex, Math.round(im.naturalWidth * scale))), th = Math.max(1, Math.min(maxTex, Math.round(im.naturalHeight * scale)));
-      if (tw !== im.naturalWidth || th !== im.naturalHeight) {
+      const b = made[name]; delete made[name];
+      if (b && b.width === tw && b.height === th) src = b;
+      else if (tw !== im.naturalWidth || th !== im.naturalHeight) {
         scratch.width = tw; scratch.height = th;
         const c = scratch.getContext('2d'); c.clearRect(0, 0, tw, th); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
         c.drawImage(im, 0, 0, tw, th); src = scratch;
       }
       const t = tex[name] || (tex[name] = gl.createTexture());
       gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); b?.close?.();
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
     let cw = 0, ch = 0, texFor = 0, timer = 0;
     function retex() {
-      const sc = Math.min(1, cw * man.overscan / W); texFor = cw;
-      for (const n of names) {
-        const stars = n==='star' || n.startsWith('path_');
-        const target = Math.min(1,cw*man.overscan/imgs[n].naturalWidth);
-        upload(n, /depth/i.test(n) ? 1 : (stars ? target : sc));
-      }
+      texFor = cw;
+      for (const n of names) upload(n, ratio(n, cw));
     }
     function fit() {
       const r = stage.getBoundingClientRect(), dpr = Math.min(root.devicePixelRatio || 1, 2);
@@ -309,14 +313,19 @@
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     }
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    // 처음 한 번: 한 장 올릴 때마다 숨을 돌린다
+    const quit = () => { gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; };
+    texFor = 1; fit(); clearTimeout(timer); texFor = cw;
+    for (const n of names) { upload(n, ratio(n, texFor)); await breath(); if (halt()) return quit(); }
     for (const k of keys) {
+      await breath(); if (halt()) return quit();
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
       glow[k]=age[k]=0;
       const route=routes[k]=man.paths[k].route || man.paths[k].nodes.map(id=>nodes.get(id));
       areas[k]=bounds(route);
       makeFlow(k,route);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     }
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
     const area=bounds([...routes.monitor,...routes.headset]);
     function movement(pr) {
       common(pr);

@@ -294,7 +294,7 @@ dialog.theater .bar{position:absolute;inset:5svh 5vw auto;align-items:center;gap
 #stage{--factor:1.02}
 #stage>canvas{pointer-events:none}
 #stage[data-depth=loading] #plate{transform:scale(var(--factor))}
-#stage[data-depth=webgl] #plate{visibility:hidden}
+#stage[data-depth=webgl] #plate{transform:scale(var(--factor))}
 #stage:not([data-small=yes]) .room-caption{font-weight:700;line-height:1;letter-spacing:.02em;padding-bottom:.5em}
 #stage .room-still{transition:box-shadow .25s ease}
 .room-card:is(:hover,:focus-visible) .room-still{box-shadow:0 14px 44px #0009,0 0 26px #fff3}
@@ -363,9 +363,9 @@ dialog.theater .bar{position:absolute;inset:5svh 5vw auto;align-items:center;gap
 #modes #deep:is(:hover,:focus-visible) .sigil{stroke:#eef6ff;filter:drop-shadow(0 0 5px #66aeff)}
 #modes .info{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto 1fr;column-gap:.95em;align-items:baseline;padding:calc(17px*var(--k)) calc(44px*var(--k)) calc(36px*var(--k))}
 #modes .info strong{font:400 calc(41px*var(--k))/1 Marcellus,Frame,serif;letter-spacing:.045em}
-#modes .info b{margin:0;font-size:calc(17px*var(--k));font-weight:600;color:#d8cfc0}
-#modes .info sup{display:inline-block;vertical-align:.12em;margin-left:.8em;padding:.2em .62em .24em;border:0;font-size:.76em;font-weight:700;line-height:1.1;color:#1d140a;background:#d9b57d;clip-path:polygon(.42em 0,calc(100% - .42em) 0,100% 50%,calc(100% - .42em) 100%,.42em 100%,0 50%)}
-#modes .info small{grid-column:1/-1;margin-top:.62em;font-size:calc(17.5px*var(--k));color:#c9c1b5;transition:color .35s}
+#modes .info b{margin:0;font-size:max(14px,calc(17px*var(--k)));font-weight:600;color:#d8cfc0}
+#modes .info sup{display:inline-block;vertical-align:.12em;margin-left:.8em;padding:.2em .62em .24em;border:0;font-size:max(12.5px,.76em);font-weight:700;line-height:1.1;color:#1d140a;background:#d9b57d;clip-path:polygon(.42em 0,calc(100% - .42em) 0,100% 50%,calc(100% - .42em) 100%,.42em 100%,0 50%)}
+#modes .info small{grid-column:1/-1;margin-top:.62em;font-size:max(14px,calc(17.5px*var(--k)));color:#c9c1b5;transition:color .35s}
 #modes .choice:is(:hover,:focus-visible) small{color:#fffaf0}
 #modes .info span{color:inherit}
 #modes .keys{position:absolute;left:0;right:0;bottom:clamp(20px,3.4vh,40px);display:flex;justify-content:center;gap:34px;margin:0;padding:0;list-style:none;font-size:14px;color:#b9b1a5;animation:burstTop .7s 1s both}

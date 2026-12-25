@@ -4,7 +4,7 @@ let ac=null,out=null,last=0,lk='';const buf={};
 const on=()=>{try{return localStorage.getItem('about-sfx')!=='off'}catch{return true}};
 const boot=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);for(const k in D){const s=atob(D[k]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);ac.decodeAudioData(a.buffer).then(b=>buf[k]=b,()=>{});delete D[k]}}if(ac.state==='suspended')ac.resume()}catch{}};
 for(const t of['pointerdown','keydown','touchend'])addEventListener(t,boot,{passive:true,capture:true});
-if(navigator.userActivation?.hasBeenActive)boot();
+if(navigator.userActivation?.hasBeenActive)(window.requestIdleCallback||setTimeout)(boot,{timeout:1200});
 const play=(k,v=1,rate=1)=>{if(!on())return null;if(!ac&&navigator.userActivation?.hasBeenActive)boot();if(!ac||ac.state!=='running'||!buf[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[k];s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(out);s.start();return s};
 const hover=i=>{const n=performance.now();if(n-last<90||(lk===i&&n-last<260))return;last=n;lk=i;play('h'+(i%6),.55,1+(Math.random()-.5)*.012)};
 /* data-sfx="번호"가 붙은 것을 가리키면 그 음이 난다 */
