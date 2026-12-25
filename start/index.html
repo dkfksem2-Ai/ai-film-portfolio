@@ -294,7 +294,7 @@ dialog.theater .bar{position:absolute;inset:5svh 5vw auto;align-items:center;gap
 #stage{--factor:1.02}
 #stage>canvas{pointer-events:none}
 #stage[data-depth=loading] #plate{transform:scale(var(--factor))}
-#stage[data-depth=webgl] #plate{transform:scale(var(--factor))}
+#stage[data-depth=webgl] #plate{transform:scale(var(--factor));z-index:-1}
 #stage:not([data-small=yes]) .room-caption{font-weight:700;line-height:1;letter-spacing:.02em;padding-bottom:.5em}
 #stage .room-still{transition:box-shadow .25s ease}
 .room-card:is(:hover,:focus-visible) .room-still{box-shadow:0 14px 44px #0009,0 0 26px #fff3}

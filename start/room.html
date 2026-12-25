@@ -67,7 +67,7 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 #stage{--factor:1.02}
 #stage>canvas{pointer-events:none}
 #stage[data-depth=loading] #plate{transform:scale(var(--factor))}
-#stage[data-depth=webgl] #plate{transform:scale(var(--factor))}
+#stage[data-depth=webgl] #plate{transform:scale(var(--factor));z-index:-1}
 #stage:not([data-small=yes]) .room-caption{font-weight:700;line-height:1;letter-spacing:.02em;padding-bottom:.5em}
 #stage .room-still{transition:box-shadow .25s ease}
 .room-card:is(:hover,:focus-visible) .room-still{box-shadow:0 14px 44px #0009,0 0 26px #fff3}
@@ -146,6 +146,8 @@ body{margin:0;color:#faf8f3;font:600 16px/1.4 Frame,"Malgun Gothic",sans-serif;w
  document.querySelector('#jumpWorks [data-jump=headset]').textContent='비상구';
  document.querySelector('.room-card[data-object=headset] img').src='../assets/v109/thumb-team-1224b.webp';
  for(const b of document.querySelectorAll('.room-card')){const g=document.createElement('span');g.className='go';g.textContent='▶ 영상 보기';b.querySelector('.room-still').append(g)}
+ // 3D 그림판 뒤에 깔린 정지 그림은 작은 것으로 바꿔 둔다(그림판이 안 그려지는 브라우저 대비용)
+ {const st=document.getElementById('stage'),pl=document.getElementById('plate'),big=pl.src,sm=()=>{const u=st.dataset.depth==='webgl'?'assets/nb3/layers_v3/end_v3_s.webp':big;if(!pl.src.endsWith(u))pl.src=u};new MutationObserver(sm).observe(st,{attributes:true,attributeFilter:['data-depth']});sm()}
  // 창밖에서 들어오기: 홈이 보내는 진행(0..1)대로 카메라를 옮기고, 도착하면 별이 앉은 자리부터 별자리가 켜진다
  const stage=document.getElementById('stage'),body=document.body;let F=null,u=1,rect=[0,0,innerWidth,innerWidth*.75],hole=1,raf=0,last=0;
  const paint=()=>{if(!F)return;const show=hole<1;F.cv.style.visibility=show?'visible':'hidden';if(show)F.draw(u,rect,hole)};

@@ -55,8 +55,8 @@
     for (const k of order) { jobs['c_' + k] = lay(man.cards[k].file); if (man.cards[k].depth) jobs['d_' + k] = lay(man.cards[k].depth); }
     const names = Object.keys(jobs), im = {}; (await Promise.all(names.map(n => pic(jobs[n])))).forEach((x, i) => { im[names[i]] = x; });
     // 그림은 뒤에서 미리 풀어 두고 한 장씩 나눠 올린다(스크롤이 멈추지 않게)
-    const breath = () => new Promise(r => setTimeout(r, 0)), shot = {};
-    if (root.createImageBitmap) await Promise.all(names.filter(n => !/^(depth|d_)/.test(n)).map(async n => { try { shot[n] = await createImageBitmap(await fetch(jobs[n], { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); }), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }); } catch { /* 예전 방식으로 올린다 */ } }));
+    const D3 = root.RoomDepth || {}, breath = D3.rest || (() => new Promise(r => setTimeout(r, 0))), cut = D3.bitmap || ((b, o) => createImageBitmap(b, o)), shot = {};
+    if (root.createImageBitmap) await Promise.all(names.filter(n => !/^(depth|d_)/.test(n)).map(async n => { try { shot[n] = await cut(await fetch(jobs[n], { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.blob(); }), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }); } catch { /* 예전 방식으로 올린다 */ } }));
 
     const cv = document.createElement('canvas'); cv.id = 'fly'; cv.setAttribute('aria-hidden', 'true');
     const gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: !!root.FLY_KEEP }); if (!gl) throw Error('webgl');

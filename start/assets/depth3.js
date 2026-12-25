@@ -174,6 +174,20 @@
       gl_FragColor=vec4(mix(base,litColor,clamp(weight*amount,0.,1.)*(1.-cool)),1.);
     }`;
 
+  // 그림 풀기와 크기 줄이기를 화면을 그리는 줄 밖(일꾼 스레드)에서 한다. 4K 그림 여섯 장을 줄이는 동안 스크롤이 멈추던 것
+  let hand, seq = 0; const jobs = new Map();
+  function bitmap(blob, options) {
+    if (hand === undefined) try {
+      hand = new Worker(URL.createObjectURL(new Blob(['onmessage=async e=>{const{i,b,o}=e.data;try{let m;const w=o.resizeWidth,h=o.resizeHeight;if(w&&self.OffscreenCanvas){const s=await createImageBitmap(b,{premultiplyAlpha:"premultiply",colorSpaceConversion:"none"}),c=new OffscreenCanvas(w,h),x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality=w*2>s.width?"low":"high";x.drawImage(s,0,0,w,h);s.close();m=c.transferToImageBitmap()}else m=await createImageBitmap(b,o);postMessage({i,m},[m])}catch(x){postMessage({i})}}'], { type: 'text/javascript' })));
+      hand.onmessage = e => { const j = jobs.get(e.data.i); jobs.delete(e.data.i); if (!j) return; e.data.m ? j[0](e.data.m) : j[1](Error('bitmap')); };
+      hand.onerror = () => { hand = null; for (const [i, j] of jobs) j[2](); jobs.clear(); };
+    } catch { hand = null; }
+    if (!hand) return root.createImageBitmap(blob, options);
+    return new Promise((ok, no) => { const i = ++seq; jobs.set(i, [ok, no, () => ok(root.createImageBitmap(blob, options))]); hand.postMessage({ i, b: blob, o: options }); });
+  }
+  // 한 장 올릴 때마다 화면이 한 번 그려지기를 기다린다
+  const rest = () => new Promise(ok => { let done = false; const go = () => { if (!done) { done = true; ok(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 90); });
+
   function load(url) {
     return new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => no(Error('load ' + url.slice(0, 60))); im.src = url; });
   }
@@ -199,7 +213,7 @@
     for (const k of keys) files['path_' + k] = man.paths[k].file;
     const names = Object.keys(files), imgs = {};
     (await Promise.all(names.map(n => load(resolve(files[n]))))).forEach((im, i) => { imgs[names[i]] = im; });
-    const halt = () => opts.valid && !opts.valid(), breath = () => new Promise(r => setTimeout(r, 0));
+    const halt = () => opts.valid && !opts.valid(), breath = rest;
     // 그림을 풀고 크기를 맞추는 일은 뒤에서 미리 한다. 그래픽카드에는 한 장씩 나눠 올려 스크롤이 멈추지 않게 한다.
     const wide = () => Math.max(2, Math.min(imgs.room.naturalWidth, Math.round(stage.getBoundingClientRect().width * Math.min(root.devicePixelRatio || 1, 2))));
     const ratio = (n, w) => /depth/i.test(n) ? 1 : Math.min(1, w * man.overscan / (n === 'star' || n.startsWith('path_') ? imgs[n].naturalWidth : W));
@@ -208,7 +222,7 @@
       const w = wide();
       await Promise.all(names.map(async n => {
         const im = imgs[n], k = ratio(n, w), tw = Math.max(1, Math.round(im.naturalWidth * k)), th = Math.max(1, Math.round(im.naturalHeight * k));
-        try { made[n] = await createImageBitmap(await blob(resolve(files[n])), Object.assign({ premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }, tw !== im.naturalWidth || th !== im.naturalHeight ? { resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' } : {})); } catch { /* 못 만들면 아래에서 예전 방식으로 올린다 */ }
+        try { made[n] = await bitmap(await blob(resolve(files[n])), Object.assign({ premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }, tw !== im.naturalWidth || th !== im.naturalHeight ? { resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' } : {})); } catch { /* 못 만들면 아래에서 예전 방식으로 올린다 */ }
       }));
     }
     if (halt()) return null;                                    // 불러오는 사이에 호스트가 취소했으면 만들지 않음
@@ -515,5 +529,5 @@
     try { paint(); } catch (error) { api.destroy(); throw error; }
     return api;
   }
-  root.RoomDepth = { create, version: '3.1' };
+  root.RoomDepth = { create, bitmap, rest, version: '3.1' };
 })(window);

@@ -39,6 +39,7 @@
     const h = P[i + 1][0] - P[i][0], t = (s - P[i][0]) / h, a = tg(i) * h, b = tg(i + 1) * h, t2 = t * t, t3 = t2 * t;
     return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * a + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * b;
   }
+  const AHEAD = 2.2; // 화면에 들어오기 전에 미리 그려 두게 한 화면 남짓 앞에서 켠다
   const put = (e, x, y, s) => { e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(5)})`; };
   const show = (e, on) => { const v = on ? 'block' : 'none'; if (e.style.display !== v) e.style.display = v; };
   // 이음새 앞을 스쳐 올라가는 구름: [어느 이음새, 높이, 크기, 빠르기, 가로 치우침, 진하기]
@@ -57,21 +58,21 @@
     const u = clamp(f), live = ready === 1 && !calm;
     if (live) { if (u < 1 || sent !== 1) tell({ pfFly: u, r: rect }); } else if (sent !== 1) tell({ pfFly: 1, r: rect, still: 1 });
     sent = live ? u : 1;
-    room.style.visibility = u > 0 ? 'visible' : 'hidden'; room.style.opacity = live ? ss(0, .03, u) : ss(.15, .9, u);
+    room.style.visibility = u > 0 || live ? 'visible' : 'hidden'; room.style.opacity = Math.max(.002, live ? ss(0, .03, u) : ss(.15, .9, u)); // 들어가기 직전부터 거의 투명하게 켜 두어 첫 순간에 멈추지 않게
     room.style.transform = u === 1 && P.up ? `translate3d(0,${-P.up.toFixed(1)}px,0)` : 'none';
   }
   function draw(s) {
     const c = cam(s), px = mx * W * .004;
     show(by.sky, c < sky.h); put(by.sky, (W - sky.w) / 2 + px * .4, -c, sky.s);
-    show(by.seoul, f < .5 && seoul.y - c < H && seoul.y + seoul.h - c > 0); put(by.seoul, W < seoul.w * .8 ? mix(-(seoul.w - W) * .23, -(seoul.w - W) * .50, ss(P[1][0], P[2][0] + H * .4, s)) : (W - seoul.w) / 2 + px * .7, seoul.y - c, seoul.s);
+    show(by.seoul, f < .5 && seoul.y - c < H * AHEAD && seoul.y + seoul.h - c > 0); put(by.seoul, W < seoul.w * .8 ? mix(-(seoul.w - W) * .23, -(seoul.w - W) * .50, ss(P[1][0], P[2][0] + H * .4, s)) : (W - seoul.w) / 2 + px * .7, seoul.y - c, seoul.s);
     clouds.forEach((e, i) => {
-      const [q, dy, k, v, off, op] = CL[i], n = N[e.dataset.k], seam = q > 1 ? hill.y + hill.h * .10 - c : q ? river.y + river.h * .06 - c : seoul.y + seoul.h * .16 - c, z = Math.max(W, H * .9) * k / n[0], y = (seam - H * .5) * v + H * .5 + dy * H - n[1] * z / 2, on = y < H && y + n[1] * z > 0; show(e, on);
-      if (on) { put(e, (W - n[0] * z) / 2 + off * W * .4 + (seam / H) * off * W * .25 + px * v, y, z); e.style.opacity = op * (q > 1 ? ss(P.stats - H * .2, P.stats + H * .4, s) : q ? ss(P[2][0] + H * .16, P[2][0] + H * .46, s) * (1 - ss(P.about - H * .35, P.about - H * .02, s)) : 1); }
+      const [q, dy, k, v, off, op] = CL[i], n = N[e.dataset.k], seam = q > 1 ? hill.y + hill.h * .10 - c : q ? river.y + river.h * .06 - c : seoul.y + seoul.h * .16 - c, z = Math.max(W, H * .9) * k / n[0], y = (seam - H * .5) * v + H * .5 + dy * H - n[1] * z / 2, on = y < H * AHEAD && y + n[1] * z > 0; show(e, on);
+      if (on) { put(e, (W - n[0] * z) / 2 + off * W * .4 + (seam / H) * off * W * .25 + px * v, y, z); e.style.opacity = op * Math.max(.003, q > 1 ? ss(P.stats - H * .2, P.stats + H * .4, s) : q ? ss(P[2][0] + H * .16, P[2][0] + H * .46, s) * (1 - ss(P.about - H * .35, P.about - H * .02, s)) : 1); }
     });
     const cx = W < river.w * .8 ? clamp(W / 2 - 1200 * river.s, W - river.w, 0) : (W - river.w) / 2, cy = river.y - c, wl = river.y + river.h * WATER - c;
     P.up = f === 1 ? clamp((s + H - P.foot) * .72, 0, H * .34) : 0; // 맨 끝에서는 방이 조금 올라가 연락처에 가리지 않는다
-    show(by.river, cy < H && cy + river.h > 0); put(by.river, cx, cy, river.s);
-    const hy = hill.y - c, hx = hill.x + px * 1.2 * (1 - ss(P.fly - H * .5, P.fly - H * .1, s)); show(by.hill, hy < H && f < .5); put(by.hill, hx, hy, hill.s);
+    show(by.river, cy < H * AHEAD && cy + river.h > 0); put(by.river, cx, cy, river.s);
+    const hy = hill.y - c, hx = hill.x + px * 1.2 * (1 - ss(P.fly - H * .5, P.fly - H * .1, s)); show(by.hill, hy < H * AHEAD && f < .5); put(by.hill, hx, hy, hill.s);
     if (asked && (f > 0 || s > P.fly - H * 1.1)) fly([hx, hy, hill.w]); else if (sent >= 0) { sent = -1; room.style.visibility = 'hidden'; tell('sleep'); }
     dim.style.opacity = (.06 + .30 * ss(P.work - H * .6, P.work - H * .05, s) * (1 - ss(P[2][0] - H * .5, P[2][0] - H * .05, s)) + .10 * ss(P[2][0] - H * .4, P[2][0], s) + .14 * ss(P.about - H * .3, P.about, s) + .30 * ss(P.stats - H * .9, P.stats - H * .35, s) * (1 - ss(P.fly - H * .9, P.fly - H * .25, s)) - .20 * ss(P.fly - H * .9, P.fly - H * .25, s)).toFixed(3);
     if (P.r1) { const at = H * (W < 760 ? .52 : .72), lead = (s + at - P.r0) / (P.r1 - P.r0), rp = clamp(Math.max(lead, .10)); hero.style.setProperty('--rp', rp.toFixed(4)); hero.style.setProperty('--hp', ss(0, 1, (s + at - P.r1) / (H * .28)).toFixed(4)); }
