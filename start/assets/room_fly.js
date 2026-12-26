@@ -4,6 +4,7 @@
   const WIN = [790 / 3840, 130 / 2160, 2020 / 3840, 1136 / 2160];                      // 또렷한 창문 그림이 놓이는 자리(방 그림 0..1)
   const PANE = [[1039.3, 302.4, 1352.2, 743.1], [1373.6, 297.8, 1686.7, 743.1]];       // 유리 두 장(2720 기준)
   const LATCH = [1342, 519, 1353.4, 556];
+  const SUN = [.42508, .42694], SUNCARD = {"side":[0.0,0.0,0.361328125,0.439873417721519],"L":[0.3671875,0.0,0.5390625,0.3987341772151899],"chair":[0.0,0.44462025316455694,0.2685546875,0.3125],"R2":[0.2744140625,0.44462025316455694,0.283203125,0.2998417721518987],"Dnear":[0.5634765625,0.44462025316455694,0.125,0.26186708860759494],"Dtop":[0.0,0.7618670886075949,0.4619140625,0.23496835443037975],"Dfar":[0.4677734375,0.7618670886075949,0.232421875,0.20411392405063292]}; // 동네 그림에서 해가 걸린 자리 / 노을 든 가구 그림이 놓인 자리
   const TOWER = [1512.3, 589.2, .4896], HTW = [1479, 716], HILL = [2336, 1752];        // 창밖 남산타워 밑동의 자리와 배율 / 동네 그림에서의 밑동
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const local = location.protocol === 'file:';
@@ -12,36 +13,55 @@
   // uMap: 방 그림 0..1을 화면 -1..1로 옮기는 배율과 소실점 · uVP: 소실점의 화면 자리 · uCam: 옆으로 옮긴 만큼(xy)과 벽 쪽으로 나간 거리(z)
   const VS = HEAD + `attribute vec3 a;uniform vec4 uCam,uMap;uniform vec2 uVP;varying vec2 v;
     void main(){v=a.xy;float w=1.-uCam.z*a.z;vec2 d=(a.xy-uMap.zw)*uMap.xy-uCam.xy*a.z;gl_Position=vec4(d+uVP*w,w*1.0305-.0609,w);}`;
-  const FS_ROOM = HEAD + `varying vec2 v;uniform sampler2D uTex,uWin,uClear;uniform vec4 uWR,uP0,uP1,uL;uniform float uSharp,uOpen,uLit;uniform vec3 uStar;uniform vec2 uRes;
+  const FS_ROOM = HEAD + `varying vec2 v;uniform sampler2D uTex,uWin,uClear;uniform vec4 uWR,uP0,uP1,uL,uLg;uniform sampler2D uSunT,uSoft;uniform float uSharp,uOpen,uLit,uNearS;uniform vec3 uStar;uniform vec2 uRes;
     float box(vec2 p,vec4 r){vec2 e=vec2(.00045,.0008);vec2 a=smoothstep(r.xy-e,r.xy+e,p)*(1.-smoothstep(r.zw-e,r.zw+e,p));return a.x*a.y;}
     void main(){vec3 c=mix(texture2D(uTex,v).rgb,texture2D(uClear,v).rgb,uSharp);vec2 w=(v-uWR.xy)/uWR.zw;vec2 g=min(w,1.-w);float m=smoothstep(.0,.055,g.x)*smoothstep(.0,.06,g.y)*uSharp;
     if(m>0.)c=mix(c,texture2D(uWin,w).rgb,m);
     vec3 k=texture2D(uWin,w).rgb;float pane=box(v,uP0)*(1.-box(v,uL)*(1.-smoothstep(.17,.30,k.b)))+box(v,uP1);
+    // 노을: 창에서 방 안쪽으로 번져 나간다. 창 가까이 갔을 때는 밤 그림의 또렷한 결에 노을의 색을 입힌다
+    float dw=length((v-vec2(.5015,.34))*vec2(1.,.5625)),L=uLg.z*smoothstep(uLg.x,uLg.x-uLg.y,dw);
+    if(L>0.){vec3 s=texture2D(uSunT,v).rgb;if(uNearS>0.){vec3 b=texture2D(uSoft,v).rgb,n=texture2D(uTex,v).rgb;s=mix(s,max(b+(c-n)*clamp(b/max(n,vec3(.05)),1.,1.9),0.),uNearS);}s*=1.+uLg.w*exp(-dw*4.2);s/=1.+max(s-.72,0.)*1.15;c=mix(c,s,L);}
     vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*13.);
-    c+=(c*1.25+.012)*vec3(1.,.84,.62)*l*(1.-pane);c*=uLit;
+    c+=(c*1.25+.012)*vec3(1.,.84,.62)*l*(1.-pane)*(1.-.72*L);c*=uLit;
     float al=1.-pane*uOpen;gl_FragColor=vec4(c*al,al);}`;
   // 창틀의 두께: 유리 둘레의 옆면. 바깥으로 갈수록 하늘빛을 받는다
   const VS_SIDE = VS.replace('v=a.xy;', 'v=vec2((1.-a.z)/.017,0.);');
   const FS_SIDE = HEAD + 'varying vec2 v;uniform vec4 uTone;uniform float uOpen;void main(){float d=v.x;float g=.55+.35*d+.55*smoothstep(.80,.96,d)-.40*(smoothstep(.40,.44,d)-smoothstep(.50,.54,d));gl_FragColor=vec4(uTone.rgb*g,1.)*uOpen;}';
-  const FS_CARD = HEAD + `varying vec2 v;uniform sampler2D uTex;uniform vec4 uR;uniform vec3 uStar;uniform vec2 uRes;uniform float uA;
-    void main(){vec2 u=(v-uR.xy)/uR.zw;vec4 c=texture2D(uTex,u);vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*13.);
-    c.rgb+=c.rgb*vec3(1.,.84,.62)*l*1.1;gl_FragColor=c*uA;}`;
+  const FS_CARD = HEAD + `varying vec2 v;uniform sampler2D uTex,uSunT;uniform vec4 uR,uSR,uLg;uniform vec3 uStar;uniform vec2 uRes;uniform float uA;
+    void main(){vec2 u=(v-uR.xy)/uR.zw;vec4 c=texture2D(uTex,u);float dw=length((v-vec2(.5015,.34))*vec2(1.,.5625)),L=uLg.z*smoothstep(uLg.x,uLg.x-uLg.y,dw);if(L>0.)c=mix(c,texture2D(uSunT,uSR.xy+clamp(u,.004,.996)*uSR.zw),L);vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*13.);
+    c.rgb+=c.rgb*vec3(1.,.84,.62)*l*1.1*(1.-.72*L);gl_FragColor=c*uA;}`;
   // 동네: 가까운 지붕일수록 빨리 작아진다. 끝에서는 창밖 풍경처럼 초점이 풀린다
   const VS_HILL = HEAD + `attribute vec3 a;uniform vec4 uRect;uniform vec4 uNear;uniform vec2 uRes;varying vec2 v;
     void main(){v=a.xy;float s=uNear.z*smoothstep(.50,1.05,a.y);float k=(1.-uNear.x*s)/(1.-uNear.y*s);vec2 h=vec2(.633,.44);
     vec2 p=uRect.xy+(h+(a.xy-h)*k)*uRect.zw;gl_Position=vec4(p/uRes*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);}`;
-  const FS_HILL = HEAD + `varying vec2 v;uniform sampler2D uTex;uniform float uBlur;uniform vec3 uGrade;
+  const FS_HILL = HEAD + `varying vec2 v;uniform sampler2D uTex,uSunT;uniform float uBlur;uniform vec3 uGrade,uLs;
     vec2 fold(vec2 p){return 1.-abs(1.-abs(p));}
-    void main(){vec3 c=texture2D(uTex,fold(v)).rgb;if(uBlur>0.){vec3 s=c;float n=1.;for(int i=0;i<12;i++){float f=float(i)+.5,r=sqrt(f/12.),t=f*2.39996;vec2 o=vec2(cos(t),sin(t)*1.3333)*r*uBlur;vec3 e=texture2D(uTex,fold(v+o)).rgb;float w=1.+3.*max(e.r,max(e.g,e.b));s+=e*w;n+=w;}c=s/n;}
-    gl_FragColor=vec4(mix(c,c*uGrade+vec3(.02,.05,.10)*(1.-v.y)*(1.-c),step(1.0001,uGrade.b)*1.),1.);}`;
+    float L;vec3 pick(vec2 p){p=fold(p);return L>=1.?texture2D(uSunT,p).rgb:L<=0.?texture2D(uTex,p).rgb:mix(texture2D(uTex,p).rgb,texture2D(uSunT,p).rgb,L);}
+    void main(){L=uLs.z*smoothstep(uLs.x,uLs.x-uLs.y,length((v-vec2(0.42508,0.42694))*vec2(1.3333,1.)));vec3 c=pick(v);if(uBlur>0.){vec3 s=c;float n=1.;for(int i=0;i<12;i++){float f=float(i)+.5,r=sqrt(f/12.),t=f*2.39996;vec2 o=vec2(cos(t),sin(t)*1.3333)*r*uBlur;vec3 e=pick(v+o);float w=1.+3.*max(e.r,max(e.g,e.b));s+=e*w;n+=w;}c=s/n;}
+    gl_FragColor=vec4(mix(c,c*uGrade+vec3(.02,.05,.10)*(1.-v.y)*(1.-c),step(1.0001,uGrade.b)*(1.-L)),1.);}`;
   // 돌아온 별과 꼬리
   const VS_DOT = HEAD + 'attribute vec4 a;uniform vec2 uRes;varying float k;void main(){k=a.w;gl_Position=vec4(a.xy/uRes*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);gl_PointSize=a.z;}';
   const FS_DOT = HEAD + `varying float k;uniform float uHead;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);if(r>1.)discard;float e=(1.-r)*(1.-r);
     vec3 c=vec3(1.,.80,.52)*exp(-r*r*9.)*.55+vec3(1.,.96,.88)*exp(-r*r*(uHead>.5?150.:34.))*1.2;
     if(uHead>.5){vec2 a=abs(p);c+=vec3(1.,.90,.72)*(exp(-a.y*70.-a.x*3.6)+exp(-a.x*70.-a.y*5.))*.9;}
     gl_FragColor=vec4(c*e*k,0.);}`;
-  // 별자리가 별에서부터 켜지도록 그 자리부터 걷어 낸다
   const VS_FULL = HEAD + 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  // 인트로 1.9초의 금빛: 흰 심 · 길이가 제각각인 빛살 · 화면을 가로지르는 가는 줄 · 둘레의 금빛 안개
+  const FS_FLARE = HEAD + `uniform vec3 uC;uniform vec2 uRes;uniform float uT;float h(float n){return fract(sin(n*91.7+3.1)*43758.5453);}
+    float ray(float a,float n,float sd,float r,float w,float l0,float l1){float k=a*n,c=floor(k),f=k-c-.5;c=mod(c,n);float q=h(c+sd),o=(h(c+sd+17.)-.5)*.5,l=mix(l0,l1,q*q);return exp(-abs(f-o)*w*(1.+r*2.))*exp(-r/l)*(.45+.55*h(c+sd+5.));}
+    void main(){vec2 p=(gl_FragCoord.xy-uC.xy)/uRes.y;float r=length(p),a=atan(p.y,p.x)/6.2832+.5,i=uC.z,g=.5+.5*sin(uT*3.1);
+    float s=ray(a,15.,1.,r,13.,.035,.20)*1.25+ray(a,24.,40.,r,11.,.025,.115)*.85+ray(a,41.,90.,r,9.,.02,.075)*.55;
+    float core=exp(-r*r*2600.)*2.2+exp(-r*24.)*.85+exp(-r*8.5)*.26;
+    float bar=exp(-abs(p.y)*(330.-90.*g))*exp(-abs(p.x)*1.05)*.62+exp(-abs(p.y)*62.)*exp(-abs(p.x)*2.6)*.17+exp(-abs(p.x)*150.)*exp(-abs(p.y)*3.4)*.34+exp(-abs(p.x)*46.)*exp(-abs(p.y)*3.1)*.10;
+    vec3 c=vec3(1.,.93,.74)*core+vec3(1.,.79,.42)*s*.95+vec3(1.,.76,.42)*bar+vec3(1.,.66,.34)*exp(-r*2.3)*.20;gl_FragColor=vec4(c*i,0.);}`;
+  // 창에서 방 안으로 비스듬히 내려오는 빛줄기: 화면의 점에서 해 쪽으로 거슬러 가며 유리를 지나는 만큼 밝다
+  const FS_RAY = HEAD + `uniform vec2 uL,uRes;uniform vec4 uQ0,uQ1;uniform vec2 uI;float b(vec2 p,vec4 r,float e){vec2 a=smoothstep(r.xy-e,r.xy+e,p)*(1.-smoothstep(r.zw-e,r.zw+e,p));return a.x*a.y;}
+    float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+    float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(fract(sin(i*12.99)*4375.5),fract(sin((i+1.)*12.99)*4375.5),f);}
+    void main(){vec2 p=gl_FragCoord.xy,d=uL-p;float s=0.,j=h(p+uI.y),e=uRes.y*.006;for(int i=0;i<22;i++){float k=(float(i)+j)/22.*.94;vec2 q=p+d*k;s+=b(q,uQ0,e+uRes.y*.03*k)+b(q,uQ1,e+uRes.y*.03*k);}s/=22.;
+    float a=atan(d.x,d.y),m=.55+.45*n1(a*34.+uI.y*.22)*n1(a*13.-uI.y*.13+4.)*2.,w=length(p-vec2((uQ0.x+uQ1.z)*.5,(uQ0.y+uQ0.w)*.5))/uRes.y;
+    float o=1.-max(b(p,uQ0,e),b(p,uQ1,e))*.75;gl_FragColor=vec4(vec3(1.,.72,.40)*s*m*uI.x*exp(-w*.80)*o,0.);}`;
+  // 별자리가 별에서부터 켜지도록 그 자리부터 걷어 낸다
   const FS_HOLE = HEAD + 'uniform vec3 uHole;uniform vec2 uRes;void main(){float d=length(gl_FragCoord.xy-uHole.xy)/uRes.y;gl_FragColor=vec4(smoothstep(uHole.z-.26,uHole.z,d));}';
 
   const pic = u => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => no(Error('image')); i.src = u; });
@@ -51,7 +71,7 @@
     const small = Math.min(devicePixelRatio || 1, 2) * Math.max(innerWidth, innerHeight) < 1500, sfx = small ? '-m' : '';
     if (local) { if (!root.FLY_LOCAL) await script(DIR + 'local.js'); if (!root.ROOM_LOCAL) await script('assets/local_depth.js'); }
     const fly = n => local ? root.FLY_LOCAL[n] : DIR + n + sfx + '.webp', lay = f => local ? root.ROOM_LOCAL[f] : LAY + f;
-    const order = man.order, jobs = { hill: fly('hill'), room: fly('room'), win: fly('win'), sharp: fly('sharp'), depth: lay(man.room.depth) };
+    const order = man.order, jobs = { hill: fly('hill'), room: fly('room'), win: fly('win'), sharp: fly('sharp'), sunhill: fly('sunhill'), sunroom: fly('sunroom'), suncard: fly('suncard'), sunsoft: local ? root.FLY_LOCAL.sunsoft : DIR + 'sunsoft.webp', depth: lay(man.room.depth) };
     for (const k of order) { jobs['c_' + k] = lay(man.cards[k].file); if (man.cards[k].depth) jobs['d_' + k] = lay(man.cards[k].depth); }
     const names = Object.keys(jobs), im = {}; (await Promise.all(names.map(n => pic(jobs[n])))).forEach((x, i) => { im[names[i]] = x; });
     // 그림은 뒤에서 미리 풀어 두고 한 장씩 나눠 올린다(스크롤이 멈추지 않게)
@@ -66,7 +86,7 @@
       gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
       const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } return { p, u };
     };
-    const P = { hill: prog(VS_HILL, FS_HILL), room: prog(VS, FS_ROOM), side: prog(VS_SIDE, FS_SIDE), card: prog(VS, FS_CARD), dot: prog(VS_DOT, FS_DOT), hole: prog(VS_FULL, FS_HOLE) };
+    const P = { hill: prog(VS_HILL, FS_HILL), room: prog(VS, FS_ROOM), side: prog(VS_SIDE, FS_SIDE), card: prog(VS, FS_CARD), dot: prog(VS_DOT, FS_DOT), flare: prog(VS_FULL, FS_FLARE), ray: prog(VS_FULL, FS_RAY), hole: prog(VS_FULL, FS_HOLE) };
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.enableVertexAttribArray(0);
     const tex = {}; for (const n of names) if (!/^(depth|d_)/.test(n)) {
       const t = tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shot[n] || im[n]); shot[n]?.close?.();
@@ -103,7 +123,7 @@
     // 창틀 옆면 여덟 장
     const OUT = .983, sides = []; for (const p of PANE) { const [x0, y0, x1, y1] = [p[0] / W, p[1] / H, p[2] / W, p[3] / H]; for (const [a, b, t] of [[[x0, y0], [x0, y1], .82], [[x1, y0], [x1, y1], .82], [[x0, y0], [x1, y0], .5], [[x0, y1], [x1, y1], 1.25]]) { const v = new Float32Array([...a, 1, ...b, 1, ...a, OUT, ...b, OUT]), bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); sides.push({ bf, t }); } }
     const full = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, full); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const dots = gl.createBuffer(), TR = 110, dv = new Float32Array((TR + 1) * 4);
+    const dots = gl.createBuffer(), TR = 110, MO = 54, dv = new Float32Array((TR + 1 + MO) * 4), quad = () => { gl.bindBuffer(gl.ARRAY_BUFFER, full); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     const bind = (u, t, l) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(l, u); };
 
     let vw = 0, vh = 0, dpr = 1, q = 1, seen = 0, slow = 0;
@@ -123,40 +143,45 @@
       return { T, S, C, o, E, hill: [tx - HTW[0] / HILL[0] * ww, ty - HTW[1] / HILL[1] * h, ww, h] };
     }
     const at = (p, x, y, s) => { const w = 1 - p.T * s; return [p.o[0] + ((x - VP[0]) * p.S - p.C[0] * s) / w, p.o[1] + ((y - VP[1]) * p.S - p.C[1] * s) / w, w]; };
-    // 별: 남산 위 밤하늘에서 와서 유리를 지나 별자리의 뿌리에 앉는다
-    const ROOT = [1381, 1132, 1.55];
+    // 별: 남산 옆 산마루에 걸려 해처럼 빛나다가, 방에 빛이 찬 뒤 유리를 지나 별자리의 뿌리에 앉는다
+    const ROOT = [1381, 1132, 1.55], GO = [.60, .985];
     function star(u, R, rect) {
-      const k = clamp((u - .06) / .90), p = pose(u, R, rect), a = [mix(p.hill[0] + p.hill[2] * .52, vw * .5, 0), p.hill[1] + p.hill[3] * .23], b = at({ ...p, T: 0, C: [0, 0], o: [R.x + VP[0] * p.S, R.y + VP[1] * p.S] }, ...ROOT), e = k * k * (3 - 2 * k), m = [mix(a[0], b[0], .35) - vw * .05, mix(a[1], b[1], .10) - vh * .03];
-      const i = 1 - e; return [i * i * a[0] + 2 * i * e * m[0] + e * e * b[0], i * i * a[1] + 2 * i * e * m[1] + e * e * b[1], k];
+      const p = pose(u, R, rect), a = [p.hill[0] + p.hill[2] * SUN[0], p.hill[1] + p.hill[3] * SUN[1]], b = at({ ...p, T: 0, C: [0, 0], o: [R.x + VP[0] * p.S, R.y + VP[1] * p.S] }, ...ROOT), k = clamp((u - GO[0]) / (GO[1] - GO[0])), e = k * k * (3 - 2 * k), m = [mix(a[0], b[0], .06), mix(a[1], b[1], .62)], i = 1 - e;
+      return [i * i * a[0] + 2 * i * e * m[0] + e * e * b[0], i * i * a[1] + 2 * i * e * m[1] + e * e * b[1], k];
     }
-    function draw(u, rect, hole = 0, fade = 1) {
-      if (lost) return; pace(); fit(); const R = place(), p = pose(u, R, rect), X = cv.width, Y = cv.height, st = star(u, R, rect), lit = ss(.0, .08, st[2]) * fade;
+    // 빛: u에 따라 하늘 · 방으로 번지고, 별이 앉은 뒤(night 0..1)에는 다시 별로 모인다
+    const lights = (u, night) => { const sun = 1 - ss(0, 1, night); return { sky: [1.85 * ss(.02, .33, u) + .34, .34 + .5 * ss(.03, .3, u), mix(.42, 1, ss(.0, .12, u))], room: [mix(-.02, 1.0, ss(.05, .70, u)), .32, sun], glow: .42 * ss(.22, .40, u) * (1 - ss(.46, .78, u)), flare: (.17 + .16 * ss(.02, .16, u) + .72 * ss(.16, .38, u)) * (1 - .86 * ss(.44, .66, u)) * (1 - ss(.70, .92, u)), ray: ss(.34, .62, u) * mix(.62, 1, 1 - ss(.72, 1, u)) * sun, sun }; };
+    function draw(u, rect, hole = 0, night = 0) {
+      if (lost) return; pace(); fit(); const R = place(), p = pose(u, R, rect), X = cv.width, Y = cv.height, st = star(u, R, rect), G = lights(u, night), clock = performance.now() / 1000, lit = 1;
       const map = pr => { gl.useProgram(pr.p); const k = 2 / vw, l = -2 / vh; gl.uniform4f(pr.u.uMap, R.w * k, R.h * l, VP[0] / W, VP[1] / H); gl.uniform4f(pr.u.uCam, p.C[0] * k, p.C[1] * l, p.T, 0); gl.uniform2f(pr.u.uVP, p.o[0] * k - 1, p.o[1] * l + 1); };
-      const lamp = pr => { gl.uniform3f(pr.u.uStar, st[0] * dpr, Y - st[1] * dpr, lit * (.35 + 1.5 * ss(.35, .9, u)) * (hole > 0 ? 1 - ss(0, .9, hole) : 1)); gl.uniform2f(pr.u.uRes, X, Y); };
+      const lamp = pr => { gl.uniform3f(pr.u.uStar, st[0] * dpr, Y - st[1] * dpr, ss(GO[0], .8, u) * 1.75 * (hole > 0 ? 1 - ss(0, .9, hole) : 1)); gl.uniform2f(pr.u.uRes, X, Y); };
       gl.viewport(0, 0, X, Y); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
       const open = 1 - ss(.76, .95, u);
       if (open > 0) {
-        const h = P.hill; gl.useProgram(h.p); gl.uniform4f(h.u.uRect, ...p.hill); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); gl.uniform2f(h.u.uRes, vw, vh); bind(0, tex.hill, h.u.uTex); gl.uniform1f(h.u.uBlur, .0040 * ss(.50, .84, u)); const e = ss(.30, .80, u); gl.uniform3f(h.u.uGrade, 1 + .06 * e, 1 + .16 * e, 1 + .30 * e); put(M.hill);
+        const h = P.hill; gl.useProgram(h.p); gl.uniform4f(h.u.uRect, ...p.hill); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); gl.uniform2f(h.u.uRes, vw, vh); bind(0, tex.hill, h.u.uTex); gl.uniform1f(h.u.uBlur, .0040 * ss(.50, .84, u)); const e = ss(.30, .80, u); gl.uniform3f(h.u.uGrade, 1 + .06 * e, 1 + .16 * e, 1 + .30 * e); bind(1, tex.sunhill, h.u.uSunT); gl.uniform3f(h.u.uLs, ...G.sky); put(M.hill);
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); map(P.side); gl.uniform1f(P.side.u.uOpen, open);
-        for (const s of sides) { gl.uniform4f(P.side.u.uTone, .150 * s.t, .165 * s.t, .195 * s.t, 1); gl.bindBuffer(gl.ARRAY_BUFFER, s.bf); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        for (const s of sides) { const w = ss(.20, .40, u) * G.sun; gl.uniform4f(P.side.u.uTone, mix(.150, .78, w) * s.t, mix(.165, .56, w) * s.t, mix(.195, .40, w) * s.t, 1); gl.bindBuffer(gl.ARRAY_BUFFER, s.bf); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       }
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const r = P.room; map(r); lamp(r); bind(0, tex.room, r.u.uTex); bind(1, tex.win, r.u.uWin); bind(2, tex.sharp, r.u.uClear); gl.uniform4f(r.u.uWR, ...WIN); PANE.forEach((q, i) => gl.uniform4f(r.u['uP' + i], q[0] / W, q[1] / H, q[2] / W, q[3] / H)); gl.uniform4f(r.u.uL, LATCH[0] / W, LATCH[1] / H, LATCH[2] / W, LATCH[3] / H);
-      gl.uniform1f(r.u.uSharp, 1 - ss(.55, .97, u)); gl.uniform1f(r.u.uOpen, open); gl.uniform1f(r.u.uLit, 1); put(M.room);
-      gl.disable(gl.DEPTH_TEST); const c = P.card; map(c); lamp(c);
-      for (const q of cards) { const w = 1 - p.T * q.s; if (w < .02 && !man.cards[q.k].depth) continue; bind(0, tex['c_' + q.k], c.u.uTex); gl.uniform4f(c.u.uR, ...q.r); gl.uniform1f(c.u.uA, ss(.03, .16, w)); put(q.m); }
-      if (lit > 0) {
-        const big = (24 + 190 * ss(0, 1, st[2])) * (vh / 800) * dpr * (hole > 0 ? 1 - .5 * ss(0, .8, hole) : 1); let o = 0;
-        for (let i = TR; i >= 0; i--) { const b = i ? Math.max(0, u - .00175 * i * (1 + 1.2 * (1 - u))) : u, q = i ? star(b, R, rect) : st, f = i / TR; dv[o++] = q[0]; dv[o++] = q[1]; dv[o++] = i ? big * (.42 * (1 - f) + .05) : big; dv[o++] = i ? .16 * Math.pow(1 - f, 1.7) * lit * (hole > 0 ? 1 - ss(0, .35, hole) : 1) : lit * (hole > 0 ? 1 - ss(.25, 1, hole) : 1); }
-        gl.blendFunc(gl.ONE, gl.ONE); const d = P.dot; gl.useProgram(d.p); gl.uniform2f(d.u.uRes, vw, vh); gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, dv, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.uniform1f(d.u.uHead, 0); gl.drawArrays(gl.POINTS, 0, TR); gl.uniform1f(d.u.uHead, 1); gl.drawArrays(gl.POINTS, TR, 1);
-      }
-      if (hole > 0) { gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.SRC_ALPHA); const h = P.hole; gl.useProgram(h.p); gl.uniform3f(h.u.uHole, st[0] * dpr, Y - st[1] * dpr, hole * (1.15 * Math.max(1, vw / vh) + .3)); gl.uniform2f(h.u.uRes, X, Y); gl.bindBuffer(gl.ARRAY_BUFFER, full); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      bind(3, tex.sunroom, r.u.uSunT); bind(4, tex.sunsoft, r.u.uSoft); gl.uniform4f(r.u.uLg, ...G.room, G.glow); gl.uniform1f(r.u.uNearS, 1 - ss(.38, .56, u)); gl.uniform1f(r.u.uSharp, 1 - ss(.55, .97, u)); gl.uniform1f(r.u.uOpen, open); gl.uniform1f(r.u.uLit, 1); put(M.room);
+      gl.disable(gl.DEPTH_TEST); const c = P.card; map(c); lamp(c); bind(1, tex.suncard, c.u.uSunT); gl.uniform4f(c.u.uLg, ...G.room, 0);
+      for (const q of cards) { const w = 1 - p.T * q.s; if (w < .02 && !man.cards[q.k].depth) continue; bind(0, tex['c_' + q.k], c.u.uTex); gl.uniform4f(c.u.uR, ...q.r); gl.uniform4f(c.u.uSR, ...SUNCARD[q.k]); gl.uniform1f(c.u.uA, ss(.03, .16, w)); put(q.m); }
+      // 창으로 드는 빛줄기와 그 속의 먼지
+      gl.blendFunc(gl.ONE, gl.ONE); const pane = PANE.map(q => { const a = at(p, q[0], q[1], 1), b = at(p, q[2], q[3], 1); return [a[0] * dpr, Y - b[1] * dpr, b[0] * dpr, Y - a[1] * dpr]; }), cw = (pane[0][0] + pane[1][2]) / 2, ch = (pane[0][1] + pane[0][3]) / 2, pw = pane[1][2] - pane[0][0], ph = pane[0][3] - pane[0][1];
+      if (G.ray > .004 && p.T < .9) { const y = P.ray; gl.useProgram(y.p); gl.uniform2f(y.u.uL, cw + pw * .95, ch + ph * 1.55); gl.uniform2f(y.u.uRes, X, Y); gl.uniform4f(y.u.uQ0, ...pane[0]); gl.uniform4f(y.u.uQ1, ...pane[1]); gl.uniform2f(y.u.uI, G.ray * 2.3, clock % 1000); quad(); }
+      const d = P.dot, fadeH = hole > 0 ? 1 - ss(.25, 1, hole) : 1, big = (120 + 90 * ss(.0, .3, u) - 20 * ss(.6, 1, u)) * (vh / 800) * dpr * (hole > 0 ? 1 - .5 * ss(0, .8, hole) : 1), fl = ss(GO[0], GO[0] + .06, u); let o = 0;
+      for (let i = TR; i >= 0; i--) { const b = i ? Math.max(GO[0], u - .00175 * i * (1 + 1.2 * (1 - u))) : u, q = i ? star(b, R, rect) : st, f = i / TR; dv[o++] = q[0]; dv[o++] = q[1]; dv[o++] = i ? big * (.42 * (1 - f) + .05) : big; dv[o++] = i ? .16 * Math.pow(1 - f, 1.7) * fl * (hole > 0 ? 1 - ss(0, .35, hole) : 1) : lit * mix(.62, 1, ss(0, .2, u)) * fadeH; }
+      const mo = G.ray * (1 - ss(.0, .6, hole)); for (let i = 0; i < MO; i++) { const h = n => { const s = Math.sin(i * 78.233 + n * 37.719) * 43758.5453; return s - Math.floor(s); }, k = (h(1) + clock * (.012 + .02 * h(2))) % 1, x = cw / dpr + (h(3) - .5) * pw / dpr * 1.1 - k * vh * (.42 + .3 * h(4)), y = (Y - ch) / dpr + k * vh * (.40 + .34 * h(5)) + Math.sin(clock * (.4 + h(6)) + i) * 9; dv[o++] = x; dv[o++] = y; dv[o++] = (3.5 + 7 * h(7) * h(7)) * dpr * (vh / 900); dv[o++] = mo * (.18 + .55 * h(8)) * Math.min(1, k * 6) * (1 - k) * (.6 + .4 * Math.sin(clock * (1.2 + 2 * h(9)) + i * 2.1)); }
+      gl.useProgram(d.p); gl.uniform2f(d.u.uRes, vw, vh); gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, dv, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.uniform1f(d.u.uHead, 0); if (fl > 0) gl.drawArrays(gl.POINTS, 0, TR); if (mo > .01) gl.drawArrays(gl.POINTS, TR + 1, MO); gl.uniform1f(d.u.uHead, 1); gl.drawArrays(gl.POINTS, TR, 1);
+      if (G.flare > .004 && hole < 1) { const f = P.flare; gl.useProgram(f.p); gl.uniform3f(f.u.uC, st[0] * dpr, Y - st[1] * dpr, G.flare * fadeH); gl.uniform2f(f.u.uRes, X, Y); gl.uniform1f(f.u.uT, clock % 1000); quad(); }
+      if (hole > 0) { gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.SRC_ALPHA); const h = P.hole; gl.useProgram(h.p); gl.uniform3f(h.u.uHole, st[0] * dpr, Y - st[1] * dpr, hole * (1.15 * Math.max(1, vw / vh) + .3)); gl.uniform2f(h.u.uRes, X, Y); quad(); }
     }
     cv.style.visibility = 'hidden'; document.getElementById('intro').append(cv);
     // 창을 지나고 별자리가 열리는 순간에 쓸 것까지 미리 한 번씩 그려 둔다
     for (const [u, h] of [[.5, 0], [.03, 0], [.93, 0], [1, .4]]) { draw(u, [0, 0, innerWidth, innerWidth * .75], h); await breath(); }
     seen = slow = 0; q = 1; fit();
-    return { cv, draw, pose, at, get R() { return place(); }, get lost() { return lost; }, PANE };
+    return { cv, draw, pose, at, star, SUN, get R() { return place(); }, get lost() { return lost; }, PANE };
   }
   root.RoomFly = { create };
 })(window);

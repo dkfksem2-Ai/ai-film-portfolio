@@ -198,7 +198,7 @@
   });
   const unlock = () => {
     try {
-      if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .5; master.connect(actx.destination); }
+      if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = .34; master.connect(actx.destination); }
       if (actx.state === 'suspended') actx.resume();
     } catch {}
   };
@@ -206,20 +206,20 @@
   function tock(o, strength) {
     if (!sfxOn || !actx || actx.state !== 'running') return;
     const now = performance.now();
-    soundBudget = Math.min(16, soundBudget + (now - soundStamp) / 60); soundStamp = now;
-    if (soundBudget < 1 || now - (o.sound || 0) < 70) return;
+    soundBudget = Math.min(6, soundBudget + (now - soundStamp) / 130); soundStamp = now;
+    if (soundBudget < 1 || now - (o.sound || 0) < 160) return;
     soundBudget -= 1; o.sound = now;
-    const t = actx.currentTime, gain = Math.max(.02, Math.min(.22, strength * .22));
+    const t = actx.currentTime, gain = Math.max(.015, Math.min(.16, strength * .16));
     const osc = actx.createOscillator(), body = actx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(o.f * 1.5, t);
+    osc.frequency.setValueAtTime(o.f * 1.12, t);
     osc.frequency.exponentialRampToValueAtTime(o.f, t + .035);
     body.gain.setValueAtTime(.0001, t);
     body.gain.exponentialRampToValueAtTime(gain, t + .004);
-    body.gain.exponentialRampToValueAtTime(.0001, t + .18 + o.r / 220);
+    body.gain.exponentialRampToValueAtTime(.0001, t + .09 + o.r / 520); // 짧게, 울림 없이
     const tick = actx.createOscillator(), click = actx.createGain();
-    tick.type = 'triangle'; tick.frequency.value = o.f * 3.01;
-    click.gain.setValueAtTime(gain * .35, t); click.gain.exponentialRampToValueAtTime(.0001, t + .03);
+    tick.type = 'sine'; tick.frequency.value = o.f * 2;
+    click.gain.setValueAtTime(gain * .14, t); click.gain.exponentialRampToValueAtTime(.0001, t + .03);
     osc.connect(body).connect(master); tick.connect(click).connect(master);
     osc.start(t); osc.stop(t + .5); tick.start(t); tick.stop(t + .05);
   }

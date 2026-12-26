@@ -40,12 +40,12 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Hahmlet:wght@300;500;700;900&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Orbit&amp;family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=15"/>
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=16"/>
 
 
 <link rel="stylesheet" href="home-structure.css?v=7"/>
 <link rel="stylesheet" href="home-about.css?v=12"/>
-<script defer src="home-about.js?v=10"></script>
+<script defer src="home-about.js?v=11"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=9"/>
@@ -53,15 +53,16 @@
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
 <script defer src="video-config.js?v=1218b"></script>
 <script defer src="home-structure.js?v=1225c"></script>
-<script defer src="assets/ui/space-sfx.js?v=1225c"></script>
+<script defer src="assets/ui/space-sfx.js?v=1226c"></script>
 <script defer src="home-alone.js?v=1225"></script>
-<script defer src="home-descent.js?v=1225e"></script>
+<script defer src="hero-live.js?v=1226a"></script><script defer src="river-cross.js?v=1226c"></script>
+<script defer src="home-descent.js?v=1226c"></script>
 <script defer src="scene-board.js?v=1225c"></script>
 <script defer src="team-workflow.js?v=2"></script>
 <script defer src="presentation-viewer.js?v=1224b"></script>
 <script defer src="story-objects.js?v=8"></script>
 <script defer src="process-media.js?v=8"></script>
-<script defer src="app.js?v=1225c"></script>
+<script defer src="app.js?v=1226b"></script>
 
 
 
@@ -77,13 +78,13 @@
 
 
 
-<link rel="stylesheet" href="read17.css?v=1"/><link rel="stylesheet" href="hero-sky.css?v=435ca4ad"/><link rel="stylesheet" href="home-descent.css?v=1225e"/>
+<link rel="stylesheet" href="read17.css?v=1"/><link rel="stylesheet" href="hero-sky.css?v=435ca4ad"/><link rel="stylesheet" href="home-descent.css?v=1226b"/>
 </head>
 <body>
 <div class="front" id="front"></div>
 <script src="front.js?v=1224c"></script>
 <!-- 하늘 → 구름 → 산과 서울 → 한강 → 창문으로 → 별자리 방. 스크롤하면 이어서 내려간다 (home-descent.js) -->
-<div class="ds" id="ds"><img data-k="sky" alt=""/><img data-k="seoul" alt=""/><img data-k="river" alt=""/><img data-k="hill" alt=""/><img data-k="cloud1" data-c="0" alt=""/><img data-k="cloud2" data-c="1" alt=""/><img data-k="cloud1" data-c="2" alt=""/><img data-k="cloud2" data-c="3" alt=""/><img data-k="cloud2" data-c="4" alt=""/><img data-k="cloud1" data-c="5" alt=""/><img data-k="cloud2" data-c="6" alt=""/><img data-k="cloud1" data-c="7" alt=""/><i class="ds-dim"></i><iframe class="ds-room" id="ds-room" title="별자리 방: 물건을 고르면 그 작품의 영상이 열립니다" allow="autoplay" tabindex="-1"></iframe></div>
+<div class="ds" id="ds"><img data-k="sky" alt=""/><img data-k="seoul" alt=""/><img data-k="river" alt=""/><img data-k="mid" alt=""/><img data-k="hill" alt=""/><img data-k="cloud1" data-c="0" alt=""/><img data-k="cloud2" data-c="1" alt=""/><img data-k="cloud1" data-c="2" alt=""/><img data-k="cloud2" data-c="3" alt=""/><i class="ds-dim"></i><iframe class="ds-room" id="ds-room" title="별자리 방: 물건을 고르면 그 작품의 영상이 열립니다" allow="autoplay" tabindex="-1"></iframe></div>
 <a class="to-intro" href="./" aria-label="인트로와 감상 방식 선택 화면으로 돌아가기" data-sfx="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg>인트로</a>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
 <audio id="site-bgm" loop="" preload="none" src="assets/audio/portfolio-bgm.mp3"></audio>
@@ -98,6 +99,7 @@
 <a class="qn-l qn-memory" href="#cl-memory" aria-label="반찬통의 왕복"><i aria-hidden="true"></i><span class="lg">반찬통의 왕복</span><span class="sm">반찬통</span></a>
 <a class="qn-l qn-tumgo" href="#tumgo-start"><i aria-hidden="true"></i>틈GO</a>
 <a class="qn-l qn-team" href="team.html" aria-label="팀 프로젝트"><i aria-hidden="true"></i><span class="lg">팀 프로젝트</span><span class="sm">팀</span></a>
+<a class="qn-l qn-game" id="qn-game" href="#games" data-sfx="4"><i aria-hidden="true"></i>게임</a>
 <span class="qn-sep" aria-hidden="true"></span>
 <button aria-expanded="false" aria-controls="qn-pop" class="qn-play" id="qn-play" type="button"><span aria-hidden="true">▶</span> 영상</button>
 <div class="qn-pop" id="qn-pop" hidden>
@@ -118,7 +120,7 @@
 <div class="vh-meta">
 <h3 class="visually-hidden" id="play-stage-title">장면 조각 담기</h3>
 
-<noscript><p><a href="#memory">반찬통의 왕복</a> <a href="#tumgo">틈GO</a> <a href="picnic.html">소풍 체험하러 가기 (새 화면)</a> <a href="room.html">현우방 체험하러 가기 (새 화면)</a></p></noscript>
+<noscript><p><a href="#memory">반찬통의 왕복</a> <a href="#tumgo">틈GO</a> <a href="picnic.html">반찬통 게임 체험하러 가기 (새 화면)</a> <a href="room.html">틈GO 게임 체험하러 가기 (새 화면)</a></p></noscript>
 </div>
 <div aria-label="작품 조각. 누르면 제작 이야기로 이동하고, 끌어 담거나 Enter를 누르면 수집합니다." class="vh-words" id="vh-words"></div>
 <div class="vh-bins" id="vh-bins"></div>
@@ -163,15 +165,7 @@
 </div>
 <div class="play-sound"><p>조각 담기 체험 음악 <small>원할 때만 켜세요. 체험을 닫으면 멈춥니다.</small></p><div class="bgm-player-wrap" id="bgm-player-wrap"><button aria-label="체험 음악 켜기" aria-pressed="false" class="bgm-toggle" id="bgm-toggle" type="button"><span class="bgm-text">체험 음악 켜기</span></button><div class="bgm-volume-wrap" id="bgm-volume-wrap"><label for="bgm-volume">음악 크기</label><input aria-label="체험 음악 크기" class="bgm-volume-slider" id="bgm-volume" max="1" min="0" step="0.02" type="range" value="0.5"/><output for="bgm-volume" id="bgm-volume-value">50%</output></div></div></div>
 </section>
-<section class="obs" id="obs" aria-labelledby="objects-title">
-  <h2 id="objects-title">게임 체험하기</h2>
-  <p class="obs-word" aria-hidden="true"><span class="w-memory"><i>반찬통</i></span><span class="w-tumgo"><i>틈<b>GO</b></i></span><span class="w-team"><i>비상<b>구</b></i></span></p>
-  <ul class="obs-row">
-    <li><a class="ob ob-memory" href="picnic.html" data-sfx="1"><span class="ob-img"><img src="assets/v96/lunch-target.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"/></span><span class="ob-t"><small>1999년 도트 봄 소풍</small><strong>반찬통의 왕복</strong><em>체험하기<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></em></span></a></li>
-    <li><a class="ob ob-tumgo" href="room.html" data-sfx="2"><span class="ob-img"><img src="assets/v96/bag-target.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"/></span><span class="ob-t"><small>현우의 원룸 야간 탐색</small><strong>틈GO</strong><em>체험하기<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></em></span></a></li>
-    <li><a class="ob ob-team" href="quest-walk.html" data-sfx="3"><span class="ob-img"><img src="assets/v1203/objects/metaquest-3-3s.webp" alt="" width="1168" height="599" loading="lazy" decoding="async"/></span><span class="ob-t"><small>해바라기 놀이학교 1인칭 3D</small><strong>비상구</strong><span class="ob-warn">놀람 주의 · 유령이 갑자기 나타납니다</span><em>체험하기<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></em></span></a></li>
-  </ul>
-</section>
+<div class="city-pass" id="city" aria-hidden="true"></div>
 <section id="about" class="home-contact" aria-labelledby="about-title">
   <div class="about-bg" aria-hidden="true">
     <img src="assets/v109/thumb-reel.webp" data-work="reel" alt="" width="720" height="405" loading="lazy" decoding="async"/>
@@ -227,7 +221,9 @@
       </div>
       <img class="about-peek" alt="" aria-hidden="true" width="720" height="405" decoding="async"/>
     </header>
+    <div class="cross" id="cross" aria-hidden="true"></div>
     <div class="flight" id="flight" aria-hidden="true"></div>
+    <nav id="games" class="games-links" aria-label="게임 체험하기" hidden><a href="picnic.html">반찬통의 왕복 게임</a><a href="room.html">틈GO 게임</a><a href="quest-walk.html">비상구 1인칭 체험</a></nav>
     <footer class="about-footer">
       <div class="contact-bio">
         <h3 id="contact-name">정재환</h3>

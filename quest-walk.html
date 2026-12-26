@@ -1305,7 +1305,7 @@ body[data-state]:has(#load:not([hidden])) #load {z-index:10000;opacity:.998;will
     <div id="brand311"><h1>비상구</h1><div id="place" aria-live="polite"></div></div>
     <div id="tools311">
       <button class="back1222" id="again1222" type="button" onclick="location.reload()">처음부터 다시</button>
-      <a class="back1222" href="team.html#walk">포트폴리오</a>
+      <a class="back1222" href="team.html#walk" onclick="if(history.length>1&&document.referrer.startsWith(location.origin+'/')){event.preventDefault();history.back()}">포트폴리오</a>
       <div id="soundWrap311">
         <span id="speaker311" aria-hidden="true"></span>
         <button id="sound" type="button" aria-pressed="false" disabled>소리 꺼짐</button>

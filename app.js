@@ -106,7 +106,7 @@ window.WORKS = [
     navMeta: ['1999, 2007, 2026', '1분 23초'],
     facts: [['무엇', '락앤락 비공식 브랜드 필름'], ['시대', '1999 도트, 2007 3D, 2026 실사'], ['길이', '1분 23초, 19컷']],
     teaser: 'assets/previews/memory-teaser.mp4', poster: 'assets/memory-cover.webp',
-    play: { href: 'picnic.html', label: '소풍 체험하러 가기 (새 화면)', note: '돗자리에 앉아 반찬통 열기', thumb: 'assets/memory-pixel.webp' },
+    play: { href: 'picnic.html', label: '반찬통 게임 체험하러 가기 (새 화면)', note: '한 통을 세 번 채우는 3분 게임', thumb: 'assets/games/card-lunch.webp' },
     scenes: [['assets/memory-pixel.webp', '1999년, 어린 시절'], ['assets/memory-3d.webp', '2007년, 학창 시절'], ['assets/memory-reality.webp', '2026년, 어른이 된 아들']]
   },
   {
@@ -126,7 +126,7 @@ window.WORKS = [
     navMeta: ['문 앞의 로봇', '약 1분'],
     facts: [['무엇', '가상의 빨래·수선 수거 서비스 광고'], ['주인공', '김현우, 31세, 촬영 현장 스태프'], ['길이', '약 1분, 42컷']],
     teaser: 'assets/previews/tumgo-teaser.mp4', poster: 'assets/tumgo-cover.webp',
-    play: { href: 'room.html', label: '현우방 체험하러 가기 (새 화면)', note: '빨래를 모아 문 앞에 두기', thumb: 'assets/tumgo-life.webp' },
+    play: { href: 'room.html', label: '틈GO 게임 체험하러 가기 (새 화면)', note: '현우가 자는 사이 밤 골목 달리기', thumb: 'assets/games/card-tum.webp' },
     scenes: [['assets/tumgo-cover.webp', '계단에서의 조우'], ['assets/tumgo-life.webp', '밀린 빨래 앞의 고민'], ['assets/tumgo-hallway.webp', '문 앞에서의 수거']]
   }
 ];
@@ -1557,7 +1557,7 @@ window.WORKS = [
 
  /* ---------- 체험 페이지로 떠날 때 상태 저장 ---------- */
  document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"]');if(!a)return;
+  const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"],a[href^="quest-walk.html"]');if(!a)return;
   const eaten=[...document.querySelectorAll('.vh-word.is-eaten')].map(w=>({film:w.dataset.film,word:w.dataset.word}));
   ss.set('pf-return',JSON.stringify({y:scrollY,open:pg.open,eaten,t:Date.now(),panel:document.documentElement.dataset.work,hostY:window.frameElement ? window.parent.scrollY : scrollY}));
  },true);
@@ -1604,8 +1604,6 @@ window.WORKS = [
  let ctx=null;
  const ac=()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}catch(e){return null}};
  function tone(f,type,dur,vol,delay=0,to=null){const c=ac();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.03)}
- const sfxPicnic=()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,'triangle',.28,.11,i*.09));tone(196,'sine',.7,.06,0,392)};
- const sfxScan=()=>{tone(220,'sawtooth',1.05,.07,0,1760);tone(880,'square',.06,.05,.02);tone(1320,'square',.06,.05,1.0);tone(1760,'sine',.25,.07,1.05)};
 
  const bgm=document.getElementById('site-bgm');
  function fadeBgm(ms){if(!bgm||bgm.paused)return;const v0=bgm.volume,t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/ms);bgm.volume=Math.max(0,v0*(1-p));if(p<1)requestAnimationFrame(step);else bgm.pause()};requestAnimationFrame(step)}
@@ -1614,31 +1612,22 @@ window.WORKS = [
   const owner=self!==top ? top : window;
   owner.location.href=new URL(href,location.href).href;
  }
- function goPicnic(a,href){
-  const r=a.getBoundingClientRect(),ov=document.createElement('div'),box=document.createElement('div');
-  ov.className='go-overlay';box.className='go-box';ov.append(box);document.body.append(ov);
-  Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  sfxPicnic();fadeBgm(700);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   const d=Math.hypot(innerWidth,innerHeight);
-   Object.assign(box.style,{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'});
-  }));
-  setTimeout(()=>visitExperience(href),880);
- }
- function goRoom(href){
-  const ov=document.createElement('div');ov.className='go-overlay';
-  ov.innerHTML='<div class="go-scan"></div><div class="go-beam"><span>TUMGO SCAN · 현우의 원룸으로 이동</span></div>';
-  document.body.append(ov);sfxScan();fadeBgm(900);
-  requestAnimationFrame(()=>{ov.querySelector('.go-scan').classList.add('is-run');ov.querySelector('.go-beam').classList.add('is-run')});
-  setTimeout(()=>visitExperience(href),1200);
+ /* 2026-12-26: 고른 카드가 그대로 커져 화면을 채우고, 게임 첫 화면의 바탕색으로 넘어간다 */
+ function goGame(a,href){
+  const r=a.getBoundingClientRect(),q=r.width>60&&r.height>40?r:{left:innerWidth/2-160,top:innerHeight/2-90,width:320,height:180},ov=document.createElement('div'),box=document.createElement('div');
+  ov.className='go-overlay';box.className='go-box go-game go-'+(href.startsWith('room')?'tum':href.startsWith('quest')?'walk':'lunch');ov.append(box);document.body.append(ov);
+  Object.assign(box.style,{left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px'});
+  if(window.SpaceSfx)window.SpaceSfx.play('whoosh',.9);fadeBgm(700);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{Object.assign(box.style,{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px'});box.classList.add('in')}));
+  setTimeout(()=>visitExperience(href),760);
  }
  document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"]');if(!a)return;
+  const a=e.target.closest('a[href^="picnic.html"],a[href^="room.html"],a[href^="quest-walk.html"]');if(!a)return;
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();
   const href=a.getAttribute('href');
   if(reduce.matches){visitExperience(href);return}
-  if(href.startsWith('room'))goRoom(href);else goPicnic(a,href);
+  goGame(a,href);
  },true);
  // 뒤로 가기로 돌아왔을 때 전환 막이 남아 있지 않게
  addEventListener('pageshow',()=>document.querySelectorAll('.go-overlay').forEach(o=>o.remove()));
@@ -2463,7 +2452,7 @@ void main(){
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
   e.preventDefault();e.stopImmediatePropagation();
   const id=a.getAttribute('href').slice(1),el=id==='top'?null:document.getElementById(id);
-  const go=()=>{const y=el?el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(el).scrollMarginTop)||0):0;scrollTo({top:y,behavior:'instant'});history.replaceState(null,'','#'+id)};   /* v14: scroll-margin-top 반영 */
+  const go=()=>{const y=id==='games'&&window.__games?window.__games():el?el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(el).scrollMarginTop)||0):0;scrollTo({top:y,behavior:'instant'});history.replaceState(null,'','#'+id)};   /* v14: scroll-margin-top 반영 */
   if(reduce.matches){go();return}
   busy=true;curtain.classList.remove('is-out');void curtain.offsetWidth;curtain.classList.add('is-in');
   setTimeout(()=>{
