@@ -2,4 +2,5 @@
 - 현악 합주 · 하프 · 업라이트 피아노 · 글로켄슈필: VSCO 2 Community Edition, Versilian Studios — CC0 1.0 — https://github.com/sgossner/VSCO-2-CE
 - 플라스틱 미끄러짐 한 겹: SFX Kit by Wyzowl (@fastmotion/sfx) — CC0 1.0
 - 발소리 바탕: Kenney — CC0 1.0 (assets/step319/LICENSE_kenney.txt)
-- 나머지(지하 공간, 물방울, 열차, 볼풀 공, 귀신, 철창, 단추): 직접 합성
+- 철창을 치는 소리 · 철문을 들어 올리는 소리 · 비상구 문 · 기는 손발: Kenney 충돌음과 RPG 소리, OpenGameArt 금속 충돌음, Freesound 문 소리(FSD50K의 CC0 부분)를 겹쳐 만듦 — 모두 CC0 1.0, game-sound-effects 0.2.6 묶음에서
+- 나머지(지하 공간, 물방울, 열차, 볼풀 공, 귀신, 단추): 직접 합성

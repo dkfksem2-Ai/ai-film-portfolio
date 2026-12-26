@@ -11,7 +11,7 @@ const plan = D.process.find(item => item.kind === "plan");
 const items = [
   {media: boards.items[0], title: boards.title,
    caption: boards.items[0].caption, note: boards.text},
-  {media: person.body, title: person.name,
+  {media: person.body, title: person.name, names:[["윤서아",person.tag],["김도윤",D.cast.people[0].tag]],
    caption: [person.tag, ...person.meta].join(" · "), note: person.persona},
   {media: villain.sheet, title: villain.name,
    caption: villain.credit, note: villain.concept},
@@ -49,6 +49,7 @@ function install(T, scene, camera, keys, next, world) {
     </div>
     <div class="exImage311">
       <img alt="">
+      <p class="exName40 l" hidden></p><p class="exName40 r" hidden></p>
       <button type="button" class="back311" aria-label="이전 그림">
         ${svg311("M21 12H4m7-7-7 7 7 7")}
       </button>
@@ -77,6 +78,8 @@ function install(T, scene, camera, keys, next, world) {
     dialog.querySelector("[data-note]").textContent = item.note;
     img.alt = [item.title, item.caption].filter(Boolean).join(" · ");
     img.src = item.media.img + ".webp";
+    dialog.classList.toggle("names40",Boolean(item.names));
+    dialog.querySelectorAll(".exName40").forEach((p,k)=>{p.hidden=!item.names;if(item.names){p.innerHTML="<b></b><small></small>";p.firstChild.textContent=item.names[k][0];p.lastChild.textContent=item.names[k][1];}});
     dialog.querySelector(".exText311").scrollTop = 0;
     if (!dialog.open) {
       W4.enterViewer4(dialog);

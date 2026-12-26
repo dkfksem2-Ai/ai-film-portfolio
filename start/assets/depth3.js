@@ -443,6 +443,7 @@
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       gl.disable(gl.SCISSOR_TEST);
+      if (root.ROOM_LIVE) { if (api.onpaint) api.onpaint(api); return; }   // 별자리는 room_tree.js가 살아 있는 채로 그린다
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);                        // 별자리는 screen
       common(star); bind(1, 'starDepth', star.u.uDepth);
       bind(0, 'star', star.u.uTex); gl.uniform1f(star.u.uGain, 1); gl.uniform2f(star.u.uSize, W, H);

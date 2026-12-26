@@ -1,12 +1,12 @@
-/* 비상구 소리 — 배경음 네 가지와 효과음. 음악과 흰빛은 실제 악기 녹음(현실 곡은 12/24에 새로 씀, 이어지는 음 없음) VSCO 2 CE(CC0), 발소리 바탕은 Kenney(CC0), 나머지는 직접 합성 */
+/* 비상구 소리 — 배경음 네 가지와 효과음. 음악은 실제 악기 녹음(현실 곡은 12/24에 새로 씀, 이어지는 음 없음) VSCO 2 CE(CC0), 발소리 바탕은 Kenney(CC0), 나머지는 직접 합성 */
 (()=>{"use strict";
-const $=i=>document.getElementById(i),body=document.body,base=document.currentScript?.src.replace(/[^/]*$/,"")||"assets/sound-view/",V="c3a31efa3a";
-const raw={},wait={},buf={},beds={};let ctx,out,duck,music,fx,room,want="",on=false,whiteUntil=0,quiet=0,lastNear=0;
+const $=i=>document.getElementById(i),body=document.body,base=document.currentScript?.src.replace(/[^/]*$/,"")||"assets/sound-view/",V="a655c2c8ad";
+const NEW=/^(?:ghost_breath|ghost_wince|sun_|cut_in|white36|gate_heave|door_|crawl)/,raw={},wait={},buf={},beds={};let ctx,out,duck,music,fx,room,want="",on=false,whiteUntil=0,quiet=0,lastNear=0;
 const BED={bed_under:.92,bed_close:.95,bed_dream:1.0,bed_lobby:.95},M=.75;           // M: 되풀이 앞뒤 여유(초)
 const MIX={S0:{bed_under:1},S1:{bed_under:1},S2:{bed_under:1},OPEN:{bed_under:.85,bed_close:.45},L:{bed_close:1,bed_under:.38},R:{bed_close:.7,bed_under:.6},E:{bed_close:1,bed_under:.5},REAL:{bed_dream:1}};
 function script(n){return wait[n]||=new Promise((ok,no)=>{const s=document.createElement("script");s.src=base+n+".js?v="+V;s.onload=()=>ok();s.onerror=()=>{delete wait[n];no(Error(n));};document.head.append(s);});}
 const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;};
-async function sound(n){if(buf[n])return buf[n];return buf[n]=(async()=>{await script(/^bed_/.test(n)?n:"sfx");const b=await ctx.decodeAudioData(bytes(raw[n]));raw[n]=null;return b;})().catch(e=>{delete buf[n];throw e;});}
+async function sound(n){if(buf[n])return buf[n];return buf[n]=(async()=>{await script(/^bed_/.test(n)?n:NEW.test(n)?"sfx36":"sfx");const b=await ctx.decodeAudioData(bytes(raw[n]));raw[n]=null;return b;})().catch(e=>{delete buf[n];throw e;});}
 function start(){
   if(ctx)return;ctx=new AudioContext({latencyHint:"interactive"});
   out=ctx.createGain();out.gain.value=0;const c=ctx.createDynamicsCompressor();c.threshold.value=-9;c.ratio.value=5;c.attack.value=.004;c.release.value=.22;out.connect(c).connect(ctx.destination);
@@ -32,19 +32,19 @@ function silent(){                                                              
 }
 async function play(n,o={}){
   if(!ctx||!on||document.hidden)return;try{
-    const b=await sound(n);if(!on)return;const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain??1;p.pan.value=Math.max(-.85,Math.min(.85,(o.x||0)*.85));s.connect(g).connect(p).connect(fx);s.__g=g;s.start(0,Math.min(o.from||0,b.duration-.05));return s;}catch{}
+    const b=await sound(n);if(!on)return;const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain??1;p.pan.value=Math.max(-.85,Math.min(.85,(o.x||0)*.85));if(o.low){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=o.low;f.Q.value=.4;s.connect(f).connect(g);}else s.connect(g);g.connect(p).connect(fx);s.__g=g;s.start(0,Math.min(o.from||0,b.duration-.05));return s;}catch{}
 }
 let nearing=null;async function hush(){const s=await nearing;nearing=null;try{const g=s?.__g;if(g){g.gain.setTargetAtTime(0,ctx.currentTime,.06);s.stop(ctx.currentTime+.4);}}catch{}}
 const vary=()=>.96+Math.random()*.08;
 function set(v){
-  on=v;if(v){start();ctx.resume().catch(()=>{});quiet=-1;glide(out.gain,1,.5);script("sfx").then(()=>["hand_burst","hand_stir","ghost_hit","ghost_near","ghost_flee","gate_drop","gate_slam","step_mat0","step_mat1","step_mat2","step_mat3","step_mat4","white","ui_press","ui_move"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});mix();silent();}
+  on=v;if(v){start();ctx.resume().catch(()=>{});quiet=-1;glide(out.gain,1,.5);script("sfx").then(()=>["hand_burst","hand_stir","ghost_hit","ghost_near","gate_drop","gate_slam","ui_press","ui_move"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});script("sfx36").then(()=>["ghost_breath","ghost_wince","white36","cut_in","sun_static","sun_rise","sun_roar","sun_breath","sun_over","sun_bang0","sun_bang1","sun_bang2","sun_step0","sun_step1","sun_step2","gate_heave","door_shut","door_open","crawl0","crawl1","crawl2"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});mix();silent();}
   else if(ctx){glide(out.gain,0,.18);setTimeout(()=>!on&&ctx.suspend().catch(()=>{}),420);}
 }
-const SFX={hand:{stir:["hand_stir",.62],burst:["hand_burst",1],grip:["hand_grip",.72],sink:["hand_sink",.6]},ghost:{flee:["ghost_flee",.9],edge:["ghost_edge",.62],near:["ghost_near",.66],hit:["ghost_hit",.95],blink:["ghost_blink",.55]},gate:{drop:["gate_drop",.8],lift:["gate_lift",.62],slam:["gate_slam",1.15]}};
+const SFX={hand:{stir:["hand_stir",.62],burst:["hand_burst",1],grip:["hand_grip",.72],sink:["hand_sink",.6]},ghost:{flee:["ghost_breath",.74],edge:["ghost_edge",.62],near:["ghost_near",.66],hit:["ghost_hit",.95],blink:["ghost_blink",.55]},gate:{drop:["gate_drop",.8],lift:["gate_lift",.62],slam:["gate_slam",1.15]}};
 document.addEventListener("walk5",e=>{
   const d=e.detail||{},now=performance.now();
   if(d.type==="white"){
-    if(d.phase==="start"){const ms=+d.ms||1250;whiteUntil=now+ms+900;play("white",{from:Math.max(0,2.4-ms/1000),gain:.95});if(ctx&&on)for(const n in beds)glide(beds[n].g.gain,0,Math.max(.4,ms/1000));}
+    if(d.phase==="start"){const ms=+d.ms||1250;whiteUntil=now+ms+900;play("white36",{from:Math.max(0,2.4-ms/1000),gain:.8});if(ctx&&on)for(const n in beds)glide(beds[n].g.gain,0,Math.max(.4,ms/1000));}
     else if(d.phase==="end")mix();
     return;
   }
@@ -54,10 +54,8 @@ document.addEventListener("walk5",e=>{
   const p=play(s[0],{gain:s[1],x:d.x,rate:d.type==="gate"?1:vary()});if(d.phase==="near")nearing=p;
   if(ctx&&on&&(d.phase==="hit"||d.phase==="burst")){music.frequency.cancelScheduledValues(ctx.currentTime);music.frequency.setValueAtTime(260,ctx.currentTime);music.frequency.setTargetAtTime(20000,ctx.currentTime+.9,1.1);}   // 맞은 뒤 귀가 먹먹해진다
 });
-/* 발소리: 볼풀장과 제작 과정 바닥은 놀이방 매트다. 두 방에서만 매트 발소리로 바꾼다 */
-let side=1,lastStep=-1;
-(function shoes(){const W=window.W4;if(!W?.stride319){setTimeout(shoes,400);return;}const old=W.stride319;W.stride319=st=>{
-  if(st!=="R"&&st!=="L")return old(st);if(!on)return;let i=Math.floor(Math.random()*4);if(i>=lastStep&&lastStep>=0)i++;lastStep=i;side=-side;play("step_mat"+i,{gain:.40*(.85+Math.random()*.3),x:side*.14,rate:.95+Math.random()*.1});};})();
+/* 발소리: 어느 방에서나 로비에서 듣던 발소리 하나로 걷는다 */
+(function shoes(){const W=window.W4;if(!W?.stride319){setTimeout(shoes,400);return;}const old=W.stride319;W.stride319=st=>old(st==="L"||st==="R"?"S2":st);})();
 /* 화면 단추 소리 */
 let over=null,overAt=0;
 document.addEventListener("pointerover",e=>{const b=e.target.closest?.("button,a.back1222");if(b===over)return;over=b;const now=performance.now();if(!b||b.disabled||e.pointerType==="touch"||now-overAt<60)return;overAt=now;play(body.dataset.state==="REAL"?"ui_glass":"ui_move",{gain:.8,rate:vary()});},true);

@@ -44,8 +44,8 @@
 
 
 <link rel="stylesheet" href="home-structure.css?v=7"/>
-<link rel="stylesheet" href="home-about.css?v=12"/>
-<script defer src="home-about.js?v=11"></script>
+<link rel="stylesheet" href="home-about.css?v=13"/>
+<script defer src="home-about.js?v=12"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=9"/>
@@ -53,16 +53,16 @@
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
 <script defer src="video-config.js?v=1218b"></script>
 <script defer src="home-structure.js?v=1225c"></script>
-<script defer src="assets/ui/space-sfx.js?v=1226d"></script>
-<script defer src="home-alone.js?v=1225"></script>
-<script defer src="hero-live.js?v=1226d"></script><script defer src="river-cross.js?v=1226c"></script>
-<script defer src="home-descent.js?v=1226c"></script>
+<script defer src="assets/ui/space-sfx.js?v=1227a"></script>
+<script defer src="pull-back.js?v=1227a"></script>
+<script defer src="hero-live.js?v=1227a"></script>
+<script defer src="home-descent.js?v=1227a"></script>
 <script defer src="scene-board.js?v=1225c"></script>
 <script defer src="team-workflow.js?v=2"></script>
 <script defer src="presentation-viewer.js?v=1224b"></script>
 <script defer src="story-objects.js?v=8"></script>
 <script defer src="process-media.js?v=8"></script>
-<script defer src="app.js?v=1226b"></script>
+<script defer src="app.js?v=1227a"></script>
 
 
 
@@ -78,13 +78,13 @@
 
 
 
-<link rel="stylesheet" href="read17.css?v=1"/><link rel="stylesheet" href="hero-sky.css?v=435ca4ad"/><link rel="stylesheet" href="home-descent.css?v=1226d"/>
+<link rel="stylesheet" href="read17.css?v=1"/><link rel="stylesheet" href="hero-sky.css?v=435ca4ad"/><link rel="stylesheet" href="home-descent.css?v=1227a"/>
 </head>
 <body>
 <div class="front" id="front"></div>
 <script src="front.js?v=1224c"></script>
-<!-- 하늘 → 구름 → 산과 서울 → 한강 → 창문으로 → 별자리 방. 스크롤하면 이어서 내려간다 (home-descent.js) -->
-<div class="ds" id="ds"><img data-k="sky" alt=""/><img data-k="seoul" alt=""/><img data-k="river" alt=""/><img data-k="mid" alt=""/><img data-k="hill" alt=""/><img data-k="cloud1" data-c="0" alt=""/><img data-k="cloud2" data-c="1" alt=""/><img data-k="cloud1" data-c="2" alt=""/><img data-k="cloud2" data-c="3" alt=""/><i class="ds-dim"></i><iframe class="ds-room" id="ds-room" title="별자리 방: 물건을 고르면 그 작품의 영상이 열립니다" allow="autoplay" tabindex="-1"></iframe></div>
+<!-- 망원경으로 본 밤하늘 → 서울 → 카메라가 뒤로 물러나며 3D 도심 · 한강 · 언덕 동네 → 창문 → 방 (home-descent.js · pull-back.js) -->
+<div class="ds" id="ds"><img data-k="sky" alt=""/><img data-k="seoul" alt=""/><img data-k="hill" alt=""/><img data-k="cloud1" data-c="0" alt=""/><img data-k="cloud2" data-c="1" alt=""/><img data-k="cloud1" data-c="2" alt=""/><img data-k="cloud2" data-c="3" alt=""/><i class="ds-dim"></i><iframe class="ds-room" id="ds-room" title="별자리 방: 물건을 고르면 그 작품의 영상이 열립니다" allow="autoplay" tabindex="-1"></iframe></div>
 <a class="to-intro" href="./" aria-label="인트로와 감상 방식 선택 화면으로 돌아가기" data-sfx="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg>인트로</a>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
 <audio id="site-bgm" loop="" preload="none" src="assets/audio/portfolio-bgm.mp3"></audio>
@@ -139,7 +139,7 @@
 <div class="hx-works" id="hx-works">
 <header class="hx-works-head">
 <p class="hx-works-k"><span lang="en">Works</span><b>04</b></p>
-<p class="cl-hero-lede">3D 애니메이션 라이팅·렌더링·합성의 기술적 노하우와 생성 AI 툴의 융합을 통해, 감각적인 비주얼의 AI 광고 2편과 총괄 감독을 맡은 팀 프로젝트 1편을 제작했습니다.</p>
+<p class="cl-hero-lede">회사에서 11년 동안 만든 장면을 모은 데모릴 한 편, 혼자 만든 AI 광고 두 편, 총괄 감독을 맡은 3인 팀 광고 한 편입니다.</p>
 </header>
 <ul class="hx-films" aria-label="작품 네 편">
 <li class="hx-film hx-film--reel" data-sfx="0">
@@ -165,7 +165,11 @@
 </div>
 <div class="play-sound"><p>조각 담기 체험 음악 <small>원할 때만 켜세요. 체험을 닫으면 멈춥니다.</small></p><div class="bgm-player-wrap" id="bgm-player-wrap"><button aria-label="체험 음악 켜기" aria-pressed="false" class="bgm-toggle" id="bgm-toggle" type="button"><span class="bgm-text">체험 음악 켜기</span></button><div class="bgm-volume-wrap" id="bgm-volume-wrap"><label for="bgm-volume">음악 크기</label><input aria-label="체험 음악 크기" class="bgm-volume-slider" id="bgm-volume" max="1" min="0" step="0.02" type="range" value="0.5"/><output for="bgm-volume" id="bgm-volume-value">50%</output></div></div></div>
 </section>
-<div class="city-pass" id="city" aria-hidden="true"></div>
+<section class="fall" id="city" aria-labelledby="about-title"><div class="fall-pin">
+  <h2 id="about-title" class="fall-t">혼자, AI로 <span>만들었습니다</span></h2>
+  <div class="fall-say"><p class="fall-a">11년 동안 동료들이 만든 장면에 빛을 넣었습니다.<br>이번에는 빈 종이에서 시작했습니다.</p><p class="fall-b">〈반찬통의 왕복〉과 〈틈GO〉는 이야기를 쓰고 편집을 마칠 때까지 혼자였습니다. 지금 내려가고 있는 이 페이지도 그렇습니다.</p></div>
+  <div class="fall-say fall-more"><p>애니메이션 회사의 파이널팀에서 라이팅·렌더링·합성을 했고, 그중 4년은 팀장이었습니다. 화면이 나가기 전에 마지막으로 보는 자리였습니다. AI로 만든 장면도 똑같이 봤습니다. 컷 사이의 색이 튀는지, 손과 물건이 이상하지 않은지.</p></div>
+</div></section>
 <section id="about" class="home-contact" aria-labelledby="about-title">
   <div class="about-bg" aria-hidden="true">
     <img src="assets/v109/thumb-reel.webp" data-work="reel" alt="" width="720" height="405" loading="lazy" decoding="async"/>
@@ -174,56 +178,8 @@
     <img src="assets/v109/thumb-team-1224b.webp" data-work="team" alt="" width="720" height="405" loading="lazy" decoding="async"/>
   </div>
   <div class="home-inner about-editorial">
-    <header class="about-opening">
-      <div class="alone"><div class="alone-pin">
-        <canvas aria-hidden="true"></canvas>
-        <ul class="alone-jobs" aria-label="혼자 맡은 일"><li>기획</li><li>연출</li><li>이미지 생성</li><li>영상 생성</li><li>소리</li><li>편집</li><li>웹사이트</li></ul>
-        <h2 id="about-title"><span class="about-accessible">광고 MOV부터 HTML까지, 혼자, AI로 만들었습니다.</span><span class="about-words" aria-hidden="true"><strong>혼자,</strong><b>AI로.</b></span></h2>
-        <p class="about-bridge">3D 애니메이션 분야에서 11년 일했습니다. 파이널팀에서는 라이팅·렌더링·합성과 최종 품질 관리를 맡았고, 그중 4년은 팀장으로 일했습니다. AI로 만든 장면도 컷 사이의 색과 화면 연결, 손과 물체의 오류를 확인해 마감했습니다.</p>
-      </div></div>
-      <div class="about-stats-wrap">
-        <ul class="about-stats" aria-label="숫자로 보는 경력">
-          <li style="--c:#76d9e5"><span class="as-label">3D 애니메이션 총경력</span><strong><b data-count="11">11</b>년</strong><span class="as-note">그중 파이널팀 팀장 4년</span></li>
-          <li style="--c:#f2dfad"><span class="as-label">혼자 만든 AI 광고</span><strong><b data-count="2">2</b>편</strong><span class="as-note">반찬통의 왕복 · 틈GO</span></li>
-          <li style="--c:#ff4d4f"><span class="as-label">팀 프로젝트 총괄 감독</span><strong><b data-count="1">1</b>편</strong><span class="as-note">비상구, 해바라기 놀이학교</span></li>
-          <li style="--c:#ece8df"><span class="as-label">직접 만든 사이트</span><strong><b data-count="1">1</b>개</strong><span class="as-note">광고 MOV부터 HTML까지</span></li>
-        </ul>
-        <div class="about-range">
-          <span class="about-rule"><i class="about-handle" tabindex="0" role="button" aria-label="OUT 핸들: 왼쪽으로 끌면 바닥이 줄어 구슬이 떨어지고, 놓으면 다시 돌아옵니다"></i></span>
-          <span class="about-in" aria-hidden="true"><em>IN</em> 광고 MOV</span>
-          <button class="about-sfx" type="button" aria-pressed="true">효과음 <b>켬</b></button>
-          <span class="about-out" aria-hidden="true"><em>OUT</em> HTML</span>
-        </div>
-        <canvas class="about-orbs" aria-hidden="true"></canvas>
-      </div>
-      <div class="about-lower">
-        <div class="about-career" aria-label="경력과 작품">
-          <section class="ac-group" aria-label="회사">
-            <h3 class="ac-cat">회사</h3>
-            <a href="#CG Demo Reel" data-story="reel" data-work="reel"><span class="ac-name">스튜디오더블유바바</span><span class="ac-role">3D 애니메이션 라이팅·렌더링·합성</span><span class="ac-year">2014–2026</span></a>
-          </section>
-          <section class="ac-group" aria-label="개인작">
-            <h3 class="ac-cat">개인작</h3>
-            <a href="#반찬통의 왕복" data-story="memory" data-work="memory"><span class="ac-name">반찬통의 왕복</span><span class="ac-role">락앤락 비공식 브랜드 필름 · 기획·연출·편집</span><span class="ac-year">2026</span></a>
-            <a href="#틈GO" data-story="tumgo" data-work="tumgo"><span class="ac-name">틈GO</span><span class="ac-role">가상 서비스 광고 · 기획·연출·편집</span><span class="ac-year">2026</span></a>
-          </section>
-          <section class="ac-group" aria-label="팀 프로젝트">
-            <h3 class="ac-cat">팀 프로젝트</h3>
-            <a href="team.html" data-work="team"><span class="ac-name">비상구 <small>(해바라기 놀이학교)</small></span><span class="ac-role">Meta Quest 3·3S · 총괄 감독·엔딩 연출</span><span class="ac-year">2026</span></a>
-          </section>
-        </div>
-        <div class="about-tools" aria-label="쓰는 도구">
-          <div><p class="at-h">3D · 합성</p><ul><li>Maya</li><li>Redshift</li><li>Nuke</li></ul></div>
-          <div><p class="at-h">편집 · 모션</p><ul><li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li></ul></div>
-          <div><p class="at-h">생성 AI</p><ul><li>GPT Image</li><li>Google Flow</li><li>Kling</li><li>Seedance</li><li>Runway</li><li>Nano Banana</li><li>ComfyUI</li><li>Higgsfield</li><li>ZCRE</li></ul></div>
-          <div><p class="at-h">소리</p><ul><li>ElevenLabs</li><li>Suno</li><li>Mirelo</li></ul></div>
-        </div>
-      </div>
-      <img class="about-peek" alt="" aria-hidden="true" width="720" height="405" decoding="async"/>
-    </header>
-    <div class="cross" id="cross" aria-hidden="true"></div>
     <div class="flight" id="flight" aria-hidden="true"></div>
-    <nav id="games" class="games-links" aria-label="게임 체험하기" hidden><a href="picnic.html">반찬통의 왕복 게임</a><a href="room.html">틈GO 게임</a><a href="quest-walk.html">비상구 1인칭 체험</a></nav>
+    <nav id="games" class="games-links" aria-label="게임 컨텐츠 체험관" hidden><a href="picnic.html">반찬통의 왕복 게임</a><a href="room.html">틈GO 게임</a><a href="quest-walk.html">비상구 1인칭 체험</a></nav>
     <footer class="about-footer">
       <div class="contact-bio">
         <h3 id="contact-name">정재환</h3>

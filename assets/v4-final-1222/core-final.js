@@ -2504,7 +2504,7 @@ function hand267(T,world){
  let yaw=0,lag=0,step=0,raise=0;const was=new T.Vector3(),e=new T.Euler();
  return (s,lit)=>{
   power6.value=lit?1:0;
-  const held=s!=='REAL'&&W4.hand267&&!(s==='E'&&world.readWall14)&&!(s==='L'&&world.monitor.watching());raise+=((held?1:0)-raise)*.16;root.visible=s!=='REAL'&&raise>.02;
+  const held=s!=='REAL'&&W4.hand267&&!(s==='E'&&world.readWall14)&&!(s==='L'&&world.monitor.watching());raise+=((held?1:0)-raise)*.16;root.visible=s!=='REAL'&&raise>.02&&!W4.cut36;
   e.setFromQuaternion(camera.quaternion,'YXZ');const turn=Math.atan2(Math.sin(e.y-yaw),Math.cos(e.y-yaw));yaw=e.y;
   lag+=(Math.max(-.05,Math.min(.05,turn*.9))-lag)*.14;                        // 고개를 돌리면 살짝 늦게 따라온다
   const d=was.distanceTo(camera.position);was.copy(camera.position);if(d<.2)step+=d;
@@ -2650,8 +2650,38 @@ function real267(T,world){
  // 현실 홀의 자리·걸을 수 있는 곳(모형은 엔딩에서 따로 받는다). 옛 현실 모형은 어디서도 그리지 않는다
  const {scene,data}=world,[X,,Z]=REAL_AT267;
  data.poses.REAL=[X,1.6,Z+1.95,0];data.floors.REAL=[X-8.8,X+8.8,Z-6.35,Z+8.75];
+ // Both the retractable belts in R1 and walking use these hall-local metres.
+ // Each run starts at a counter and finishes in a wall socket.
+ const runs=W4.rails40=[
+  [[1.98,-6.85],[2.21,-5.86],[3.70,-5.86],[5.06,-5.86],
+   [5.06,-4.54],[5.06,-3.22],[5.06,-1.90],[5.06,-.70],
+   [5.93,-.19],[7.18,-.19],[8.36,-.19],[8.998,-1.31]],
+  [[-4.63,-6.85],[-4.88,-5.86],[-5.97,-5.86],[-5.97,-4.53],
+   [-5.97,-3.24],[-5.97,-1.92],[-5.97,-.78],[-7.39,-.78],[-8.998,-.78]],
+  [[.16,-7.19],[.16,-8.998]],[[-2.56,-7.19],[-2.56,-8.998]]
+ ];
+ // Close the two outlines along the inaccessible side of the wall and desk.
+ const zones=runs.slice(0,2).map(r=>r.concat([[r[r.length-1][0],-9],[r[0][0],-9]]));
+ world.blocked40=(wx,wz,r)=>{
+  const x=wx-X,z=wz-Z;
+  if(z>.3||x>-2.28&&x<-.14)return false;
+  for(const path of zones){
+   let inside=false;
+   for(let i=0,j=path.length-1;i<path.length;j=i++){
+    const [a,b]=path[j],[c,d]=path[i];
+    if((b>z)!==(d>z)&&x<a+(z-b)*(c-a)/(d-b))inside=!inside;
+    if(!i||i>=path.length-2)continue;
+    const dx=c-a,dz=d-b;
+    const h=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+    if((x-a-h*dx)**2+(z-b-h*dz)**2<(r+.008)**2)return true;
+    if((x-c)**2+(z-d)**2<(r+.159)**2)return true;
+   }
+   if(inside)return true;
+  }
+  return false;
+ };
  const c=(x,z,r)=>[x-r,x+r,z-r,z+r,0,5];
- for(const [a,b,d,e,f,g] of [[-1.3,1.3,-.32,.5,0,.9],c(-3.9,-4.2,.52),c(3.9,-4.2,.52),c(-3.6,6.9,.52),c(3.6,6.9,.52),[5.1,7.9,-5.4,-3.4,0,3.2],[-8.3,-6.3,-3.8,-1.0,0,3.2],[5.6,8.3,5.4,7.9,0,3.2],[-9,-6.05,7.35,8.8,0,3],[6.6,8.8,-6.4,-2.4,0,3],[4.35,4.65,-1.1,1.8,0,1]])data.obstacles.push([X+a,X+b,Z+d,Z+e,f,g]);
+ for(const [a,b,d,e,f,g] of [[-1.3,1.3,-.32,.5,0,.9],c(-3.9,-4.2,.52),c(3.9,-4.2,.52),c(-3.6,6.9,.52),c(3.6,6.9,.52),[5.1,7.9,-5.4,-3.4,0,3.2],[-8.3,-6.3,-3.8,-1.0,0,3.2],[5.6,8.3,5.4,7.9,0,3.2],[-9,-6.05,7.35,8.8,0,3],[6.6,8.8,-6.4,-2.4,0,3]])data.obstacles.push([X+a,X+b,Z+d,Z+e,f,g]);
  scene.traverse(o=>{if(!o.isMesh)return;const n=o.name;
   if(/^REAL_|^H221_room_REAL|^floor_REAL/.test(n)||n==='wall'&&['bdbfb2','cdcec2','ced0c5'].includes(o.material.color.getHexString()))o.userData.gone=true})
 }
@@ -3851,7 +3881,7 @@ function slides268(T,world){
  const gone=f=>scene.traverse(o=>{if(o.isMesh&&f(o))o.userData.gone=true});
  // ---- 로비 튜브(본편 9초): 노랑·빨강 마디, 마디 사이 테, 아래는 위가 트인 입구
  {
-  const R=.475,wall=.032,M=16;
+  const R=.475,wall=.038,M=64;
   const c=new T.CatmullRomCurve3([
    V(1.78,.601,-9.62),V(2.04,.604,-9.75),
    V(2.30,.655,-9.88),V(2.85,1.02,-10.18),
@@ -3863,21 +3893,28 @@ function slides268(T,world){
 
   const L=c.getLength();
   const edge=[0,1.18,2.10,3.02,3.94,4.86,5.6,L];
-  const stations=[0,.10,.20,.32,.45,.58,.71,.84,.94,1.02,1.18];
-  const bands=Array(10).fill(0);
-  const divisions=[0,3,3,3,3,3,7];
-
-  for(let b=1;b<7;b++){
-   for(let k=1;k<=divisions[b];k++){
-    stations.push(k===divisions[b]?edge[b+1]:
-     edge[b]+(edge[b+1]-edge[b])*k/divisions[b]);
-    bands.push(b)
-   }
+  // Moulded runout. Both quarter ellipses meet the straight handhold
+  // tangentially. The two sides meet at the crown without a sharp V cut.
+  const stations=[],cuts=[],bands=[];
+  function section(s,cut,band=0){
+   if(stations.length)bands.push(band);
+   stations.push(s);cuts.push(cut)
   }
-
+  for(let j=0;j<=6;j++){
+   const a=pi*.5*j/6;
+   section(.112*(1-Math.cos(a)),1.99-.215*Math.sin(a))
+  }
+  for(let j=0;j<=16;j++){
+   const a=pi*.5*j/16;
+   section(.21+.855*Math.sin(a),j===16?0:1.775*Math.cos(a))
+  }
+  const openEnd=stations.length-1;
+  section(edge[1],0);
+  for(let b=1;b<7;b++){
+   const count=b===6?12:b===5?6:4;
+   for(let k=1;k<=count;k++)section(edge[b]+(edge[b+1]-edge[b])*k/count,0,b)
+  }
   const N=stations.length-1;
-  const cut=s=>s<.14?1.92:s<1.02?
-   1.92*(1-T.MathUtils.smoothstep(s,.14,1.02)):0;
 
   function frame(s){
    const t=Math.min(1,s/L);
@@ -3888,14 +3925,14 @@ function slides268(T,world){
   }
 
   const F=stations.map(frame);
-  const pos=[],norm=[],uv=[],indices=[[],[],[]];
+  const pos=[],norm=[],uv=[],mould=[],indices=[[],[],[]];
   const outer=[],inner=[];
 
-  function vertex(p,n,u,v){
+  function vertex(p,n,u,v,kind=2,gap=0){
    const i=pos.length/3;
    pos.push(p.x,p.y,p.z);
    norm.push(n.x,n.y,n.z);
-   uv.push(u,v);
+   uv.push(u,v);mould.push(kind,gap);
    return i
   }
 
@@ -3904,24 +3941,19 @@ function slides268(T,world){
   }
 
   for(let i=0;i<=N;i++){
-   const f=F[i],a0=cut(f.s);
-   const flare=1+.16*Math.max(0,1-f.s/.5)**2;
-   const ro=R*flare,ri=ro-wall;
+   const f=F[i],a0=cuts[i],flare=Math.max(0,1-f.s/.5);
+   const ro=R+.049*flare*flare,ri=ro-wall;
+   const gap=Math.min(...edge.slice(1,-1).map(s=>Math.abs(f.s-s)));
    const rowO=[],rowI=[];
    for(let k=0;k<=M;k++){
-    if(k===M&&a0===0){
-     rowO.push(rowO[0]);
-     rowI.push(rowI[0]);
-     continue
-    }
     const a=pi/2+a0+(2*pi-2*a0)*k/M;
     const radial=f.side.clone().multiplyScalar(Math.cos(a))
      .addScaledVector(f.up,Math.sin(a)).normalize();
-    const slope=f.s<.5?-.64*R*(1-f.s/.5):0;
-    const n=radial.clone().addScaledVector(f.d,-slope).normalize();
-    rowO.push(vertex(f.p.clone().addScaledVector(radial,ro),n,k/M,f.s/L));
+    const n=radial.clone().addScaledVector(f.d,.196*flare).normalize();
+    const u=(a-pi/2)/(2*pi);
+    rowO.push(vertex(f.p.clone().addScaledVector(radial,ro),n,u,f.s,0,gap));
     rowI.push(vertex(f.p.clone().addScaledVector(radial,ri),
-     n.clone().negate(),k/M,f.s/L))
+     n.clone().negate(),u,f.s,1,gap))
    }
    outer.push(rowO);
    inner.push(rowI)
@@ -3954,12 +3986,46 @@ function slides268(T,world){
    rim(outer[N][k+1],outer[N][k],inner[N][k],inner[N][k+1])
   }
 
-  for(let i=0;i<N&&stations[i]<1.02;i++){
+  for(let i=0;i<openEnd;i++){
    rim(outer[i+1][0],outer[i][0],inner[i][0],inner[i+1][0]);
    rim(outer[i][M],outer[i+1][M],inner[i+1][M],inner[i][M])
   }
 
+  // Roll a single 89 mm bead around the whole mouth. The back of
+  // the bead intersects the capped wall instead of ending in open tubes.
+  const rail=[],bead=[],rollSides=14;
+  const railPoint=(i,k)=>{
+   const a=point(outer[i][k]),b=point(inner[i][k]);
+   rail.push({center:a.clone().lerp(b,.5),axis:a.sub(b).normalize(),s:stations[i]})
+  };
+  for(let k=0;k<=M;k++)railPoint(0,k);
+  for(let i=1;i<=openEnd;i++)railPoint(i,M);
+  for(let i=openEnd-1;i>0;i--)railPoint(i,0);
+  const count=rail.length;
+  for(let j=0;j<count;j++){
+   const {center,axis,s}=rail[j];
+   const before=rail[(j+count-1)%count].center,after=rail[(j+1)%count].center;
+   const along=center.clone().sub(before).normalize()
+    .add(after.clone().sub(center).normalize()).normalize();
+   const bridge=V().crossVectors(along,axis).normalize();
+   const outward=V().crossVectors(bridge,along).normalize();
+   const row=[],radius=.0445+.0025*T.MathUtils.smoothstep(s,.1,.65);
+   for(let k=0;k<rollSides;k++){
+    const a=2*pi*k/rollSides;
+    const n=outward.clone().multiplyScalar(Math.cos(a)).addScaledVector(bridge,Math.sin(a));
+    row.push(vertex(center.clone().addScaledVector(n,radius),n,j/count,s,2,Math.abs(s-edge[1])))
+   }
+   bead.push(row)
+  }
+  for(let j=0;j<count;j++){
+   const row=bead[j],next=bead[(j+1)%count];
+   for(let k=0;k<rollSides;k++){
+    const h=(k+1)%rollSides;
+    face(indices[2],row[k],row[h],next[h],next[k])
+   }
+  }
   const shell=new T.BufferGeometry();
+  shell.setAttribute('mould40',new T.Float32BufferAttribute(mould,2));
   shell.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   shell.setAttribute('normal',new T.Float32BufferAttribute(norm,3));
   shell.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
@@ -3971,7 +4037,7 @@ function slides268(T,world){
    offset+=indices[k].length
   }
 
-  const materials=[0xc77a12,0x6e1a12,0xb06a14].map((color,i)=>
+  const materials=[0xc5791c,0x84251c,0xb5691d].map((color,i)=>
    new T.MeshStandardMaterial({
     color,roughness:i===2?.42:.36,
     side:T.FrontSide,shadowSide:T.FrontSide
@@ -3993,27 +4059,27 @@ function slides268(T,world){
    tubeMin=Math.min(tubeMin,y)
   }
 
-  for(const i of [...outer[0],...inner[0]]){
+  for(const i of bead[0].concat(...bead.slice(1,M+1))){
    lipMin=Math.min(lipMin,P.getY(i))
   }
 
-  // 六개의 마디 테는 동일한 색인 지오메트리를 공유한다.
-  const collarP=[],collarI=[],collarUV=[];
+  // One shared rolled coupling profile, with a shallow central parting seam.
+  const collarP=[],collarI=[],collarUV=[],collarM=[];
   const profile=[
-   [-.034,R-.006],[-.021,R+.027],
-   [.021,R+.027],[.034,R-.006]
+   [-.042,R-.007],[-.039,R+.004],[-.032,R+.015],[-.023,R+.022],
+   [-.011,R+.025],[0,R+.024],[.011,R+.025],[.023,R+.022],
+   [.032,R+.015],[.039,R+.004],[.042,R-.007]
   ];
-
   for(let j=0;j<profile.length;j++){
    const [z,r]=profile[j];
    for(let k=0;k<M;k++){
     const a=pi/2+2*pi*k/M;
     collarP.push(Math.cos(a)*r,Math.sin(a)*r,z);
-    collarUV.push(k/M,j/3)
+    collarUV.push(k/M,z);collarM.push(3,Math.abs(z))
    }
   }
 
-  for(let j=0;j<3;j++){
+  for(let j=0;j<profile.length-1;j++){
    for(let k=0;k<M;k++){
     const a=j*M+k,b=j*M+(k+1)%M;
     face(collarI,a,b,b+M,a+M)
@@ -4024,6 +4090,7 @@ function slides268(T,world){
   collar.setAttribute('position',new T.Float32BufferAttribute(collarP,3));
   collar.setAttribute('uv',new T.Float32BufferAttribute(collarUV,2));
   collar.setIndex(collarI);
+  collar.setAttribute('mould40',new T.Float32BufferAttribute(collarM,2));
   collar.computeVertexNormals();
 
   const rings=new T.InstancedMesh(collar,materials[2],6);
@@ -4042,7 +4109,7 @@ function slides268(T,world){
   const steelMat=new T.MeshStandardMaterial({
    color:0x5c4a3c,roughness:.6,metalness:.24
   });
-  const postGeo=new T.CylinderGeometry(1,1,1,8,1,false);
+  const postGeo=new T.CylinderGeometry(1,1,1,20,1,false);
   const posts=new T.InstancedMesh(postGeo,steelMat,4);
   posts.name='JUNGLE_268lobbyS';
   posts.castShadow=posts.receiveShadow=true;
@@ -4085,7 +4152,7 @@ function slides268(T,world){
   if(lipMin<.04||lipMin>.06||tubeMin<.04){
    throw new Error('slides268: lip='+lipMin+' tube='+tubeMin)
   }
-  if(triangles>3000)throw new Error('slides268: '+triangles+' triangles');
+  if(triangles>28000)throw new Error('slides268: '+triangles+' triangles');
 
   body.userData.lobby289={triangles,lipMin,tubeMin};
   scene.add(body,rings,posts);
@@ -4116,10 +4183,90 @@ function slides268(T,world){
  }
 }
 // 플라스틱 때: 놀이기구 색판이 새것처럼 매끈하던 것 — 긁힘, 먼지, 물때
+// Aged rotationally moulded plastic. UV follows the run down the chute;
+// sediment uses gravity in world space. Both share the existing grain mip chain.
+function slideWear40(T,m){
+ const previous=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.customProgramCacheKey=()=>key+'/slideWear40';
+ m.onBeforeCompile=(s,r)=>{
+  previous.call(m,s,r);
+  s.uniforms.skinMap40={value:grain6(T)};
+  const io='varying vec4 chute40;\nvarying vec3 plastic40;\n';
+  s.vertexShader=io+'attribute vec2 mould40;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   chute40=vec4(uv,mould40);
+   {
+    vec4 w=vec4(transformed,1.);
+    #ifdef USE_INSTANCING
+     w=instanceMatrix*w;
+    #endif
+    plastic40=(modelMatrix*w).xyz;
+   }
+   #include <project_vertex>`);
+  s.fragmentShader=io+'uniform sampler2D skinMap40;\n'+s.fragmentShader.replace('#include <lights_physical_fragment>',`
+   {
+    vec3 p=plastic40,wn=inverseTransformDirection(normal,viewMatrix);
+    float inside=step(.5,chute40.z)-step(1.5,chute40.z);
+    float trim=step(1.5,chute40.z),collar=step(2.5,chute40.z);
+    vec2 field=vec2(p.x*.81+p.z*.57,p.y-.24*p.z);
+    // A wide exposure variation, ground-in scuffs, short mould pits and rain streaks.
+    vec3 broad=texture2D(skinMap40,field*.39).rgb;
+    vec3 pores=texture2D(skinMap40,field*1.68+vec2(-p.z*.36,p.x*.49)).rgb;
+    vec2 run=mix(vec2(chute40.x*6.,chute40.y*1.12),field*1.83,trim);
+    vec3 rub=texture2D(skinMap40,run+vec2(.021*(broad.r-.5),.47*p.z)).rgb;
+    vec3 rain=texture2D(skinMap40,vec2((p.x*.86+p.z*.51)*.86,p.y*.37)
+                                        +vec2(.008*(broad.r-.5),0.)).rgb;
+    float top=smoothstep(-.05,.83,wn.y),old=smoothstep(.36,.68,broad.r+.17*(pores.r-.5));
+    float wear=inside*(1.-smoothstep(.055,.226,abs(chute40.x-.5)))
+                    +.66*(trim-collar);
+    float polish=clamp(wear*(.41+.72*rub.r),0.,1.);
+    float dirt=smoothstep(.40,.60,pores.r*.52+rub.r*.26+broad.r*.22+.12*(pores.g-.5));
+    float dust=top*(1.-.89*polish)*(.18+.57*old+.23*pores.g);
+    float trace=smoothstep(.50,.68,rain.b+.28*(rain.r-.5))*smoothstep(.28,.60,broad.r+.15*(pores.r-.5));
+    float wash=trace*(1.-.55*abs(wn.y));
+    // 녹물과 먼지가 흘러내린 세로 자국, 마디 아래와 입구 바닥에 고인 때
+    vec3 drip=texture2D(skinMap40,vec2((p.x*.86+p.z*.51)*2.9,p.y*.21+.3*broad.g)).rgb;
+    float streak=smoothstep(.54,.74,drip.r*.66+drip.b*.34)*(1.-.5*abs(wn.y))*(1.-collar);
+    float silt=inside*smoothstep(.30,.0,abs(chute40.x-.5))*(1.-smoothstep(.2,2.6,chute40.y))*(.45+.75*pores.r);
+    float film=smoothstep(.30,.66,broad.b*.6+pores.b*.4);
+    // Dark trapped dirt right under each coupling and just inside the exit.
+    float foot=1.-smoothstep(.020,.15+.17*pores.r,chute40.w);
+    float inner=inside*smoothstep(.45,2.05,chute40.y);
+    float edge=mix(foot*(1.-trim),smoothstep(.021,.040,chute40.w),collar);
+    float seam=collar*(1.-smoothstep(.0006,.003+fwidth(chute40.y),abs(chute40.y)));
+    float scratch=smoothstep(.69,.84,rub.b+.087*(pores.g-.5))
+                 *smoothstep(.38,.63,rub.r)*( .25+.75*polish);
+    float pit=smoothstep(.68,.87,pores.g+.23*(broad.r-.5))*(.26+.74*dirt);
+    vec3 c=diffuseColor.rgb;
+    c=mix(c,vec3(.55,.34,.15),(.06+.24*top)*old*(1.-.78*inside));
+    c*=.99+.46*(pores.r-.5)+.28*(pores.g-.5)+.32*(rub.r-.5);
+    c=mix(c,vec3(dot(c,vec3(.33,.50,.17))),.10)*(.90+.12*pores.r);
+    c=mix(c,vec3(.150,.128,.092),.05+.24*film*(1.-.6*polish));
+    c=mix(c,vec3(.215,.180,.128),clamp(dust*.66,0.,.62));
+    c=mix(c,vec3(.036,.019,.009),clamp(.54*dirt+.60*wash+.56*streak+.70*pit+.46*silt,0.,.88));
+    c=mix(c,vec3(.57,.35,.18),scratch*.53);
+    c*=1.-.28*seam-edge*(.66+.22*pores.r);
+    c*=1.-.48*inner;
+    diffuseColor.rgb=c;
+    roughnessFactor=clamp(.56+.26*dust+.21*dirt+.22*edge+.10*pit
+       -.128*polish-.11*wash+.22*(rub.r-.5)+.11*(pores.g-.5),.28,.93);
+    float relief=.00054*pores.g+.00075*pores.r+.00064*dirt-.0008*pit
+                  -.00091*scratch+.00034*wash-.00095*seam;
+    vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+    vec3 a=cross(dy,normal),b=cross(normal,dx);
+    float det=dot(dx,a);
+    vec3 grad=(dFdx(relief)*a+dFdy(relief)*b)*sign(det)/max(abs(det),1.e-7);
+    normal=normalize(normal-grad*(1.-smoothstep(2.8,8.,length(vViewPosition)))
+                             *min(.9,.19/max(.001,length(grad))));
+   }
+   #include <lights_physical_fragment>`);
+ };
+}
+
 function grime268(T,scene){
  const done=new Set();
  scene.traverse(o=>{
   if(!o.isMesh||!/JUNGLE_|^(pad|rim)254|pool_rim/.test(o.name))return;for(const m of [].concat(o.material)){if(!m?.isMeshStandardMaterial||done.has(m))continue;done.add(m);
+  if(o.geometry?.attributes?.mould40){slideWear40(T,m);continue}
   const old=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'/grime268';
   m.onBeforeCompile=(s,r)=>{old.call(m,s,r);
    s.vertexShader='varying vec3 wg268;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -8843,8 +8990,8 @@ function film262(T,world){
  light(0,1.48,2.11,2.15,0x6a97af,.04);
  // No glow sprite between the sealed leaves.
  const arcade=arcade267(T,world),AX=x=>6.386+x;
- light(AX(-.416),1.3,-5.75,3.4,0x3fb4ff,2.6);light(AX(.416),1.3,-5.75,3.4,0xc24bff,2.6);
- const shine=[glow(AX(-.416),1.32,-5.82,.54,0x3fb4ff,.036),glow(AX(.416),1.32,-5.82,.54,0xb64bff,.034)];
+ light(AX(-.36),.92,-5.46,3.4,0x6fb2dc,2.6);light(AX(.36),.92,-5.46,3.4,0xa86cdc,2.6);
+ const shine=[glow(AX(-.355),.97,-6.05,.40,0x6fb2dc,.030),glow(AX(.352),.97,-6.10,.40,0xa86cdc,.028)];
  for(const [list,mat] of [[metals,metal],[balls,bulb]]){const o=new T.Mesh(merge265(T,list),mat);o.name='lamp262_part';group.add(o)}
  const sign=glow(-.016,2.81,-23.95,1.5,0x12ff80,.16);
  const tubes=[];scene.traverse(o=>{if(o.name==='H221_fluoro')tubes.push(o.material)});
@@ -9683,6 +9830,7 @@ at.corridor={color:new T.Color(0xffe2b0),intensity:CORRIDOR265,distance:3.5,posi
    bindMaterial295(m,o)
  }
  const compiling295=new WeakMap();
+ world.bind36=bindObject295;
  world.prepareLate295=o=>{
   if(compiling295.has(o))return compiling295.get(o);
   bindObject295(o);
@@ -12427,7 +12575,7 @@ const AIR295={
  pool:[.63,.95,.48],
  wrap:.34,
  pulse:[.03,.76,1.17],
- arcade:[4.6,4.1],
+ arcade:[1.75,1.9],
  arcadeRange:4.65,
  entrance:[0,1.48,2.11,2.15,0x6a97af,.04],
  exitPower:24,
@@ -15896,6 +16044,7 @@ function measure210(now,blocked) {
   if(slowWindows4===3 && perf4.level<(W4.software?5:4))qualityStep4(1,now);
   else if(perf4.level>0 && steady4>=9900 && now>=retry4)qualityStep4(-1,now);
 }
+let sideIron40;
 function effects() {
   target=new T.WebGLRenderTarget(1,1,{
     type:T.HalfFloatType,depthBuffer:true,stencilBuffer:false,samples:4
@@ -15911,11 +16060,69 @@ function effects() {
   postCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
   post=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     depthTest:false,depthWrite:false,
-    uniforms:{src:{value:target.texture},s0Power:{value:1}},
+    uniforms:{src:{value:target.texture},s0Power:{value:1},
+      scene40:{value:target.depthTexture},source40:{value:null},
+      toWorld40:{value:new T.Matrix4()},toLamp40:{value:lamp.shadow.matrix},
+      torch40:{value:lamp.position},gate40:{value:new T.Vector4()},iron40:{value:V()},lit40:{value:0}},
     vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`uniform sampler2D src;uniform float s0Power;varying vec2 v;
+      #include <packing>
+      uniform highp sampler2D scene40,source40;
+      uniform mat4 toWorld40,toLamp40;
+      uniform vec3 torch40;
+      uniform vec4 gate40;
+      uniform vec3 iron40;
+      uniform float lit40;
+      // Only the part of the existing torch depth map intersecting the moving
+      // ironwork modulates the baked indirect light. Other shadows are left alone.
+      float grateTap40(vec2 uv,float along,float gateDepth,float gateSlope){
+        float sample40=unpackRGBAToDepth(texture2D(source40,uv));
+        float d=.12/(1.-sample40*(1.-.12/15.));
+        float distance40=abs(d*gateSlope-gateDepth);
+        return (1.-smoothstep(.076,.151,distance40))*smoothstep(.03,.18,along-d);
+      }
+      float gateLight40(vec3 p){
+        // Turn the side gate into the same coordinate system as the front one.
+        bool side=p.x>6.96&&p.z> -13.57;
+        vec3 local=side?vec3(p.z+9.575,p.y-iron40.x,7.09-p.x):
+          vec3(p.x-gate40.x,p.y-gate40.y,p.z-gate40.z);
+        float half40=side?1.475:gate40.w;
+        float h40=side?2.80:iron40.y;
+        float dist40=abs(local.z);
+        float edge40=abs(local.x)-half40;
+        float shade40=1.;
+        if(dist40<.19&&edge40<.16&&local.y>-.18&&local.y<h40+.16){
+          float foot40=1.-smoothstep(.013,.153,abs(local.y));
+          float jamb40=1.-smoothstep(.012,.11,abs(edge40));
+          shade40-=.52*max(foot40,jamb40)*(1.-smoothstep(.06,.19,dist40));
+        }
+        if(lit40<.01||local.z>=-.075||local.z< -8.5)return shade40;
+        vec3 light40=side?vec3(torch40.z+9.575,torch40.y-iron40.x,7.09-torch40.x):
+          vec3(torch40.x-gate40.x,torch40.y-gate40.y,torch40.z-gate40.z);
+        if(light40.z<.04)return shade40;
+        float w40=light40.z/(light40.z-local.z);
+        vec2 hit40=mix(light40.xy,local.xy,w40);
+        if(abs(hit40.x)>half40+.06||hit40.y<-.06||hit40.y>h40+.06)return shade40;
+        vec4 q40=toLamp40*vec4(p,1.);
+        if(q40.w<=0.||q40.w>13.)return shade40;
+        vec2 uv40=q40.xy/q40.w;
+        float spot40=1.-smoothstep(.25,.495,length(uv40-.5));
+        if(spot40<.005)return shade40;
+        float slope40=(light40.z-local.z)/q40.w;
+        float radius40=(.61+1.26*(1.-w40))*(1./1024.);
+        vec2 d40=vec2(radius40,.43*radius40),r40=vec2(-d40.y,d40.x);
+        float bar40=.25*(grateTap40(uv40+d40,q40.w,light40.z,slope40)+grateTap40(uv40-d40,q40.w,light40.z,slope40)
+                       +grateTap40(uv40+r40,q40.w,light40.z,slope40)+grateTap40(uv40-r40,q40.w,light40.z,slope40));
+        float fall40=spot40*lit40*(1.-smoothstep(4.5,10.,q40.w))*smoothstep(.076,.21,-local.z);
+        return shade40*(1.+fall40*(.15-.93*bar40));
+      }
       void main(){
         gl_FragColor=texture2D(src,v);
+        if(iron40.z>.5){
+          float z40=texture2D(scene40,v).r;
+          vec4 pw40=toWorld40*vec4(2.*vec3(v,z40)-1.,1.);
+          gl_FragColor.rgb*=gateLight40(pw40.xyz/pw40.w);
+        }
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         gl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(s0Power));
@@ -16216,6 +16423,17 @@ function draw() {
   renderer.setRenderTarget(null);
   renderer.clear();
   if (post.material.uniforms.s0Power) post.material.uniforms.s0Power.value = state==="S0" || state==="S1" ? 1+(W4.config.s0Power-1)*(W4.lobby267 ?? Number(state==="S0")) : 1;
+  const gu40=post.material.uniforms;
+  if(gu40.iron40){
+    const g=data.gate,active=/^S[012]$/.test(state)&&sideIron40;
+    gu40.iron40.value.set(sideIron40?.position.y??0,g.height,active?1:0);
+    if(active){
+      gu40.gate40.value.set(g.closed[0]+gateGroup.position.x,gateGroup.position.y,g.closed[2],(g.opening_x[1]-g.opening_x[0])*.5);
+      gu40.toWorld40.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
+      gu40.source40.value=lamp.shadow.map?.texture??null;
+      gu40.lit40.value=lamp.visible&&lamp.shadow.map?Math.min(1,lamp.intensity/5):0;
+    }
+  }
   renderer.render(copyScene,postCam);
   if (volume.visible && lamp.shadow.map) {
     volume.material.uniforms.lampDepth.value=lamp.shadow.map.texture;
@@ -16578,6 +16796,16 @@ async function openWorld() {
     camera.updateMatrixWorld();
     monitor.tick(now);
     updateLight(dt);
+    if(W4.cut36){
+      const c=W4.cut36,on=c.power>.01;
+      lamp.visible=volume.visible=on;
+      lamp.position.copy(c.pos);lamp.target.position.copy(c.pos).add(c.dir);lamp.distance=15;lamp.decay=0;
+      lamp.intensity=c.power;
+      volume.position.copy(c.pos);volume.quaternion.setFromUnitVectors(downAxis,c.dir);
+      const u=volume.material.uniforms;u.origin.value.copy(c.pos);u.axis.value.copy(c.dir);u.gain.value=c.fog;
+      if(!c.fog)volume.visible=false;
+      light236.ready=false;mountRotation=false;
+    }
     if (state==="S0" || state==="S1" || state==="S2")
       scene.getObjectByName("E_exit_source").visible=true;
     const phase = el("film-control").dataset.phase;
@@ -16683,6 +16911,8 @@ async function openWorld() {
     await W4.paint();
   }
   return {T,data,renderer,scene,camera,gateGroup,monitor,endingAim,room,render,cue,atmosCapture,compileLobby,
+          trackIron40(o){sideIron40=o},lamp,lightPos,lightDir,compile36:(group,cam)=>{const old=renderer.getRenderTarget();try{renderer.setRenderTarget(target);return renderer.compileAsync(group,cam||camera,scene)}finally{renderer.setRenderTarget(old)}},
+          useGhosts36(next){ghosts.clear();ghosts=next;ghosts.enter(state,ghostTime())},
           primeNightH6,primeViewH6,drainBounceH6,
           warmEntry:()=>endingAim.prepareEntry(renderer,postCam),
           pixels:volume.material.uniforms.size.value};
@@ -17415,68 +17645,120 @@ function gate289(T,world){
  const {scene,gateGroup,data}=world;
  // Preserve the original bake/visibility keys up to the point the lobby is installed.
  for(const o of [...gateGroup.children]){o.visible=false;o.userData.gone=true;gateGroup.remove(o)}
- const mat=new T.MeshStandardMaterial({map:grain6(T),vertexColors:true,roughness:.72,metalness:.32});
- mat.customProgramCacheKey=()=> 'gate6.1';
+ const mat=new T.MeshStandardMaterial({map:grain6(T),vertexColors:true,roughness:.8,metalness:.12});
+ mat.customProgramCacheKey=()=> 'gate40_riveted';
  mat.onBeforeCompile=s=>{
-  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
-    vec3 g6=texture2D(map,vMapUv).rgb;
-    float rim6=vColor.r, joint6=vColor.b, finger6=vColor.g;
-    float rust6=smoothstep(.475,.555,g6.r+.06*joint6-.055*rim6);
-    float wear6=smoothstep(.575,.66,.39*g6.g+.19*g6.b+.20*(1.-g6.r)+.27*rim6+.26*finger6-.09*joint6);
-    vec3 coat6=mix(vec3(.128,.019,.011),vec3(.41,.068,.027),g6.r);
-    vec3 oxide6=mix(vec3(.036,.013,.007),vec3(.277,.096,.024),g6.g);
-    vec3 ferric6=mix(vec3(.23,.21,.16),vec3(.55,.58,.56),g6.b);
-    diffuseColor.rgb=mix(mix(coat6,oxide6,rust6),ferric6,wear6)*(.65+.65*g6.b)*(1.-.36*joint6);
-  `).replace('#include <color_fragment>','')
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.43+.13*g6.b+.29*rust6,.235+.15*g6.g,wear6);')
-    .replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(.22-.14*rust6,.84,wear6);')
-    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-     vec2 rough6=vec2(dFdx(g6.g),dFdy(g6.g));
-     normal=normalize(normal+vec3(rough6*(.055+.18*rust6),0.));
-    `).replace('#include <opaque_fragment>',`
-      float catch6=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-      outgoingLight+=vec3(.056,.043,.028)*(.23+rim6)*(.19+wear6)*(.2+catch6)+diffuseColor.rgb*.037;
-      #include <opaque_fragment>
-    `);
+  s.vertexShader='varying vec3 ironPos40;\n'+s.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nironPos40=position;');
+  s.fragmentShader='varying vec3 ironPos40;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    vec3 p40=ironPos40;
+    float kind40=vColor.r, h40=vColor.g, pitch40=vColor.b;
+    float rail40=h40*.329, iy40=p40.y;
+    float edge40=min(iy40,h40-iy40);
+    float crest40=min(abs(iy40-rail40)-.058,edge40-.144);
+    float center40=abs(fract(p40.x/pitch40)-.5)*pitch40;
+    float margin40=h40>3.?1.815:1.361;
+    float root40=1.-smoothstep(.002,.104,max(crest40,0.));
+    float jamb40=1.-smoothstep(.001,.093,margin40-abs(p40.x));
+    float yRail40=min(abs(iy40-rail40),abs(edge40-.072));
+    float pin40=length(vec2(center40,yRail40));
+    float seat40=1.-smoothstep(.021,.065,pin40);
+    if(abs(iy40-rail40)>.085&&mod(floor(p40.x/pitch40)+(h40>3.?9.:7.),3.)>.5)seat40=0.;
+    float joint40=kind40<.5?root40:kind40<1.5?max(seat40,jamb40):kind40<2.5?
+      1.-smoothstep(.029,.081,length(vec2(abs(p40.x)-margin40-.055,min(abs(iy40-rail40),abs(edge40-.10))))):kind40<3.5?.8:.4;
+    vec2 q40=vMapUv;
+    vec3 pat40=texture2D(map,q40*.68).rgb;
+    vec3 scale40=texture2D(map,mat2(2.06,.62,-.62,2.06)*q40).rgb;
+    vec3 grain40=texture2D(map,q40*vec2(2.88,2.03)).rgb;
+    float stream40=texture2D(map,q40*vec2(2.27,.22)+.018*scale40.rr).b;
+    float run40=exp(-max(0.,rail40-iy40)*4.5)*step(iy40,rail40)*smoothstep(.34,.72,stream40);
+    float foot40=1.-smoothstep(.10,.59,iy40);
+    float band40=kind40<.5?.0:.043;
+    float mask40=.47*pat40.r+.21*scale40.r+.15*grain40.g+.17*stream40+
+      .092*joint40+.045*foot40+.063*run40+band40;
+    float oxide40=smoothstep(.517,.554,mask40);
+    float scab40=smoothstep(.565,.64,mask40);
+    float peel40=smoothstep(.498,.531,mask40)*(1.-smoothstep(.533,.56,mask40));
+    vec3 coat40=mix(vec3(.076,.0085,.004),vec3(.30,.047,.023),smoothstep(.30,.69,pat40.r));
+    coat40*=.58+.60*scale40.r+.20*grain40.g;
+    vec3 rust40=mix(vec3(.032,.009,.003),vec3(.24,.076,.016),smoothstep(.33,.72,scale40.r*.5+grain40.g*.5));
+    rust40=mix(rust40,vec3(.035,.014,.006),.72*scab40);
+    vec3 iron40=mix(coat40,rust40,oxide40);
+    iron40=mix(iron40,vec3(.28,.111,.032),.30*peel40);
+    iron40*=1.-.28*run40;
+    if(kind40>3.5)iron40=mix(iron40,vec3(.074,.054,.035)*(.42+scale40.g),.77);
+    float ao40=1.-joint40*.61-.136*foot40;
+    diffuseColor.rgb=iron40*max(.21,ao40);
+   `).replace('#include <color_fragment>','')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(.69+.14*oxide40+.18*(grain40.g-.5)+.09*joint40-.14*float(kind40>4.5),.52,.96);')
+   .replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(kind40>3.5?.48:.17,.045,oxide40);')
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    float flake40=.00053*scale40.r+.00045*grain40.g+.00091*peel40+.00128*scab40+.00068*oxide40*grain40.g;
+    vec3 vx40=dFdx(-vViewPosition),vy40=dFdy(-vViewPosition);
+    vec3 a40=cross(vy40,normal),b40=cross(normal,vx40);
+    float det40=dot(vx40,a40);
+    vec3 grad40=(a40*dFdx(flake40)+b40*dFdy(flake40))*sign(det40)/max(abs(det40),1.e-8);
+    normal=normalize(normal-grad40*min(.84,.44/max(length(grad40),.001))*(1.-smoothstep(2.8,7.5,length(vViewPosition))));
+   `).replace('#include <opaque_fragment>',`
+    // Soft lobby bounce on the unlit side shutter. Leave the torch highlight alone.
+    if(h40<3.){
+      float dusk40=1.-smoothstep(.004,.067,max(outgoingLight.r,outgoingLight.g));
+      float spill40=.59+.41*max(0.,dot(inverseTransformDirection(normal,viewMatrix),normalize(vec3(-.86,.45,.19))));
+      outgoingLight+=dusk40*spill40*(diffuseColor.rgb*.051+vec3(.0026,.0022,.0015)*ao40);
+    }
+    outgoingLight*=1.-.30*joint40;
+    #include <opaque_fragment>
+   `);
  };
  function build(group,width,h,count,seed){
   const bits=[];let serial=seed;
+  const pitch=(width-.20)/(count+1),rail=h*.329;
   function part(g,type=0){
    if(g.index)g=g.toNonIndexed();
    const {position:p,normal:n,uv:u}=g.attributes,col=[];
    const du=(serial++*.6481)%1,dv=(serial*.279)%1;
    for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=Math.abs(n.getX(i)),nz=Math.abs(n.getZ(i)),ny=Math.abs(n.getY(i));
-    const edge=type?1:(Math.max(nx,ny,nz)<.995?1:0);
-    u.setXY(i,(nx>nz?z:x)*1.21+du,(ny>.8?z:y)*1.21+dv);
-    col.push(edge,type===2?.95:Math.max(0,1-Math.abs(y-1.17)/.58)*.78,type===1?1:0);
+    u.setXY(i,(nx>nz?z:x)*1.46+du,(ny>.8?z:y)*1.46+dv);
+    col.push(type,h,pitch);
    }
    g.setAttribute('color',new T.Float32BufferAttribute(col,3));bits.push(g);
   }
-  // Closed, bevelled rectangular steel tube. Split the grip band for the wear mask.
-  function tube(x,y,z,w,length,depth,r,across=false){
+  // The bars are welded at three heights. Bend the free spans, leaving the sockets fixed.
+  function tube(x,y,z,w,length,depth,r,kind,index){
    const a=w/2,b=depth/2,s=new T.Shape();
    s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.lineTo(a,-b+r);s.lineTo(a,b-r);s.lineTo(a-r,b);s.lineTo(-a+r,b);s.lineTo(-a,b-r);s.lineTo(-a,-b+r);s.closePath();
-   const g=new T.ExtrudeGeometry(s,{depth:length,steps:across?1:9,bevelEnabled:false}).translate(0,0,-length/2);
-   g.rotateX(-Math.PI/2);if(across)g.rotateZ(-Math.PI/2);part(g.translate(x,y,z));
+   const g=new T.ExtrudeGeometry(s,{depth:length,steps:kind?1:25,bevelEnabled:false}).translate(0,0,-length/2);
+   g.rotateX(-Math.PI/2);if(kind===1)g.rotateZ(-Math.PI/2);g.translate(x,y,z);
+   if(!kind){
+    const p=g.attributes.position,key=seed+index*7.87;
+    for(let i=0;i<p.count;i++){
+     const v=p.getY(i),above=v>rail,low=above?rail+.059:.145,high=above?h-.145:rail-.059;
+     const q=Math.max(0,Math.min(1,(v-low)/(high-low))),arch=Math.sin(q*Math.PI);
+     const dent=Math.exp(-Math.pow((q-.48-.22*Math.sin(key))/.105,2))*arch;
+     const dx=arch*(.012*Math.sin(key)+.004*Math.cos(7*q+key))+.006*dent*Math.sin(8*key);
+     p.setXYZ(i,x+(p.getX(i)-x)*(1-.115*dent)+dx,v,p.getZ(i)+.013*arch*Math.cos(key*3.1)+.005*dent);
+    }
+    g.computeVertexNormals();
+   }
+   part(g,kind);
   }
-  const pitch=(width-.20)/(count+1), rail=h*.329;
-  for(const sign of [-1,1])tube(sign*(width*.5-.057),h/2,0,.114,h,.14,.012);
-  for(const y of [.072,rail,h-.072])tube(0,y,0,y===rail?.116:.144,width-.225,.132,.014,true);
-  const washer7=new T.CylinderGeometry(.027,.027,.008,12).rotateX(Math.PI/2);
-  const nut7=new T.CylinderGeometry(.016,.019,.019,6).rotateX(Math.PI/2);
+  for(const sign of [-1,1])tube(sign*(width*.5-.057),h/2,0,.114,h,.14,.006,2);
+  for(const y of [.072,rail,h-.072])tube(0,y,0,y===rail?.116:.144,width-.225,.132,.006,1);
+  const washer7=new T.CylinderGeometry(.029,.030,.007,16).rotateX(Math.PI/2);
+  const nut7=new T.CylinderGeometry(.016,.020,.017,6).rotateX(Math.PI/2);
   const weld7=new T.TorusGeometry(.037,.0075,5,12).rotateX(Math.PI/2);
   const bolt=(x,y,z)=>{
-   part(new T.BufferGeometry().copy(washer7).translate(x,y,z),1);
-   part(new T.BufferGeometry().copy(nut7).translate(x,y,z+.012),2);
+   part(new T.BufferGeometry().copy(washer7).translate(x,y,z),4);
+   part(new T.BufferGeometry().copy(nut7).rotateZ(x*53).translate(x,y,z+.011),5);
   };
   for(let i=1;i<=count;i++){
    const x=(i-(count+1)*.5)*pitch;
-   tube(x,h*.5,0,.057,h-.288,.070,.010);
+   tube(x,h*.5,0,.057,h-.288,.070,.004,0,i);
    for(const y of [.145,rail-.059,rail+.059,h-.145]){
     const bead=new T.BufferGeometry().copy(weld7),p=bead.attributes.position;
     for(let k=0;k<p.count;k++)p.setY(k,p.getY(k)+.0029*Math.cos(p.getX(k)*482+i*9+p.getZ(k)*83));
-    part(bead.scale(1,1,1.14).translate(x,y,0),1);
+    part(bead.scale(1,1,1.14).translate(x,y,0),3);
    }
    bolt(x,rail,.069);
    if(i%3===1){bolt(x,h-.072,.069);bolt(x,.072,.069)}
@@ -17489,6 +17771,7 @@ function gate289(T,world){
  build(main,data.gate.opening_x[1]-data.gate.opening_x[0],data.gate.height,18,1);gateGroup.add(main);
  const root=new T.Group();root.name='gate289';build(root,2.95,2.80,14,123);
  root.rotation.y=-Math.PI/2;root.position.set(7.09,0,-9.575);scene.add(root);
+ world.trackIron40(root);
  return root;
 }
 
@@ -17536,6 +17819,8 @@ async function main() {
   const {data, camera, scene, gateGroup, monitor, endingAim} = world;
   world.finishTorch6?.();world.ride6?.();
   const right289 = gate289(T,world);
+  if(location.search.includes("capture"))window.__w36=world;
+  await W4.arcade36?.(T,world)?.catch(e=>console.warn("arcade",e));
   world.rightOpen319 = false;
   const canvas = el("view");
   const keys = new Set();
@@ -17580,67 +17865,9 @@ async function main() {
   window.addEventListener("blur", stopWalking319);
   let drag = null, reality = null, realPreparing = false;
   let lockError = "", roomError = "";
-  const busy = () => Boolean(gate || transfer || realPreparing);
+  let scare36 = null;
+  const busy = () => Boolean(gate || transfer || realPreparing || scare36?.busy());
   const available = () => !busy() && !dialogsOpen();
-  W4.playEnding14 = index => state === "E" && available() && monitor.playEnding14(index);
-  // The previous same-origin page retains the CTA's exact scroll position in
-  // browser history. A direct visit has no parent and uses the #walk fallback.
-  // No extra requests on the loading screen. The wall shares the regular
-  // theater and is rendered in the world, without an overlay on the film.
-  let wall14,building14;
-  const hint14=document.createElement("span");
-  hint14.id="hint14";hint14.textContent="클릭 · 이 구간 보기";hint14.hidden=true;
-  hint14.style.cssText='position:fixed;left:50%;bottom:max(16vh,84px);transform:translateX(-50%);z-index:9;white-space:nowrap;color:#fff9e8;font:600 clamp(13px,1.25vw,19px) Walk311,sans-serif;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 14px #000;pointer-events:none';
-  document.body.appendChild(hint14);
-  function prepareWall14(){
-    if(building14||wall14)return;
-    const script=document.createElement('script');
-    building14=true;
-    function failed(e){building14=false;console.warn("ending frames",e?.message||"unavailable")}
-    script.onload=()=>W4.buildWall14(T,world).then(group=>{
-      wall14=group;group.visible=state==='E';
-      world.includePrints15?.(group);
-    }).catch(failed);
-    script.onerror=failed;
-    script.src="assets/v4-final-1222/ending-wall14.js?v=aefa45a80c";
-    document.head.appendChild(script);
-  }
-  const look14=new T.Vector3();
-  function updateWall14(){
-    let near=false;
-    if(wall14){
-      wall14.visible=state==="E";
-      if(wall14.visible&&available()){
-        const p=camera.position;
-        camera.getWorldDirection(look14);
-        const dx=1.89-p.x,dz=-20.67-p.z;
-        near=dx>.05&&Math.abs(dz)<2.46&&Math.abs(look14.y)<.78&&
-          look14.x*dx+look14.z*dz>.34*Math.hypot(dx,dz);
-      }
-    }
-    world.readWall14=state==='E'&&!!wall14&&camera.position.z < -16.55&&
-      camera.position.z > -22.85&&(near||camera.getWorldDirection(look14).x>.08);
-    if(hint14.hidden===near)hint14.hidden=!near;
-  }
-  function choose14(e){
-    if(!wall14?.visible||!available()||state!=="E"||e.button!==0)return;
-    const p=camera.position,d=look14;
-    if(document.pointerLockElement===canvas)camera.getWorldDirection(d);
-    else{
-      const r=canvas.getBoundingClientRect();
-      d.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2,.5)
-        .unproject(camera).sub(p).normalize();
-    }
-    if(d.x<=.05)return;
-    const t=(1.89-p.x)/d.x,x=p.z+t*d.z+20.67,y=p.y+t*d.y;
-    if(t<=0||t>6.8||Math.abs(x)>2.02||y<.66||y>2.23)return;
-    const i=x<-.665?0:x<.665?1:2;
-    if(W4.playEnding14(i)){
-      hint14.hidden=true;
-      e.preventDefault();e.stopImmediatePropagation();
-    }
-  }
-
   const portfolio12=document.querySelector('#tools311 a.back1222');
   const home12=document.createElement('a');
   home12.id='homeExit12';home12.textContent='처음으로';home12.hidden=true;
@@ -17890,7 +18117,6 @@ async function main() {
     state = dest;
     roomError = "";
     world.room(dest,yaw);
-    if(["S2","L","R","OPEN","E"].includes(dest))prepareWall14();
     W4.roomToneFinal?.(dest);
     world.stage236 = stage;
 
@@ -17921,8 +18147,9 @@ async function main() {
     if (dest === "R" || dest === "OPEN" || dest === "E") {
       warmHall();
     }
-    if (stage !== oldStage && dest === "S1") startGate(0, .35);
-    if (stage >= 2 && !gate) gateGroup.position.y = 0;
+    if (stage !== oldStage && dest === "S1") {if(scare36)scare36.gate();else startGate(0, .35);}
+    scare36?.enter(dest);
+    if (stage >= 2 && !gate && !scare36?.busy()) gateGroup.position.y = 0;
     ui();
     if (dest === "R" && !printsReady236) {
       void appendExhibits();
@@ -18199,7 +18426,7 @@ async function main() {
 
   function allowedFloor(name) {
     if (stage === 7) return name === "REAL";
-    if (stage === 6) return name === "E";
+    if (stage === 6) return name === "E" || (name === "lobby" && Boolean(scare36?.open()));
     if (name === "lobby") return true;
     if (name === "L") return stage >= 2;
     if (name === "R") return returned289;
@@ -18209,6 +18436,7 @@ async function main() {
   }
 
   function clear(x, z) {
+    if(stage===7 && world.blocked40(x,z,radius))return false;
     if((x+1.841)**2+(z+2.526)**2<(.955+radius)**2)return false;
     for (const dx of [-radius, radius]) {
       for (const dz of [-radius, radius]) {
@@ -18235,7 +18463,7 @@ async function main() {
       return;
     }
     if (floor === "lobby") {
-      if (stage === 0 && z <= data.poses.S1[2]) { enter("S1"); return; }
+      if (stage === 0 && (scare36 ? scare36.gateZone(x,z) : z <= data.poses.S1[2])) { enter("S1"); return; }
       if (stage === 1 && z <= data.poses.S2[2]) { enter("S2"); return; }
       if (state === "L" || state === "R" || state === "OPEN") enter("S2");
       return;
@@ -18389,7 +18617,6 @@ async function main() {
 
   canvas.addEventListener('click',e=>{
     if(!draggedFinal&&e.button===0&&doorHit12(e))leave12(e);
-    if(!draggedFinal&&state==='E')choose14(e);
   },true);
   canvas.addEventListener("click", e => {
     if (draggedFinal||e.pointerType !== "mouse" || !canLook23() || document.pointerLockElement || monitor.clicked()) return;
@@ -18617,12 +18844,12 @@ async function main() {
     hud311.tick(now, keys.size > 0 || touchKeys.size > 0);
     world.updateHand289?.(now,state,available());
     updateRoute237?.(now,stage,state,destination(),returned289,reduced.matches);
-    camera.position.x += jolt.x; camera.position.y += jolt.y;
+    const shot36=scare36?.before(now,dt);
+    if(!shot36){camera.position.x += jolt.x; camera.position.y += jolt.y;}
     if(state==='REAL'||!home12.hidden)exitPrompt12();
-    if(state==='E'||wall14?.visible||!hint14.hidden)updateWall14();
     world.render(now,dt,yaw,!available());
     window.HudView?.afterRender?.(performance.now());
-    camera.position.x -= jolt.x; camera.position.y -= jolt.y;
+    if(shot36)scare36.after();else{camera.position.x -= jolt.x; camera.position.y -= jolt.y;}
     if (window.dioramaCapture) window.dioramaCapture.frame241++;
     pending4=requestAnimationFrame(frame);
   }
@@ -18638,7 +18865,6 @@ async function main() {
        o.onBeforeShadow===T.Object3D.prototype.onBeforeShadow)o.onBeforeShadow=opaqueDepth15;
   });
   world.room("S0",yaw);
-  if(desktop9)prepareWall14();
   ui();
   if(!W4.software){
     void world.after268?.().catch(e=>console.warn("art",e));
@@ -18708,6 +18934,16 @@ async function main() {
       while(fence&&performance.now()-last<380&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)await W4.paint();
     }finally{if(fence)gl.deleteSync(fence);}
   }
+  const host36={T,world,camera,canvas,data,gateGroup,right289,reduced,hud:hud311,el,
+    state:()=>state,stage:()=>stage,moving:()=>Boolean(transfer||gate),pose:()=>({yaw,pitch,roll,eye}),
+    look(y,p){yaw=y;pitch=p;camera.rotation.set(pitch,yaw,roll,"YXZ")},ui,
+    pushed:()=>keys.size>0||touchKeys.size>0,locked:()=>document.pointerLockElement===canvas,dialog:dialogsOpen,
+    toReal:()=>jump("REAL"),signal:walkSignal6,screenX:p=>screenX6(p,camera)};
+  const mount36=()=>W4.scare36?.(host36).then(m=>{
+    scare36=m;m.enter(state);
+  }).catch(e=>console.warn("scare36",e));
+  if(location.search.includes("capture"))window.__mount36=mount36;
+  if(W4.software)void mount36();else await mount36();
   W4.meter("문 여는 중",99);
   // There is no outstanding optional wait on the path to W4.done().
   W4.waitForRest=async()=>{
