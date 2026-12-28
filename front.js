@@ -1,36 +1,132 @@
-/* 기존 홈페이지 위에 얹는 맨 앞 층 (2026-12-22, 12/24 새 인트로 intro_mix.html로 교체)
-   콘텐츠를 고르면 이 층만 걷히고 아래의 홈페이지가 드러난다. 뒤로 가기를 누르면 다시 덮인다.
-   클래식은 start/cine.html, 별자리 방은 start/index.html#room을 온전한 페이지로 연다. */
+/* 인트로와 홈을 잇는 앞 화면. */
 (function () {
   'use strict';
   const root = document.documentElement, box = document.getElementById('front');
-  let timer = 0, again = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload';
+  const scriptURL = document.currentScript?.src || document.baseURI;
+  let timer = 0, signal = 0, opening = false;
+  let again = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload';
   const remember = v => { try { v ? sessionStorage.setItem('pf-front', v) : sessionStorage.removeItem('pf-front'); } catch {} };
+  const emit = at => dispatchEvent(new CustomEvent('front:open', { detail: at }));
+  // 은하에서 작품을 열면 앞 층을 걷지 않고 뒤에 어둡게 남긴다. 닫으면 고르던 은하가 그대로 있다 (2026-12-28)
+  let rest = 0;
+  const tell = on => { try { box.firstChild?.contentWindow.postMessage({ pfRest: on }, '*'); } catch {} };
+  const held = () => root.classList.contains('front-held');
+  function hold() { root.classList.add('front-held'); clearTimeout(rest); rest = setTimeout(() => tell(1), 2100); }
+  function release(back) {
+    if (!held()) return;
+    clearTimeout(rest); root.classList.remove('front-held');
+    if (!back) return;
+    tell(0); setTimeout(() => { if (root.classList.contains('front-on') && !held()) box.firstChild?.focus({ preventScroll: true }); }, 0);
+  }
+  function clear() {
+    clearTimeout(timer); clearTimeout(signal);
+    opening = false;
+  }
   function cover() {
-    clearTimeout(timer); remember('');
-    root.classList.remove('front-out'); root.classList.add('front-on');
+    clear(); remember('');
+    root.classList.remove('front-out', 'contents-on'); root.classList.add('front-on');
     if (box.firstChild) { box.firstChild.focus(); return; }
     const page = document.createElement('iframe');
     page.title = '인트로와 감상 방식 선택'; page.allow = 'autoplay; fullscreen';
-    page.src = 'intro_mix.html' + (again ? '?again' : ''); again = false; // 새로고침하면 인트로를 처음부터
-    page.addEventListener('load', () => page.focus());
-    page.addEventListener('error', () => reveal(true));
+    page.src = 'intro_mix.html' + (again ? '?again' : ''); again = false;
+    page.addEventListener('load', () => { if (!opening) page.focus(); });
+    page.addEventListener('error', () => { if (!opening) reveal(true); });
     box.append(page);
   }
-  function reveal(now) {
-    clearTimeout(timer); remember('home');
+  function uncover() {
+    clear(); release();
+    root.classList.remove('front-on', 'front-out', 'contents-on');
+    box.replaceChildren();
+  }
+  function reveal(now, at) {
+    clear(); remember('home');
+    if (now) { uncover(); emit(at); return; }
+    // 걷히기 시작할 때부터 별자리 · 제목을 비워 둔다. 전에는 걷히는 동안 다 그려진 화면이 한 번 비쳤다가 사라졌다 (2026-12-28 15:42)
+    if (location.hash === '#hx' && document.querySelector('.n-con')) root.classList.add('n-wait');
     root.classList.add('front-out');
-    timer = setTimeout(() => { root.classList.remove('front-on', 'front-out'); box.replaceChildren(); }, now ? 0 : 1080);
+    signal = setTimeout(() => emit(at), 520);
+    timer = setTimeout(uncover, 1080);
+  }
+  // 콘텐츠: 영상 없이 앞 층을 걷고, 밤하늘에서 빛이 날아오는 장면은 home-descent.js가 그린다 (2026-12-28)
+  function contents(at) {
+    if (opening || !root.classList.contains('front-on') || location.hash !== '#hx') return;
+    reveal(matchMedia('(prefers-reduced-motion: reduce)').matches, at);
+  }
+  // 작품 창이 열린 다음 그 위에서만 같은 색을 걷는다. 일반 링크에는 추가 요청이 없다.
+  let arriving = false, arrivalScript, pending;
+  const warpTint = value => /^#[0-9a-f]{6}$/i.test(value || '');
+  function loadArrival() {
+    if (window.PFWarp) return Promise.resolve();
+    if (!arrivalScript) arrivalScript = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = new URL('galaxy-warp.js?v=1228c', scriptURL).href;
+      script.dataset.arrival = '1';
+      script.onload = script.onerror = () => resolve();
+      document.head.append(script);
+    });
+    return arrivalScript;
+  }
+  // file:의 자식 창과 부모는 저장소가 다를 수 있다. 현재 인트로가 보낸 색만 잠깐 보관한다.
+  addEventListener('message', e => {
+    const frame = box.querySelector('iframe');
+    if (frame && e.source === frame.contentWindow && e.data?.pfPlay) { window.PortfolioFront.play(e.data.pfPlay); return; }
+    if (!frame || e.source !== frame.contentWindow || !warpTint(e.data?.pfWarpStart)) return;
+    if (location.protocol !== 'file:' && e.origin !== location.origin) return;
+    const began = e.data.at - performance.timeOrigin;
+    pending = { frame, tint: e.data.pfWarpStart, began, until: performance.now() + 4600 };
+    loadArrival().then(() => window.PFWarp?.preload?.(e.data.pfWarpStart));
+    // 홈의 작품 창이 뜬 직후, 다음 화면을 그리기 전에 도착 빛을 놓는다.
+    addEventListener('popstate', afterStory);
+  });
+  function afterStory() {
+    if (pending && location.hash) fromGalaxy();
+  }
+  function fromGalaxy() {
+    if (self !== top || !location.hash || location.hash === '#hx') return false;
+    if (arriving) return true;
+    const event = pending?.frame.parentNode === box && performance.now() < pending.until ? pending : null;
+    try {
+      if (!warpTint(sessionStorage.getItem('pf-warp')) && event)
+        sessionStorage.setItem('pf-warp', event.tint);
+      pending = null;
+      if (!warpTint(sessionStorage.getItem('pf-warp'))) return false;
+    } catch { return false; }
+    arriving = true;
+    const dest = location.hash;
+    if (root.classList.contains('front-on')) { if (box.firstChild && document.getElementById('story-panel')?.open) hold(); else reveal(true); }
+    const arrive = () => {
+      arriving = false;
+      if (location.hash === dest && window.PFWarp) window.PFWarp.arrive(event?.began);
+      else try { sessionStorage.removeItem('pf-warp'); } catch {}
+    };
+    if (window.PFWarp && document.querySelector('dialog[open]')) arrive();
+    else loadArrival().then(() => requestAnimationFrame(arrive));
+    return true;
   }
   window.PortfolioFront = {
-    open(at) { history.pushState({ frontOpen: true }, '', '#hx'); scrollTo({ top: 0, behavior: 'instant' }); reveal(); setTimeout(() => dispatchEvent(new CustomEvent('front:open', { detail: at })), 520); },
-    intro() { history.pushState(null, '', location.pathname + location.search); cover(); }, // 콘텐츠에서 인트로(감상 방식 선택)로 되돌아가기
-    visit(hash) { location.hash = hash; }, // 작품 별: 층을 걷으며 그 작품으로
-    go(hash) { location.href = new URL('start/index.html' + hash, document.baseURI).href; }
+    open(at) {
+      if (opening) return;
+      history.pushState({frontOpen:true}, '', '#hx');
+      scrollTo({top:0,behavior:'instant'});
+      contents(at);
+    },
+    intro() { history.pushState(null, '', location.pathname+location.search); cover(); },
+    visit(hash) { location.hash = hash; },
+    // 인트로의 '데모릴 재생': 앞 층을 걷자마자 영상 창을 연다
+    play(kind) { addEventListener('front:open', () => setTimeout(() => document.querySelector(`[data-open="${kind}"]`)?.click(), 60), { once: true }); location.hash = '#hx-works'; },
+    go(hash) { location.href = new URL('start/index.html'+hash, document.baseURI).href; }
   };
-  addEventListener('popstate', () => { if (!location.hash && !root.classList.contains('front-on') && !history.state) cover(); });
-  // 파일로 직접 열면 안쪽 층이 바깥을 부를 수 없어 주소만 바뀐다. 그때도 층을 걷는다.
-  addEventListener('hashchange', () => { if (location.hash && root.classList.contains('front-on') && !root.classList.contains('front-out')) { reveal(); setTimeout(() => dispatchEvent(new CustomEvent('front:open')), 520); } });
+  addEventListener('popstate', () => {
+    if (!location.hash && held()) { release(true); return; }
+    if (!location.hash && !history.state && (!root.classList.contains('front-on') || opening)) cover();
+  });
+  // file://에서는 부모 함수를 부를 수 없는 경우에 같은 문서의 해시가 바뀐다.
+  addEventListener('hashchange', () => {
+    if (fromGalaxy()) return;
+    if (held()) { if (!location.hash || document.getElementById('story-panel')?.open) return; release(); }
+    if (!location.hash || !root.classList.contains('front-on') || opening || root.classList.contains('front-out')) return;
+    if (location.hash === '#hx') contents(); else reveal(false);
+  });
   addEventListener('pageshow', e => { if (e.persisted && root.classList.contains('front-on') && !box.firstChild) cover(); });
-  if (root.classList.contains('front-on')) cover();
+  if (!fromGalaxy() && root.classList.contains('front-on')) cover();
 })();

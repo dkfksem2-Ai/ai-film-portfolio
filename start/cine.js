@@ -35,8 +35,8 @@ function detail(w){return '../index.html#'+encodeURIComponent(WORKS[w].t);}
 WORKS.forEach((w,i)=>add(w.t,w.r,i));
 const hall=window.CineHall.html($('hall'),WORKS,{detail,nb});
 const line=$('line'),btn=[];
-LABEL.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>go(STOP[i]);line.append(b);btn.push(b);});
-{const b=document.createElement('button');b.type='button';b.textContent='연락';b.style.left='100%';b.onclick=()=>go(TOP);line.append(b);btn.push(b);}
+LABEL.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<span></span>';b.firstChild.textContent=t;b.onclick=()=>go(STOP[i]);line.append(b);btn.push(b);});
+{const b=document.createElement('button');b.type='button';b.innerHTML='<span>연락</span>';b.style.left='100%';b.onclick=()=>go(TOP);line.append(b);btn.push(b);}
 /* 장면마다 스크롤 길이가 다르다. 2026 → 틈GO 의 가루는 예전보다 1.5배 천천히 흐른다 */
 const LEN=[1.75,4.1,1,1,1.35,1.55,1.95,1.35],REST=[.22,.34,.22,.22,.22,.22,1.10,.22],HU=.66,CU=LEN.reduce((a,x)=>[...a,a[a.length-1]+x],[0]);
 function V(x){if(x>=N)return CU[N]+(x-N)*HU;const i=Math.floor(x);return CU[i]+(x-i)*LEN[i];}
@@ -88,12 +88,15 @@ float vn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i
 /* 여자의 그림자: 처음엔 제 그림자(sH에 따로 든 그림), shn 이 커지면 발밑에서부터 먹물처럼 번지며 괴물의 그림자가 된다 */
 vec3 shade(vec2 u,vec3 pic){vec2 e=(u-shr.xy)/(shr.zw-shr.xy);if(e.x<=0.||e.y<=0.||e.x>=1.||e.y>=1.||shn>=1.)return pic;float n=vn_(e*vec2(7.,4.)+time*.35)*.6+vn_(e*vec2(19.,11.)-time*.5)*.4,k=sin(3.14159*shn);
   vec2 w=(vec2(vn_(e*9.+time*.9),vn_(e*9.+vec2(5.,-time*.8)))-.5)*.030*k;vec3 a=texture(sH,clamp(e+w,.004,.996)).rgb,b=texture(aC,u+w*(shr.zw-shr.xy)*1.4,-.65).rgb;float th=e.y*.55+n*.45,m=smoothstep(th-.10,th+.10,shn*1.35-.15);
-  vec3 c=mix(a,b,m);return mix(c,min(a,b),k*.55*smoothstep(.0,.5,m*(1.-m)*4.));}
+  vec3 c=mix(a,b,m);c=mix(c,min(a,b),k*.55*smoothstep(.0,.5,m*(1.-m)*4.));return mix(pic,c,smoothstep(0.,.02,e.x)*smoothstep(0.,.10,1.-e.x)*smoothstep(0.,.03,e.y));}
 vec3 look(S k,sampler2D C,sampler2D M,sampler2D X,sampler2D F,vec2 q,float paper,float H){
   vec2 r=k.c+(q-.5)*k.e,g=m*k.e*.0055,u=k.L+(r-k.L)/k.Z+g;                              // 그림은 통째로만 움직인다: 늘리거나 뭉개지 않는다
   vec3 pic=texture(C,u,-.65).rgb;if(shr.z>0.)pic=shade(u,pic);vec3 bg=pic*k.dim;if(H>0.)bg=bg*mix(1.,.80,H)+holo(u);
   vec2 q2=k.l+(q-k.l)/k.Z,tq=k.lock>.5?q2+g/k.e:paper>.5?.5+(s-.5)/pz.y+m*.003:(k.l+(q-k.l)/pow(k.Z,1.08)-m*.0045-.5-k.ts.xy)/k.ts.z+.5;
   float t=texture(X,tq).r*k.ta;if(any(lessThan(tq,vec2(0.)))||any(greaterThan(tq,vec2(1.))))t=0.;
+  if(k.lock>.5){ // 글자와 사람이 닿을 듯한 좁은 틈: 뒤 배경이 실처럼 남지 않게 흰 면을 사람 뒤까지 이어 붙인다
+    vec2 d=vec2(2.6)/res;float tb=0.,mb=0.;for(int i=0;i<4;i++){vec2 j=(vec2(float(i&1),float(i>>1))*2.-1.);tb+=textureLod(X,tq+j*d,3.4).r;mb+=textureLod(M,u+j*d*k.e,2.6).r;}tb*=.25*k.ta;mb*=.25;
+    t=max(t,smoothstep(.74,.92,tb+mb)*smoothstep(.10,.30,mb)*smoothstep(.14,.34,tb));}
   // 글자는 사람 뒤에 선다. 가장자리는 뒤 배경이 섞이지 않은 앞사람 색(F)으로 채워 테두리가 뜨지 않는다
   float A=texture(M,u).r,v=mix(k.dim,1.,.6);vec3 fg=mix(texture(F,u).rgb,pic,smoothstep(.86,1.,A))*v;
   return mix(mix(bg,pic*v,A),mix(k.ink,fg,A),t);
@@ -196,14 +199,20 @@ function first0(t,q,n){ // 종이 위 액자 → 화면 → 문틈에서 새어 
  gl.uniform4f(un('slt'),lo,hi,tp,sw);gl.uniform1f(un('tint'),ti);gl.uniform3f(un('circ'),la[0],la[1],r);gl.drawArrays(gl.TRIANGLES,0,3);AF=0;return true;}
 let intro=calm?1:0,t0=0;
 let yrs=0;
+/* 마지막: 상영관 화면이 그대로 줄어들어 종이 위 액자가 된다 */
+let fz=-1;function frame(u){const k=calm?+(u>TOP-.3):ss(TOP-.66,TOP-.10,u);if(k===fz)return;fz=k;const s=lerp(1,tall?.47:.455,k),y=lerp(0,tall?-.185:-.195,k),g=$('gl');g.style.transform=k?`translate3d(0,${(y*100).toFixed(3)}%,0) scale(${s.toFixed(4)})`:'';$('pin').classList.toggle('paper',k>0);$('bar').dataset.end=k>.5?1:'';}
+const NAR=matchMedia('(max-width:760px)'),PS=[...STOP.map(pos),1];
+function even(p){if(!NAR.matches)return p;let j=0;while(j<PS.length-2&&p>PS[j+1])j++;return (j+clamp((p-PS[j])/(PS[j+1]-PS[j])))/(PS.length-1);}
+function lay(){btn.forEach((b,i)=>{b.style.left=even(PS[i])*100+'%';});}
 function labels(){
  const i=Math.min(N,Math.floor(u)),t=i<N?(i?tick(i,u-i):u-i):0,uu=i+t;hall.set(u-N,innerWidth,innerHeight,HALL);
  // 글자는 장면이 바뀌는 동안 비켜 준다
  const cur=t<.52?i:i+1,w=c=>c>=N?-2:SC[c].w,A=w(Math.min(i,N)),B=w(i+1);
  caps.forEach((c,j)=>{const id=j;let a=0;if(id===A)a=B===A?1-ss(.20,.30,t)+ss(.86,.97,t):1-ss(.20,.32,t);else if(id===B)a=i?ss(.86,.97,t):ss(.93,.995,t);c.style.opacity=a;c.style.visibility=a>.01?'visible':'hidden';c.style.transform=`translateY(${(1-a)*14}px)`;});
- const end=ss(N-.80,N-.66,uu);const go0=ss(.90,.99,u),sc=Math.min(go0,1-end),ls=Math.min(go0,1-ss(TOP-.55,TOP-.15,u));$('pin').style.setProperty('--scrim',sc*lerp(1,.42,ss(5.55,5.95,uu))*(1-ss(5.24,5.36,uu)*(1-ss(5.80,5.97,uu)))*(1-ss(1.22,1.27,uu)*(1-ss(1.86,1.92,uu))));line.style.opacity=ls;line.style.visibility=ls<.02?'hidden':'visible';const ho=1-ss(.01,.16,u);$('hero').style.opacity=ho;$('hero').style.visibility=ho<.02?'hidden':'visible';
- $('bar').classList.toggle('dark',u<.30);const yq=SC[cur];if(yq?.y&&yq.y!==yrs){yrs=yq.y;document.querySelector('.yr').textContent=yrs;}
- const p=pos(u);$('dot').style.left=p*100+'%';line.firstElementChild.firstElementChild.style.transform=`scaleX(${p})`;
+ const end=ss(N-.80,N-.66,uu);const go0=ss(.90,.99,u),sc=Math.min(go0,1-end),ls=Math.min(go0,1-ss(TOP-.80,TOP-.55,u));$('pin').style.setProperty('--scrim',sc*lerp(1,.42,ss(5.55,5.95,uu))*(1-ss(5.24,5.36,uu)*(1-ss(5.80,5.97,uu)))*(1-ss(1.22,1.27,uu)*(1-ss(1.86,1.92,uu))));line.style.opacity=ls;line.style.visibility=ls<.02?'hidden':'visible';const ho=1-ss(.01,.16,u);$('hero').style.opacity=ho;$('hero').style.visibility=ho<.02?'hidden':'visible';
+ $('bar').classList.toggle('dark',u<.30||u>TOP-.50);const yq=SC[cur];if(yq?.y&&yq.y!==yrs){yrs=yq.y;document.querySelector('.yr').textContent=yrs;}
+ frame(u);
+ const p=even(pos(u));$('dot').style.left=p*100+'%';line.firstElementChild.firstElementChild.style.transform=`scaleX(${p})`;
  let s=0;STOP.forEach((x,j)=>{if(u>=x-.35)s=j;});if(s!==shown){shown=s;btn.forEach((b,j)=>j===s?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));}
 }
 function want(){const v=Math.floor(u);if(v>=N-2)HALL.need();for(const j of [v,v+1,v+2,v-1])if(SC[j])load(SC[j]).catch(()=>{});for(const j of [v,v+1])if(FXK[j])FX.need(FXK[j]).catch(()=>{});}
@@ -220,7 +229,12 @@ function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'||calm)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
 addEventListener('resize',()=>{if(innerWidth===W&&Math.abs(innerHeight-H)<120&&tall)return;const keep=u;size();if(keep>0&&keep<=TOP)scrollTo(0,V(keep)*SEG*innerHeight);});
 addEventListener('keydown',e=>{if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;const f=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!f)return;e.preventDefault();const K=[...Array(N).keys(),...window.CineHall.AT.map(x=>N+x)],j=f>0?K.find(x=>x>ut+.06):K.filter(x=>x<ut-.06).pop();if(j!==undefined)go(j);});
-btn.forEach((b,i)=>{if(i<STOP.length)b.style.left=pos(STOP[i])*100+'%';});size();Promise.all([document.fonts.load('900 80px PT','CG비상'),document.fonts.load('800 80px Frame','CG Lighting')]).then(()=>{ver++;HALL.type(u=>u);});
+NAR.addEventListener('change',lay);lay();size();Promise.all([document.fonts.load('900 80px PT','CG비상'),document.fonts.load('800 80px Frame','CG Lighting')]).then(()=>{ver++;HALL.type(u=>u);});
+/* 제작 이야기에서 닫거나 뒤로 가면 보던 작품으로 */
+const kept=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);}catch{return null;}};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&/index\.html#./.test(a.getAttribute('href')||'')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.button){kept('pf-from','cine');kept('pf-cine',String(ut));}});
+{const at=kept('pf-cine'),nav=(performance.getEntriesByType('navigation')[0]||{}).type;kept('pf-cine',null);if(at&&nav==='back_forward'&&!location.hash){history.scrollRestoration='manual';const y=()=>scrollTo(0,V(clamp(+at,0,TOP))*SEG*innerHeight);y();u=ut=clamp(+at,0,TOP);intro=1;requestAnimationFrame(()=>{y();history.scrollRestoration='auto';});}}
+addEventListener('pageshow',e=>{if(e.persisted){kept('pf-cine',null);kept('pf-from',null);}});
 $('next').onclick=()=>go(1);$('contact').onclick=e=>{e.preventDefault();go(TOP);};
 $('home').onclick=e=>{try{sessionStorage.removeItem('pf-front');}catch{}if(history.length>1&&/\/start\/|\/$|\/index\.html|\/intro_mix\.html/.test(document.referrer.replace(/[?#].*/,''))&&document.referrer.startsWith(location.origin)){e.preventDefault();history.back();}};
 if(location.hash==='#contact')requestAnimationFrame(()=>{scrollTo(0,range());u=ut=TOP;});

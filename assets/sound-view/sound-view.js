@@ -1,7 +1,7 @@
 /* 비상구 소리 — 배경음 네 가지와 효과음. 음악은 실제 악기 녹음(현실 곡은 12/24에 새로 씀, 이어지는 음 없음) VSCO 2 CE(CC0), 발소리 바탕은 Kenney(CC0), 나머지는 직접 합성 */
 (()=>{"use strict";
-const $=i=>document.getElementById(i),body=document.body,base=document.currentScript?.src.replace(/[^/]*$/,"")||"assets/sound-view/",V="a655c2c8ad";
-const NEW=/^(?:ghost_breath|ghost_wince|sun_|cut_in|white36|gate_heave|door_|crawl)/,raw={},wait={},buf={},beds={};let ctx,out,duck,music,fx,room,want="",on=false,whiteUntil=0,quiet=0,lastNear=0;
+const $=i=>document.getElementById(i),body=document.body,base=document.currentScript?.src.replace(/[^/]*$/,"")||"assets/sound-view/",V="1228g";
+const NEW=/^(?:ghost_breath|ghost_wince|sun_|cut_in|white36|clear41|ball_|gate_heave|door_|crawl)/,raw={},wait={},buf={},beds={};let ctx,out,duck,music,fx,room,want="",on=false,whiteUntil=0,quiet=0,lastNear=0;
 const BED={bed_under:.92,bed_close:.95,bed_dream:1.0,bed_lobby:.95},M=.75;           // M: 되풀이 앞뒤 여유(초)
 const MIX={S0:{bed_under:1},S1:{bed_under:1},S2:{bed_under:1},OPEN:{bed_under:.85,bed_close:.45},L:{bed_close:1,bed_under:.38},R:{bed_close:.7,bed_under:.6},E:{bed_close:1,bed_under:.5},REAL:{bed_dream:1}};
 function script(n){return wait[n]||=new Promise((ok,no)=>{const s=document.createElement("script");s.src=base+n+".js?v="+V;s.onload=()=>ok();s.onerror=()=>{delete wait[n];no(Error(n));};document.head.append(s);});}
@@ -37,14 +37,14 @@ async function play(n,o={}){
 let nearing=null;async function hush(){const s=await nearing;nearing=null;try{const g=s?.__g;if(g){g.gain.setTargetAtTime(0,ctx.currentTime,.06);s.stop(ctx.currentTime+.4);}}catch{}}
 const vary=()=>.96+Math.random()*.08;
 function set(v){
-  on=v;if(v){start();ctx.resume().catch(()=>{});quiet=-1;glide(out.gain,1,.5);script("sfx").then(()=>["hand_burst","hand_stir","ghost_hit","ghost_near","gate_drop","gate_slam","ui_press","ui_move"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});script("sfx36").then(()=>["ghost_breath","ghost_wince","white36","cut_in","sun_static","sun_rise","sun_roar","sun_breath","sun_over","sun_bang0","sun_bang1","sun_bang2","sun_step0","sun_step1","sun_step2","gate_heave","door_shut","door_open","crawl0","crawl1","crawl2"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});mix();silent();}
+  on=v;if(v){start();ctx.resume().catch(()=>{});quiet=-1;glide(out.gain,1,.5);script("sfx").then(()=>["hand_burst","hand_stir","ghost_hit","ghost_near","gate_drop","gate_slam","ui_press","ui_move"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});script("sfx36").then(()=>["ghost_breath","ghost_wince","clear41","ball_grab","ball_throw","ball_hit","cut_in","sun_static","sun_rise","sun_roar","sun_breath","sun_over","sun_bang0","sun_bang1","sun_bang2","sun_step0","sun_step1","sun_step2","gate_heave","door_shut","door_open","crawl0","crawl1","crawl2"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});mix();silent();}
   else if(ctx){glide(out.gain,0,.18);setTimeout(()=>!on&&ctx.suspend().catch(()=>{}),420);}
 }
 const SFX={hand:{stir:["hand_stir",.62],burst:["hand_burst",1],grip:["hand_grip",.72],sink:["hand_sink",.6]},ghost:{flee:["ghost_breath",.74],edge:["ghost_edge",.62],near:["ghost_near",.66],hit:["ghost_hit",.95],blink:["ghost_blink",.55]},gate:{drop:["gate_drop",.8],lift:["gate_lift",.62],slam:["gate_slam",1.15]}};
 document.addEventListener("walk5",e=>{
   const d=e.detail||{},now=performance.now();
   if(d.type==="white"){
-    if(d.phase==="start"){const ms=+d.ms||1250;whiteUntil=now+ms+900;play("white36",{from:Math.max(0,2.4-ms/1000),gain:.8});if(ctx&&on)for(const n in beds)glide(beds[n].g.gain,0,Math.max(.4,ms/1000));}
+    if(d.phase==="start"){const ms=+d.ms||1250;whiteUntil=now+ms+2800;play("clear41",{from:Math.max(0,1.7-ms/1000),gain:.95});if(ctx&&on)for(const n in beds)glide(beds[n].g.gain,0,Math.max(.4,ms/1000));}
     else if(d.phase==="end")mix();
     return;
   }
@@ -69,7 +69,7 @@ if($("film-control"))new MutationObserver(silent).observe($("film-control"),{att
 setInterval(()=>{const v=!!window.QuestView?.open;if(v!==lastView){lastView=v;if(v)play("ui_open",{gain:.6});mix();}silent();},180);
 document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else if(on)ctx.resume().catch(()=>{});});
 /* 게임처럼, 첫 클릭·첫 Enter에 소리도 함께 켠다. 끈 적이 있으면 꺼진 채로 둔다 */
-const mem={get(){try{return localStorage.getItem("walk5sound");}catch{return null;}},set(v){try{localStorage.setItem("walk5sound",v);}catch{}}};
+const mem={get(){try{return localStorage.getItem("about-sfx")==="off"?"off":localStorage.getItem("walk5sound")==="off"&&localStorage.getItem("about-sfx")===null?"off":"on";}catch{return null;}},set(v){try{for(const k of ["about-sfx","game-sound","walk5sound"])localStorage.setItem(k,v);}catch{}}};
 sw.addEventListener("click",e=>{if(e.isTrusted){done();setTimeout(()=>mem.set(sw.getAttribute("aria-pressed")==="true"?"on":"off"),0);}});
 function first(e){
   if(!e.isTrusted||!$("load").hidden||sw.disabled||(e.type==="keydown"&&e.code!=="Enter")||e.target.closest?.("#sound,a"))return;

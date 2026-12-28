@@ -10,10 +10,10 @@ const plan = D.process.find(item => item.kind === "plan");
 
 const items = [
   {media: boards.items[0], title: boards.title,
-   caption: boards.items[0].caption, note: boards.text},
-  {media: person.body, title: person.name, names:[["윤서아",person.tag],["김도윤",D.cast.people[0].tag]],
+   caption: "팀 기획안", note: "SC001부터 SC010까지 열 장 가운데 첫 장입니다. 해바라기 놀이학교에 들어와 첫 번째 규칙을 듣는 장면을 그렸습니다."},
+  {media: person.body, title: "등장인물", names:[["윤서아",person.tag],["김도윤",D.cast.people[0].tag]],
    caption: [person.tag, ...person.meta].join(" · "), note: person.persona},
-  {media: villain.sheet, title: villain.name,
+  {media: villain.sheet, title: villain.name + " 빌런",
    caption: villain.credit, note: villain.concept},
   {media: plan.main, title: plan.title,
    caption: plan.main.caption, note: plan.text}
@@ -41,26 +41,21 @@ function install(T, scene, camera, keys, next, world) {
     fill="none" stroke="currentColor" stroke-width="2.2"
     stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   dialog.innerHTML = `
-    <div class="exHead311">
+    <div class="lab49">
       <h2 id="r-exhibit-title"></h2>
-      <button type="button" autofocus aria-label="닫기">
-        ${svg311("M5 5l14 14M19 5 5 19")} 닫기 <kbd>Esc</kbd>
-      </button>
+      <p data-caption></p>
+      <p data-note></p>
+      <div class="nav49">
+        <button type="button" class="back311" aria-label="이전 그림">${svg311("M21 12H4m7-7-7 7 7 7")}</button>
+        <span class="n49"><b></b><i>/ ${items.length}</i></span>
+        <button type="button" class="forward311" aria-label="다음 그림">${svg311("M3 12h17m-7-7 7 7-7 7")}</button>
+      </div>
     </div>
     <div class="exImage311">
       <img alt="">
       <p class="exName40 l" hidden></p><p class="exName40 r" hidden></p>
-      <button type="button" class="back311" aria-label="이전 그림">
-        ${svg311("M21 12H4m7-7-7 7 7 7")}
-      </button>
-      <button type="button" class="forward311" aria-label="다음 그림">
-        ${svg311("M3 12h17m-7-7 7 7-7 7")}
-      </button>
     </div>
-    <div class="exText311">
-      <p data-caption></p>
-      <p data-note></p>
-    </div>`;
+    <button type="button" class="x49" autofocus aria-label="닫기">${svg311("M5 5l14 14M19 5 5 19")} 닫기 <kbd>Esc</kbd></button>`;
   document.body.append(dialog);
 
   let selected311 = 0;
@@ -80,7 +75,7 @@ function install(T, scene, camera, keys, next, world) {
     img.src = item.media.img + ".webp";
     dialog.classList.toggle("names40",Boolean(item.names));
     dialog.querySelectorAll(".exName40").forEach((p,k)=>{p.hidden=!item.names;if(item.names){p.innerHTML="<b></b><small></small>";p.firstChild.textContent=item.names[k][0];p.lastChild.textContent=item.names[k][1];}});
-    dialog.querySelector(".exText311").scrollTop = 0;
+    dialog.querySelector(".lab49").scrollTop = 0;dialog.querySelector(".n49 b").textContent = i + 1;dialog.classList.remove("in49");void dialog.offsetWidth;dialog.classList.add("in49");
     if (!dialog.open) {
       W4.enterViewer4(dialog);
       dialog.showModal();
@@ -89,7 +84,7 @@ function install(T, scene, camera, keys, next, world) {
 
   dialog.querySelector(".back311").onclick = () => show(selected311-1);
   dialog.querySelector(".forward311").onclick = () => show(selected311+1);
-  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.querySelector(".x49").onclick = () => dialog.close();
   dialog.addEventListener("close", () => canvas.focus({preventScroll: true}));
 
   window.addEventListener("keydown", event => {

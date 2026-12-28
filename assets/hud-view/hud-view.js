@@ -4,12 +4,12 @@ const $=i=>document.getElementById(i),body=document.body,calm=matchMedia("(prefe
 /* '다음: 볼풀장' → 위에 작은 '다음', 아래에 큰 장소 이름. 본편 재생 단추도 같은 크기로 */
 function tidy(){
   const n=$("next311")?.querySelector("span")?.firstChild;
-  if(n?.nodeType===3&&/:/.test(n.data))n.data="다음";
+  if(n?.nodeType===3&&(/:/.test(n.data)||/^(다음|전투 건너뛰기|잠긴 비상구)$/.test(n.data.trim()))){const w=body.dataset.state!=="E"||!body.dataset.sun?"다음":body.dataset.sun==="lock"?"잠긴 비상구":body.dataset.sun==="open"?"다음":"전투 건너뛰기";if(n.data!==w)n.data=w;}
   const f=$("film-control"),s=f?.querySelector("span");
   if(s&&f.classList.contains("primary311")!==s.classList.contains("name5"))s.classList.toggle("name5",f.classList.contains("primary311"));
 }
 for(const id of ["next311","film-control"])if($(id))new MutationObserver(tidy).observe($(id),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-tidy();
+tidy();new MutationObserver(tidy).observe(body,{attributes:true,attributeFilter:["data-sun","data-state"]});
 /* 현실 홀의 대기·재시도 문구를 보존하고 터치 안내만 교체한다. */
 if(matchMedia("(any-pointer:coarse)").matches){
   const prompt="제품을 누르면 크게 보기";

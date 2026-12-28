@@ -359,3 +359,29 @@ body #load #percent{grid-column:3!important}
 @media(max-aspect-ratio:1/1){#load .unit{grid-template-columns:1fr auto!important}#load .say17{grid-column:1/-1;grid-row:1;height:4.2em;margin:0 0 .9em}#load .say17 b{font-size:1.55em}#load .say17 p{white-space:normal;word-break:keep-all}body #load .unit strong{grid-row:2}body #load #percent{grid-column:2!important;grid-row:2!important}#load #bar{grid-row:3!important}body #load #status{grid-row:4!important}#load .way17{display:none}}
 @media(max-height:445px){#load .say17{font-size:14px;margin-bottom:.2em}}
 @media(prefers-reduced-motion:reduce){#load .tour17,#load .say17{display:none}#load .way17 li::after{animation:none}#load .way17 li{color:#c9c0a8}}
+/* 49차: 그림 크게 보기 */
+body:not([data-state=REAL]) #r-exhibit[open]{grid-template:minmax(0,1fr)/clamp(270px,21vw,520px) minmax(0,1fr)}
+#r-exhibit .lab49{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none;padding:clamp(56px,13dvh,170px) clamp(14px,1.4vw,38px) clamp(24px,5dvh,64px) clamp(26px,2.5vw,72px)}
+body:not([data-state=REAL]) #r-exhibit .lab49 h2{margin:0;font:800 clamp(34px,3.1vw,82px)/1.12 Serif5,serif;letter-spacing:-.045em;color:#efe5cd;word-break:keep-all;text-wrap:balance}
+#r-exhibit .lab49 [data-caption]{margin:clamp(16px,2.2dvh,30px) 0 0;padding-top:clamp(18px,2.4dvh,32px);background:url(line.webp) 0 0/min(100%,250px) 10px no-repeat;font:800 clamp(16px,1.12vw,28px)/1.45 Serif5,serif;letter-spacing:-.02em;color:#d8c89c;word-break:keep-all}
+#r-exhibit .lab49 [data-note]{margin:clamp(12px,1.6dvh,22px) 0 0;font:500 clamp(15px,.98vw,24px)/1.75 Hall5,var(--font311);letter-spacing:-.01em;color:#b9b09a;word-break:keep-all}
+#r-exhibit .lab49 p:empty{display:none}
+#r-exhibit .nav49{margin-top:auto;padding-top:28px;display:flex;align-items:center;gap:clamp(10px,.9vw,20px)}
+body:not([data-state=REAL]) #r-exhibit .nav49 button{flex:none;width:clamp(52px,3.2vw,76px);aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:50%;background:url(ring.webp) 50%/contain no-repeat;transition:transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
+body:not([data-state=REAL]) #r-exhibit .nav49 button svg{width:46%;height:46%;flex:none}
+body:not([data-state=REAL]) #r-exhibit .nav49 button:hover{color:#fff3cf;transform:scale(1.08)}
+#r-exhibit .n49{font:800 clamp(17px,1.2vw,28px)/1 Serif5,serif;color:#efe5cd;font-variant-numeric:tabular-nums;white-space:nowrap}#r-exhibit .n49 i{font-style:normal;color:#8f8770;margin-left:.3em}
+body:not([data-state=REAL]) #r-exhibit .x49{position:absolute;z-index:3;top:14px;right:18px;min-height:44px;padding:8px 14px;display:flex;align-items:center;gap:8px;border-radius:99px;background:#050605c4;font:800 clamp(15px,.95vw,21px)/1 Serif5,serif}
+#r-exhibit .x49 svg{width:20px;height:20px}
+#r-exhibit.in49 .exImage311 img{animation:ex49 .5s cubic-bezier(.2,.75,.2,1) both}#r-exhibit.in49 .lab49>:not(.nav49){animation:lab49 .5s .06s cubic-bezier(.2,.75,.2,1) both}
+@keyframes ex49{from{opacity:0;transform:translateX(14px)}}@keyframes lab49{from{opacity:0;transform:translateY(12px)}}
+#r-exhibit.names40 .exName40 b{font-size:clamp(28px,3.4vw,84px)}
+@media (max-width:760px){
+ body:not([data-state=REAL]) #r-exhibit[open]{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+ #r-exhibit .lab49{order:2;position:relative;max-height:44dvh;display:block;padding:18px 20px max(18px,env(safe-area-inset-bottom))}
+ body:not([data-state=REAL]) #r-exhibit .lab49 h2{font-size:clamp(26px,7.4vw,34px);padding-right:124px}
+ #r-exhibit .lab49 [data-caption]{margin-top:10px;padding-top:14px}
+ #r-exhibit .nav49{position:absolute;right:14px;top:8px;margin:0;padding:0;gap:6px}#r-exhibit .x49 kbd{display:none}
+ #r-exhibit .nav49 .n49{display:none}
+}
+@media (prefers-reduced-motion:reduce){#r-exhibit.in49 .exImage311 img,#r-exhibit.in49 .lab49>*{animation:none!important}}

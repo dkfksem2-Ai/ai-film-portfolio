@@ -4,8 +4,8 @@
   const WIN = [790 / 3840, 130 / 2160, 2020 / 3840, 1136 / 2160];                      // 또렷한 창문 그림이 놓이는 자리(방 그림 0..1)
   const PANE = [[1039.3, 302.4, 1352.2, 743.1], [1373.6, 297.8, 1686.7, 743.1]];       // 유리 두 장(2720 기준)
   const LATCH = [1342, 519, 1353.4, 556];
-  const SUN = [.5012, .3010], SUNCARD = {"side":[0.0,0.0,0.361328125,0.439873417721519],"L":[0.3671875,0.0,0.5390625,0.3987341772151899],"chair":[0.0,0.44462025316455694,0.2685546875,0.3125],"R2":[0.2744140625,0.44462025316455694,0.283203125,0.2998417721518987],"Dnear":[0.5634765625,0.44462025316455694,0.125,0.26186708860759494],"Dtop":[0.0,0.7618670886075949,0.4619140625,0.23496835443037975],"Dfar":[0.4677734375,0.7618670886075949,0.232421875,0.20411392405063292]}; // 동네 그림에서 해가 걸린 자리 / 노을 든 가구 그림이 놓인 자리
-  const TOWER = [1363, 575, .4896], HTW = [1168, 823], HILL = [2336, 1752];        // 창밖 풍경의 가운데가 창에 놓이는 자리와 배율 / 그 가운데의 그림 속 자리
+  const SUN = [.5012, .3010], SUNCARD = {"L":[0.0,0.0,0.3818359375,0.577485380116959],"side":[0.3857421875,0.0,0.25537109375,0.5752923976608187],"R2":[0.64501953125,0.0,0.2001953125,0.391812865497076],"pend":[0.84912109375,0.0,0.0810546875,0.30994152046783624],"Dtop":[0.0,0.5833333333333334,0.32666015625,0.30701754385964913],"chair":[0.33056640625,0.5833333333333334,0.18994140625,0.40862573099415206],"Dnear":[0.5244140625,0.5833333333333334,0.08837890625,0.34210526315789475],"Dfar":[0.61669921875,0.5833333333333334,0.1640625,0.266812865497076]}; // 동네 그림에서 해가 걸린 자리 / 노을 든 가구 그림이 놓인 자리
+  const TOWER = [1363, 612, .47], HTW = [1168, 823], HILL = [2336, 1752];        // 창밖 풍경의 가운데가 창에 놓이는 자리와 배율 / 그 가운데의 그림 속 자리
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const local = location.protocol === 'file:';
 
@@ -20,15 +20,15 @@
     vec3 k=texture2D(uWin,w).rgb;float pane=box(v,uP0)*(1.-box(v,uL)*(1.-smoothstep(.17,.30,k.b)))+box(v,uP1);
     // 바닥에 앉은 빛이 방을 밝힌다: 빛이 앉은 자리에서 바깥으로 번진다
     float dw=length((v-vec2(.508,.755))*vec2(1.,.5625)),L=uLg.z*smoothstep(uLg.x,uLg.x-uLg.y,dw);if(L>0.)c=mix(c,texture2D(uSunT,v).rgb,L);
-    vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*13.);
-    c+=(c*1.25+.012)*vec3(1.,.84,.62)*l*(1.-pane)*(1.-.6*L);c*=uLit;
+    vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*30.);
+    vec3 ad=(c*2.2+.008)*vec3(1.,.78,.50)*l*(1.-pane)*(1.-.6*L);c+=(1.-exp(-ad*1.25))*(1.-c*.55);c*=uLit;
     float al=1.-pane*uOpen;gl_FragColor=vec4(c*al,al);}`;
   // 창틀의 두께: 유리 둘레의 옆면. 바깥으로 갈수록 하늘빛을 받는다
   const VS_SIDE = VS.replace('v=a.xy;', 'v=vec2((1.-a.z)/.017,0.);');
   const FS_SIDE = HEAD + 'varying vec2 v;uniform vec4 uTone;uniform float uOpen;void main(){float d=v.x;float g=.55+.35*d+.55*smoothstep(.80,.96,d)-.40*(smoothstep(.40,.44,d)-smoothstep(.50,.54,d));gl_FragColor=vec4(uTone.rgb*g,1.)*uOpen;}';
   const FS_CARD = HEAD + `varying vec2 v;uniform sampler2D uTex,uSunT;uniform vec4 uR,uSR,uLg;uniform vec3 uStar;uniform vec2 uRes;uniform float uA;
-    void main(){vec2 u=(v-uR.xy)/uR.zw;vec4 c=texture2D(uTex,u);float dw=length((v-vec2(.508,.755))*vec2(1.,.5625)),L=uLg.z*smoothstep(uLg.x,uLg.x-uLg.y,dw);if(L<1.)c=mix(texture2D(uSunT,uSR.xy+clamp(u,.004,.996)*uSR.zw),c,L);vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*13.);
-    c.rgb+=c.rgb*vec3(1.,.84,.62)*l*1.1*(1.-.6*L);gl_FragColor=c*uA;}`;
+    void main(){vec2 u=(v-uR.xy)/uR.zw;vec4 c=texture2D(uTex,u);float dw=length((v-vec2(.508,.755))*vec2(1.,.5625)),L=uLg.z*smoothstep(uLg.x,uLg.x-uLg.y,dw);if(L<1.)c=mix(texture2D(uSunT,uSR.xy+clamp(u,.004,.996)*uSR.zw),c,L);vec2 f=(gl_FragCoord.xy-uStar.xy)/uRes.y;float l=uStar.z/(1.+dot(f,f)*30.);
+    vec3 ad=c.rgb*vec3(1.,.78,.50)*l*2.1*(1.-.6*L);c.rgb+=(1.-exp(-ad*1.25))*(1.-c.rgb*.55)*c.a;gl_FragColor=c*uA;}`;
   // 동네: 가까운 지붕일수록 빨리 작아진다. 끝에서는 창밖 풍경처럼 초점이 풀린다
   const VS_HILL = HEAD + `attribute vec3 a;uniform vec4 uRect;uniform vec4 uNear;uniform float uDrop;uniform vec2 uRes;varying vec2 v;
     void main(){v=a.xy;float s=uNear.z*smoothstep(.50,1.05,a.y);float k=(1.-uNear.x*s)/(1.-uNear.y*s);vec2 h=vec2(.633,.44);
@@ -57,11 +57,11 @@
   const FS_RAY = HEAD + `uniform vec2 uL,uRes;uniform vec4 uQ0,uQ1;uniform vec2 uI;float b(vec2 p,vec4 r,float e){vec2 a=smoothstep(r.xy-e,r.xy+e,p)*(1.-smoothstep(r.zw-e,r.zw+e,p));return a.x*a.y;}
     float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(fract(sin(i*12.99)*4375.5),fract(sin((i+1.)*12.99)*4375.5),f);}
-    void main(){vec2 p=gl_FragCoord.xy,d=uL-p;float s=0.,j=h(p+uI.y),e=uRes.y*.006;for(int i=0;i<22;i++){float k=(float(i)+j)/22.*.94;vec2 q=p+d*k;s+=b(q,uQ0,e+uRes.y*.03*k)+b(q,uQ1,e+uRes.y*.03*k);}s/=22.;
+    void main(){vec2 p=gl_FragCoord.xy,d=uL-p;float s=0.,j=h(p+uI.y),e=uRes.y*.006;for(int i=0;i<22;i++){float k=(float(i)+j)/22.*.94;vec2 q=p+d*k;s+=b(q,uQ0,e+uRes.y*.085*k)+b(q,uQ1,e+uRes.y*.085*k);}s/=22.;
     float a=atan(d.x,d.y),m=.55+.45*n1(a*34.+uI.y*.22)*n1(a*13.-uI.y*.13+4.)*2.,w=length(p-vec2((uQ0.x+uQ1.z)*.5,(uQ0.y+uQ0.w)*.5))/uRes.y;
-    float o=1.-max(b(p,uQ0,e),b(p,uQ1,e))*.75;gl_FragColor=vec4(vec3(.66,.60,.96)*s*m*uI.x*exp(-w*.80)*o,0.);gl_FragColor.a=min(1.,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)));}`;
+    float o=1.-max(b(p,uQ0,e),b(p,uQ1,e))*.75;gl_FragColor=vec4(vec3(.62,.66,.92)*s*m*uI.x*exp(-w*.80)*o,0.);gl_FragColor.a=min(1.,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)));}`;
   // 별자리가 별에서부터 켜지도록 그 자리부터 걷어 낸다
-  const FS_HOLE = HEAD + 'uniform vec3 uHole;uniform vec2 uRes;void main(){float d=length(gl_FragCoord.xy-uHole.xy)/uRes.y;gl_FragColor=vec4(smoothstep(uHole.z-.26,uHole.z,d));}';
+  const FS_HOLE = HEAD + 'uniform vec3 uHole;uniform vec2 uRes;void main(){float d=length(gl_FragCoord.xy-uHole.xy)/uRes.y;gl_FragColor=vec4(smoothstep(uHole.z-.46,uHole.z,d));}';
 
   const pic = u => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => no(Error('image')); i.src = u; });
   const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -69,7 +69,7 @@
   async function create(stage, man) {
     const small = Math.min(devicePixelRatio || 1, 2) * Math.max(innerWidth, innerHeight) < 1500, sfx = small ? '-m' : '';
     if (local) { if (!root.FLY_LOCAL) await script(DIR + 'local.js'); if (!root.ROOM_LOCAL) await script('assets/local_depth.js'); }
-    const fly = n => local ? root.FLY_LOCAL[n] : DIR + n + sfx + '.webp', lay = f => local ? root.ROOM_LOCAL[f] : LAY + f;
+    const fly = n => local ? root.FLY_LOCAL[n] : DIR + n + sfx + '.webp?v=1227h', lay = f => local ? root.ROOM_LOCAL[f] : LAY + f + (/_lit/.test(f) ? '?v=1227h' : '');
     const order = man.order, jobs = { hill: fly('hill'), room: fly('room'), win: fly('win'), town: fly('town'), lit: lay(man.room.file), duskcard: fly('duskcard'), depth: lay(man.room.depth) };
     for (const k of order) { jobs['c_' + k] = lay(man.cards[k].file); if (man.cards[k].depth) jobs['d_' + k] = lay(man.cards[k].depth); }
     const names = Object.keys(jobs), im = {}; (await Promise.all(names.map(n => pic(jobs[n])))).forEach((x, i) => { im[names[i]] = x; });
@@ -153,17 +153,17 @@
       return [x + Math.sin(u * 61) * fr, y + Math.cos(u * 47 + 1) * fr, k];
     }
     // 방이 밝아지는 정도: 빛이 바닥에 가까워질수록, 앉으면 끝까지
-    const lights = u => ({ room: [mix(-.05, 1.25, ss(.62, .985, u)), .46, 1], flare: (.11 + .05 * Math.sin(u * 40)) * ss(.0, .06, u) * (1 - ss(.90, .955, u)) + .85 * ss(.925, .962, u) * (1 - ss(.965, 1, u) * .82), ray: ss(.40, .66, u) * .62 });
+    const lights = u => ({ room: [mix(-.05, .30, ss(.93, 1, u)), .30, .85], flare: (.11 + .05 * Math.sin(u * 40)) * ss(.0, .06, u) * (1 - ss(.90, .955, u)) + 1.25 * ss(.930, .966, u) * (1 - ss(.985, 1, u) * .35), ray: ss(.40, .66, u) * .62 });
     function draw(u, rect, hole = 0) {
       if (lost) return; pace(); fit(); const R = place(), p = pose(u, R, rect), X = cv.width, Y = cv.height, st = star(u, R, rect), G = lights(u), clock = performance.now() / 1000, lit = 1;
       const map = pr => { gl.useProgram(pr.p); const k = 2 / vw, l = -2 / vh; gl.uniform4f(pr.u.uMap, R.w * k, R.h * l, VP[0] / W, VP[1] / H); gl.uniform4f(pr.u.uCam, p.C[0] * k, p.C[1] * l, p.T, 0); gl.uniform2f(pr.u.uVP, p.o[0] * k - 1, p.o[1] * l + 1); };
-      const lamp = pr => { gl.uniform3f(pr.u.uStar, st[0] * dpr, Y - st[1] * dpr, (ss(.40, .52, u) * 1.9 + .9 * ss(.90, .955, u)) * (1 - .75 * ss(.955, 1, u)) * (hole > 0 ? 1 - ss(0, .9, hole) : 1)); gl.uniform2f(pr.u.uRes, X, Y); };
+      const lamp = pr => { gl.uniform3f(pr.u.uStar, st[0] * dpr, Y - st[1] * dpr, (ss(.40, .52, u) * 1.9 + .9 * ss(.90, .955, u)) * (1 - .75 * ss(.955, 1, u)) * (hole > 0 ? 1 - ss(.3, 1, hole) : 1)); gl.uniform2f(pr.u.uRes, X, Y); };
       gl.viewport(0, 0, X, Y); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
       const open = 1 - ss(.80, .97, u);
       if (open > 0) {
-        const h = P.hill; gl.useProgram(h.p); gl.uniform4f(h.u.uRect, ...p.hill); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); gl.uniform2f(h.u.uRes, vw, vh); bind(0, tex.hill, h.u.uTex); gl.uniform1f(h.u.uBlur, 0); gl.uniform1f(h.u.uA, 1); gl.uniform1f(h.u.uDrop, 0); gl.uniform4f(h.u.uNear, 0, 0, 0, 0); put(M.hill);
+        const h = P.hill; gl.useProgram(h.p); gl.uniform4f(h.u.uRect, ...p.hill); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); gl.uniform2f(h.u.uRes, vw, vh); bind(0, tex.hill, h.u.uTex); gl.uniform1f(h.u.uBlur, 0); gl.uniform1f(h.u.uA, 1); gl.uniform1f(h.u.uDrop, 0); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); put(M.hill);
         // 가까운 지붕: 물러날수록 창턱 아래로 내려간다
-        const dn = ss(.02, .56, u); if (dn < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind(0, tex.town, h.u.uTex); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); gl.uniform1f(h.u.uDrop, .40 * dn * (.35 + .65 * dn)); put(M.hill); gl.disable(gl.BLEND); }
+        const dn = 1; if (dn < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind(0, tex.town, h.u.uTex); gl.uniform4f(h.u.uNear, T0, p.T, .27, 0); gl.uniform1f(h.u.uDrop, .40 * dn * (.35 + .65 * dn)); put(M.hill); gl.disable(gl.BLEND); }
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); map(P.side); gl.uniform1f(P.side.u.uOpen, open);
         for (const s of sides) { gl.uniform4f(P.side.u.uTone, .245 * s.t, .225 * s.t, .290 * s.t, 1); gl.bindBuffer(gl.ARRAY_BUFFER, s.bf); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       }
@@ -174,7 +174,7 @@
       for (const q of cards) { const w = 1 - p.T * q.s; if (w < .02 && !man.cards[q.k].depth) continue; bind(0, tex['c_' + q.k], c.u.uTex); gl.uniform4f(c.u.uR, ...q.r); gl.uniform4f(c.u.uSR, ...SUNCARD[q.k]); gl.uniform1f(c.u.uA, ss(.03, .16, w)); put(q.m); }
       // 창으로 드는 빛줄기와 그 속의 먼지
       gl.blendFunc(gl.ONE, gl.ONE); const pane = PANE.map(q => { const a = at(p, q[0], q[1], 1), b = at(p, q[2], q[3], 1); return [a[0] * dpr, Y - b[1] * dpr, b[0] * dpr, Y - a[1] * dpr]; }), cw = (pane[0][0] + pane[1][2]) / 2, ch = (pane[0][1] + pane[0][3]) / 2, pw = pane[1][2] - pane[0][0], ph = pane[0][3] - pane[0][1];
-      if (G.ray > .004 && p.T < .9) { const y = P.ray; gl.useProgram(y.p); gl.uniform2f(y.u.uL, cw + pw * .62, ch + ph * 1.75); gl.uniform2f(y.u.uRes, X, Y); gl.uniform4f(y.u.uQ0, ...pane[0]); gl.uniform4f(y.u.uQ1, ...pane[1]); gl.uniform2f(y.u.uI, G.ray * 2.3, clock % 1000); quad(); }
+      if (G.ray > .004 && p.T < .9) { const y = P.ray; gl.useProgram(y.p); gl.uniform2f(y.u.uL, cw + pw * .62, ch + ph * 1.75); gl.uniform2f(y.u.uRes, X, Y); gl.uniform4f(y.u.uQ0, ...pane[0]); gl.uniform4f(y.u.uQ1, ...pane[1]); gl.uniform2f(y.u.uI, G.ray * 1.35, clock % 1000); quad(); }
       const d = P.dot, fadeH = hole > 0 ? 1 - ss(.25, 1, hole) : 1, big = (128 + 74 * ss(.88, .955, u)) * (vh / 800) * dpr * (hole > 0 ? 1 - .5 * ss(0, .8, hole) : 1), fl = ss(.0, .05, u); let o = 0;
       // 꼬리: 인트로와 같은 결의 고운 금빛 입자가 지나온 길에 흩어진다
       for (let i = TR; i > 0; i--) { const h = n => { const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }, a = (h(1) + clock * (.14 + .22 * h(2))) % 1, f = a * a * .88 + a * .12, q = star(Math.max(0, Math.min(u, GO[1]) - .17 * f), R, rect, u), sp = (.002 + .040 * f * h(3)) * vh, g = h(4) * 6.2832; dv[o++] = q[0] + Math.cos(g) * sp; dv[o++] = q[1] + Math.sin(g) * sp + f * f * vh * .014; dv[o++] = (3 + 9 * h(5) ** 3 + 4 * (1 - f)) * dpr * vh / 900; dv[o++] = Math.pow(1 - a, 1.25) * fl * (.62 + .38 * Math.sin(clock * (3 + 8 * h(6)) + i)) * (hole > 0 ? 1 - ss(0, .35, hole) : 1) * (1 - .8 * ss(.965, 1, u)); }
@@ -186,7 +186,7 @@
           gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, rb, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, (N + 1) * 2); } }
       gl.useProgram(d.p); gl.uniform2f(d.u.uRes, vw, vh); gl.bindBuffer(gl.ARRAY_BUFFER, dots); gl.bufferData(gl.ARRAY_BUFFER, dv, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.uniform1f(d.u.uHead, 0); if (fl > 0) gl.drawArrays(gl.POINTS, 0, TR); if (mo > .01) gl.drawArrays(gl.POINTS, TR + 1, MO); gl.uniform1f(d.u.uHead, 1); gl.drawArrays(gl.POINTS, TR, 1);
       if (G.flare > .004 && hole < 1) { const f = P.flare; gl.useProgram(f.p); gl.uniform3f(f.u.uC, st[0] * dpr, Y - st[1] * dpr, G.flare * fadeH); gl.uniform2f(f.u.uRes, X, Y); gl.uniform1f(f.u.uT, clock % 1000); quad(); }
-      if (hole > 0) { gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.SRC_ALPHA); const h = P.hole; gl.useProgram(h.p); gl.uniform3f(h.u.uHole, st[0] * dpr, Y - st[1] * dpr, hole * (1.15 * Math.max(1, vw / vh) + .3)); gl.uniform2f(h.u.uRes, X, Y); quad(); }
+      if (hole > 0) { gl.blendFuncSeparate(gl.ZERO, gl.SRC_ALPHA, gl.ZERO, gl.SRC_ALPHA); const h = P.hole; gl.useProgram(h.p); gl.uniform3f(h.u.uHole, st[0] * dpr, Y - st[1] * dpr, hole * (1.15 * Math.max(1, vw / vh) + .5)); gl.uniform2f(h.u.uRes, X, Y); quad(); }
     }
     cv.style.visibility = 'hidden'; document.getElementById('intro').append(cv);
     // 창을 지나고 별자리가 열리는 순간에 쓸 것까지 미리 한 번씩 그려 둔다

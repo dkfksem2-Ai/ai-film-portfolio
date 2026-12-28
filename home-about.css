@@ -420,3 +420,25 @@
 }
 #about .about-marquee { width: 100%; margin-block: clamp(10px,1vw,16px) 0; border-inline: 0; }
 @media (min-width:1100px) { #about .about-signature { height: auto; } }
+
+/* 엔딩 크레딧: 작품마다 쓴 AI와 프로그램. 스크롤이 곧 자막 올라가는 속도다 */
+.endroll { position: relative; z-index: 1; width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(110px,20svh,220px) max(24px,5.6vw) clamp(70px,12svh,130px); background: #0a0b10; color: #e9ecf2; text-align: center; scroll-margin-top: 0; font-family: "Pretendard Variable", Pretendard, sans-serif; }
+.endroll h2 { margin: 0 auto clamp(70px,12svh,130px); max-width: 17em; font-size: clamp(24px,2.3vw,44px); font-weight: 600; line-height: 1.42; letter-spacing: -.03em; word-break: keep-all; text-wrap: balance; color: #f6f3ec; }
+.er-w { max-width: 860px; margin: 0 auto clamp(58px,9svh,104px); }
+#about .er-w :is(h3,p) { max-width: none; } .er-w h3 { margin: 0; font-size: clamp(19px,1.35vw,26px); font-weight: 600; letter-spacing: -.02em; color: #f2dfad; }
+.er-w p { margin: 6px 0 0; font-size: clamp(14px,.95vw,17px); color: #9fa8b8; }
+.er-w dl { margin: 22px 0 0; display: grid; gap: 11px; }
+.er-w dl > div { display: flex; align-items: baseline; gap: 14px; font-size: clamp(15.5px,1.08vw,20px); line-height: 1.55; }
+.er-w dl > div::before { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; height: 0; border-bottom: 2px dotted #ffffff30; translate: 0 -.28em; }
+.er-w dt { order: 0; flex: none; color: #9fa8b8; }
+.er-w dd { order: 2; margin: 0; max-width: 74%; text-align: right; font-weight: 500; color: #f3f4f7; word-break: keep-all; } .er-w dd span { white-space: nowrap; }
+:root:not(.story-document) #about .about-footer::before { bottom: -64px; background: linear-gradient(#0a0b1000, #0a0b10d9 11svh, #0a0b10 calc(100% - 40px)); }
+.er-end { margin: clamp(80px,14svh,150px) auto 0 !important; max-width: 40em; font-size: clamp(15px,1.02vw,19px); line-height: 1.75; color: #b9c1cf; word-break: keep-all; }
+#about .endroll .about-sources { max-width: 860px; margin: 34px auto 0; text-align: left; opacity: 1; color: #9fa8b8; } #about .endroll .about-sources summary { margin-inline: auto; min-height: 32px; display: flex; align-items: center; }
+.endroll .about-sources summary::before { content: "+"; margin-right: .5em; } .endroll .about-sources[open] summary::before { content: "−"; }
+.er-go { display: inline-flex; align-items: center; gap: .4em; min-height: 36px; margin-top: 4px; font-size: clamp(14px,.95vw,17px); color: #dbe2ec; text-underline-offset: .3em; text-decoration-color: #ffffff55; } .er-go:hover { text-decoration-color: currentColor; }
+:root:not(.story-document) .er-go { opacity: 0; transition: opacity .6s; } html.in-room .er-go { opacity: 1 !important; }
+#about .endroll ~ .about-marquee { margin-top: 0; background: #0a0b10; width: 100vw; margin-left: calc(50% - 50vw); }
+@media (max-width: 640px) { .er-w dl > div { gap: 10px; } .er-w dl > div::before { flex-basis: 14px; min-width: 14px; } .er-w dd { max-width: 70%; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .er-w dl > div, .er-w h3, .er-w p { animation: er-in linear both; animation-timeline: view(); animation-range: entry 0% entry 110%; } } }
+@keyframes er-in { from { opacity: 0; } to { opacity: 1; } }

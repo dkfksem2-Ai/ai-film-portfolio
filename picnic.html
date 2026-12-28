@@ -8,7 +8,7 @@
   <meta name="description" content="1999년 도트, 2007년 3D, 2026년 실사. 영상 「반찬통의 왕복」의 세 시대를 그 시대의 그림으로 노는 약 3분짜리 게임입니다.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/games/lunch.css">
+  <link rel="stylesheet" href="assets/games/lunch.css?v=1228e">
 </head>
 <body data-era="a">
   <canvas id="stage" aria-label="반찬통의 왕복 게임 화면. 스페이스나 엔터로 다음 동작을 할 수 있고, 달리기는 좌우 방향키로 합니다." tabindex="0"></canvas>
@@ -28,7 +28,7 @@
   <main class="gate" id="gate">
     <h1 class="vh">반찬통의 왕복</h1>
     <p class="lede">엄마가 두 번 채우고, 아들이 한 번 채워 돌려줍니다.</p>
-    <button type="button" class="go" data-start="a">시작하기 <small>약 3분</small></button>
+    <button type="button" class="go start49" data-start="a"><i aria-hidden="true"></i><b>시작하기</b><small>도시락 세 개, 약 3분</small></button>
     <button type="button" class="got" id="got" hidden>누군가 보낸 쪽지 먼저 열기</button>
     <div class="more"><nav class="eras" aria-label="시대 골라 시작하기"><button type="button" data-start="a">1999 소풍</button><button type="button" data-start="b">2007 점심시간</button><button type="button" data-start="c">2026 계란말이</button></nav>
     <a class="film" href="index.html?play=memory#memory" data-exit>광고 영상 보기 <small>1분 23초</small></a></div>
@@ -51,7 +51,7 @@
       <p class="text" id="n-text"></p>
       <p class="from" id="n-from"></p>
       <div class="row"><button type="button" class="go" id="n-more">한 장 더</button><button type="button" class="plain" id="n-link" hidden>내 쪽지 링크 복사</button></div>
-      <div class="row end"><a href="index.html?play=memory#memory" data-exit>광고 영상 보기</a><button type="button" id="again">처음부터 다시</button><button type="button" data-others>다른 게임</button></div>
+      <div class="row end"><a href="index.html?play=memory#memory" data-exit class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l5-2.8z" class="f"/></svg><span><b>광고 영상 보기</b><small>1분 23초</small></span></a><button type="button" id="again" class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.4 3.4v4.4H16"/></svg><span><b>처음부터 다시</b><small>1999년 소풍 날로</small></span></button><button type="button" data-others class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 7h9.2c2.4 0 3.8 1.8 4.4 4.3l.9 4.2c.5 2.2-2.1 3.4-3.6 1.8L16 15H8l-2.300 2.300c-1.500 1.600-4.100.4-3.600-1.800l.9-4.200C3.600 8.800 5 7 7.400 7z"/><path d="M8 9.600v3.200M6.400 11.200h3.200M15.600 9.900v.01M17.600 12v.01"/></svg><span><b>다른 게임</b><small>틈GO · 비상구</small></span></button></div>
     </div>
   </section>
 
@@ -60,8 +60,8 @@
   <script src="assets/notes-memory.js"></script>
   <script src="notes-config.js"></script>
   <script src="notes-db.js"></script>
-  <script src="assets/games/kit.js?v=1227a"></script>
-  <script src="assets/games/egg-roll.js?v=1227a"></script>
-  <script src="assets/games/lunch.js?v=1227a"></script>
+  <script src="assets/games/kit.js?v=1228f"></script>
+  <script src="assets/games/egg-roll.js?v=1228d"></script>
+  <script src="assets/games/lunch.js?v=1228e"></script>
 </body>
 </html>

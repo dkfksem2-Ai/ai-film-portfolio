@@ -2358,7 +2358,7 @@ function night267(T,world){
    last=s
   }
   const level=!outAt?1:FLICKER267(performance.now()-outAt);
-  world.lobbyLevel=level;W4.lobby267=level;W4.hand267=Boolean(outAt);
+  {const n49=performance.now(),to49=/^S[012]$/.test(s)?.80:.26,k49=1-Math.exp(-Math.min(400,n49-(world.t49||0))/420);world.t49=n49;world.a49=world.a49===undefined?to49:world.a49+(to49-world.a49)*k49;world.lobbyAmb=world.a49+(1-world.a49)*level}world.lobbyLevel=level;W4.lobby267=world.lobbyAmb;W4.hand267=Boolean(outAt);
   world.exitOpen=place()
  }
 }
@@ -8959,6 +8959,314 @@ function wire293(T,world){
 const lamp265={pos:{value:[]},col:{value:[]}};
 const LAMP262=18,GREEN262=24;
 let FOG262=.013,SKY262=.85; // 첫 화면 평균 Y′를 v3 59.27 ±2에 맞춘 값
+// A single scene-depth resolve includes opaque meshes that have no fog material.
+const light41={power:{value:null},rail:{value:null},time:{value:0}};
+const railGL41=`
+ uniform sampler2D railMap41;
+ float railVisibility41(vec3 p,vec3 source,float lane){
+   float h=source.y-p.y;
+   if(h<=.01||p.y>5.26)return 1.;
+   vec2 c=(p.xz-source.xz)/h;
+   // Project the two actual rail meshes from the rear bulb centres.
+   float dh=min(c.y>.0001?(-11.37-source.z)/c.y:20.,
+                c.x>.0001?(6.17-source.x)/c.x:20.);
+   if(dh>=h-.043||max(abs(c.x),abs(c.y))>1.77)return 1.;
+   vec2 u=vec2((lane+.5)*.5,.5)+vec2(.1388889,-.2777778)*c;
+   vec2 e=(.74+min(2.,.65*(h-dh)))*vec2(1./1536.,1./768.);
+   float m=texture2D(railMap41,u+e).r+texture2D(railMap41,u-e).r+
+           texture2D(railMap41,u+vec2(e.x,-e.y)).r+texture2D(railMap41,u+vec2(-e.x,e.y)).r;
+   return 1.-.213*m;
+ }
+`;
+function bakeRails41(T,scene,r){
+ const map=new T.WebGLRenderTarget(1536,768,{depthBuffer:false,stencilBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false});
+ const rails=new T.Scene(),ink=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false,fog:false,depthTest:false,depthWrite:false});
+ scene.traverse(o=>{
+  if(!o.isMesh||!/^H221_RAIL_(back|right)$/.test(o.name))return;
+  const m=new T.Mesh(o.geometry,ink);
+  m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);rails.add(m);
+ });
+ const cam=new T.PerspectiveCamera(2*Math.atan(1.8)*180/Math.PI,1,.10,10);
+ cam.up.set(0,0,-1);
+ r.setRenderTarget(map);r.setClearColor(0,1);r.clear();
+ AIR295.rear.forEach(([x,y,z],i)=>{
+  cam.position.set(x,y,z);cam.lookAt(x,0,z);cam.updateMatrixWorld();
+  r.setViewport(i*768,0,768,768);r.render(rails,cam);
+ });
+ ink.dispose();rails.clear();light41.rail.value=map.texture;
+}
+const rays41=`
+
+ uniform vec3 eye41,bulbs41;
+ uniform float clock41;
+ uniform sampler2D dustMap41;
+ // Intersect the eye segment with the expanding support of a finite emitter.
+ // Only the density inside the support contributes, never its boundary.
+ vec3 pendantAir41(vec3 ray,float endT,vec3 src,float lane){
+   vec3 origin=eye41-src;
+   float h0=.032-origin.y,dy=-ray.y;
+   float limit=src.y+.032-(lane<1.5?3.72:0.);
+   float lo=0.,hi=endT;
+   if(abs(dy)<.00001){
+     if(h0<0.||h0>limit)return vec3(0.);
+   }else{
+     float u=-h0/dy,vv=(limit-h0)/dy;
+     lo=max(0.,min(u,vv));hi=min(hi,max(u,vv));
+   }
+   if(hi<=lo)return vec3(0.);
+   float r=.238+.49*h0,k=.49*dy;
+   float a=dot(ray.xz,ray.xz)-k*k,b=dot(origin.xz,ray.xz)-r*k,c=dot(origin.xz,origin.xz)-r*r;
+   float disc=b*b-a*c;
+   if(abs(a)<.00001){
+     if(abs(b)<.00001){if(c>=0.)return vec3(0.);}
+     else if(b>0.)hi=min(hi,-c/(2.*b));else lo=max(lo,-c/(2.*b));
+   }else if(disc>0.){
+     float root=sqrt(disc),s=(-b-root)/a,t=(-b+root)/a;
+     if(a>0.){lo=max(lo,s);hi=min(hi,t);}
+     else if(dy>0.)lo=max(lo,s);else hi=min(hi,t);
+   }else if(a>0.)return vec3(0.);
+   if(hi<=lo)return vec3(0.);
+   // Integrate in camera order. Sample more densely at the mouth for axial views.
+   float span=hi-lo,weight=0.,depth=0.;
+   vec2 drift=vec2(.018,-.027)*clock41;
+   float warp=clamp(-dy*span*.23,-.62,.62);
+   for(int i=0;i<7;i++){
+     float t=(float(i)+.5)/7.;
+     float x=lo+span*(t+warp*t*(1.-t));
+     vec3 q=origin+ray*x;
+     float h=max(0.,.032-q.y);
+     float aperture=.224+.397*h;
+     float rho2=dot(q.xz,q.xz)/(aperture*aperture);
+     float lobe=(.43*exp2(-13.*rho2)+.57*exp2(-4.15*rho2))*(1.-smoothstep(.36,1.06,rho2));
+     vec2 uv=q.xz*vec2(.79,.86)+q.y*vec2(.27,-.18)+drift;
+     float dust=texture2D(dustMap41,uv*.46).r;
+     float streak=texture2D(dustMap41,q.xz*1.15/(.55+h)+drift*.22).r;
+     float fade=smoothstep(.0,.095,h)*(1.-smoothstep(limit*.68,limit+.035,h));
+     float haze=clamp(1.+.88*(dust-.5)+1.83*(streak-.5),.42,1.68);
+     float s=lobe*fade*haze*(1.+warp*(1.-2.*t))/(1.+.66*h+.38*h*h);
+     weight+=s;depth+=s*h;
+   }
+   float h=depth/max(.00001,weight);
+   float facing=max(ray.y,0.);
+   float phase=.9+.28*facing*facing;
+   float beam=weight*(span/7.)*phase;
+   return vec3(1.,.468,.166)*vec3(1.,1.-.049*h,1.-.084*h)*beam;
+ }
+ vec3 beams41(vec3 p){
+    vec3 D=p-eye41;
+    float d=max(.0001,length(D));
+    vec3 ray=D/d;
+    vec3 air=bulbs41.x*pendantAir41(ray,d,vec3(-6.9,6.55,-11.7),0.)+
+             bulbs41.y*pendantAir41(ray,d,vec3(5.,6.30,-11.90),1.)+
+             bulbs41.z*pendantAir41(ray,d,vec3(-.25,4.65,-5.6),2.);
+    return .087*air/(1.+.92*air);
+ }
+`;
+// Three pendant fixtures share one opaque batch and one front-facing glass skin.
+function fixtures41(T,group,positions,power,world51){
+ const zero51=new T.Vector3(0,-99,0),aim51=new T.Vector3();
+ const pack=()=>({p:[],n:[],id:[],i:[]}),solid=pack(),glass=pack(),tau=2*Math.PI;
+ const vec=(x,y,z)=>new T.Vector3(x,y,z);
+ positions.forEach(([x,y,z],lamp)=>{
+  // Keep the local coordinates in the shaders even after merging by finish.
+  function put(g,kind){
+   const b=kind===9?glass:solid,start=b.p.length/3;
+   const {position:p,normal:n}=g.attributes;
+   for(let j=0;j<p.count;j++){
+    b.p.push(x+p.getX(j),y+p.getY(j),z+p.getZ(j));
+    b.n.push(n.getX(j),n.getY(j),n.getZ(j));
+    b.id.push(x,y,z,lamp*10+kind);
+   }
+   for(const j of g.index.array)b.i.push(start+j);
+   g.dispose();
+  }
+  function turn(kind,profile,sides=32){
+   put(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),sides),kind);
+  }
+  function wire(kind,fn,steps,r,sides=6){
+   const curve=new T.Curve();
+   curve.getPoint=(u,target)=>target?target.copy(fn(u)):fn(u);
+   // The supplied parameter already advances at nearly constant arc length.
+   curve.getPointAt=curve.getPoint;
+   curve.getTangentAt=(u,target)=>{
+    const tangent=fn(Math.min(1,u+.0001)).sub(fn(Math.max(0,u-.0001))).normalize();
+    return target?target.copy(tangent):tangent;
+   };
+   put(new T.TubeGeometry(curve,steps,r,sides,false),kind);
+  }
+  // Suspended canopy on the existing ceiling peg, with a flared gland.
+  const cap=7.22-y;
+  turn(2,[[0,cap-.081],[.014,cap-.081],[.019,cap-.077],[.019,cap-.063],
+   [.032,cap-.062],[.038,cap-.051],[.078,cap-.034],[.087,cap-.025],
+   [.088,cap-.018],[.092,cap-.016],[.092,cap-.010],[.084,cap-.006],
+   [.076,cap+.008],[0,cap+.008]]);
+  for(const d of [-1,1]){
+   put(new T.CylinderGeometry(.007,.007,.007,6).translate(d*.059,cap-.046,0),4);
+   const length=cap-.358,twists=Math.max(3,Math.round(length*7));
+   wire(5,t=>{
+    const bend=Math.sin(Math.PI*t)*Math.min(.079,.072*length);
+    const phase=tau*twists*t;
+    return vec(bend*Math.cos(lamp*2.1)+.0054*d*Math.cos(phase),.28+t*length,
+     bend*(.46+.24*Math.sin(tau*t+lamp))+.0054*d*Math.sin(phase));
+   },twists*9,.0061);
+  }
+  // Stamped flutes, retaining collar and porcelain socket.
+  turn(2,[[.031,.175],[.058,.179],[.059,.190],[.055,.194],[.050,.196],
+   [.050,.239],[.047,.244],[.032,.253],[.018,.255],[.018,.279],[.014,.286],[0,.286]]);
+  for(let k=0;k<10;k++){
+   const a=k*tau/10;
+   put(new T.BoxGeometry(.006,.029,.004).translate(0,.218,.050).rotateY(a),4);
+  }
+  turn(3,[[.021,.122],[.036,.122],[.042,.126],[.042,.135],[.037,.138],
+    [.037,.146],[.042,.149],[.043,.156],[.038,.161],[.039,.174],[.052,.178],[.052,.186]]);
+  // Outside and inside are distinct shells meeting a rolled toroidal hem.
+  turn(0,[[.233,.040],[.224,.061],[.201,.084],[.154,.111],[.124,.135],
+    [.108,.156],[.103,.170],[.098,.174],[.089,.175],[.086,.182],[.077,.186],[.041,.186]],64);
+  turn(1,[[.038,.171],[.082,.171],[.096,.165],[.107,.147],[.120,.130],
+    [.151,.106],[.198,.079],[.219,.058],[.229,.039]],64);
+  put(new T.TorusGeometry(.231,.0084,12,64).rotateX(Math.PI/2).translate(0,.040,0),2);
+  // Brass screw cap with a continuous helical thread.
+  turn(4,[[0,.091],[.026,.091],[.029,.095],[.028,.125],[0,.129]]);
+  wire(4,t=>vec(.028*Math.cos(t*tau*3.43),.095+.029*t,.028*Math.sin(t*tau*3.43)),88,.00245);
+  // Neck, rounded shoulder, bowl and the short evacuation dimple.
+  turn(9,[[0,-.065],[.009,-.064],[.021,-.061],[.032,-.056],[.045,-.046],
+    [.054,-.035],[.061,-.021],[.064,-.008],[.064,.006],[.061,.020],[.055,.033],
+    [.043,.047],[.033,.062],[.028,.074],[.027,.091],[.023,.095],[0,.095]],48);
+  turn(6,[[.001,.027],[.005,.028],[.005,.052],[.009,.061],[.010,.078],[.021,.092],[0,.094]],14);
+  for(const d of [-1,1]){
+   wire(6,t=>vec(d*(.003+.022*t),.055-.057*t,-d*.012*t),6,.0013);
+  }
+  // A supported tungsten loop, well clear of the glass wall.
+  wire(7,t=>vec(.05*t-.025,.0062*Math.cos(4*Math.PI*t)-.0083+.00048*Math.sin(t*tau*20),
+   -.024*t+.012+.0005*Math.cos(t*tau*20)),120,.00118);
+ });
+ const common={
+   power41:power,grain41:{value:grain6(T)},
+   torchP51:{get value(){return world51?.lamp?world51.lamp.position:zero51}},
+   torchD51:{get value(){const l=world51?.lamp;return l?aim51.copy(l.target.position).sub(l.position).normalize():aim51.set(0,0,-1)}},
+   torchI51:{get value(){const l=world51?.lamp;return l&&l.visible?l.intensity:0}}
+ };
+ const vertexShader=`
+  attribute vec4 fixture41;
+  uniform vec3 power41;
+  varying vec3 q41,n41,v41,w51;
+  varying float tag41,watts41;
+  void main(){
+   w51=position;
+   q41=position-fixture41.xyz;
+   n41=normal;
+   v41=cameraPosition-position;
+   tag41=mod(fixture41.w,10.);
+   watts41=fixture41.w<10.?power41.x:fixture41.w<20.?power41.y:power41.z;
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`;
+ const shared=`
+  varying vec3 q41,n41,v41;
+  varying float tag41,watts41;
+  uniform sampler2D grain41;
+  varying vec3 w51;
+  uniform vec3 torchP51,torchD51;
+  uniform float torchI51;
+  // 손전등이 이 자리에 주는 빛(원뿔 .745rad, 가장자리 39%, 닿는 거리 15m)과 방 안에 도는 약한 빛
+  float cone51(out vec3 l){vec3 t=torchP51-w51;float d=length(t);l=t/max(d,.001);float w=clamp(1.-pow(d/15.,4.),0.,1.);return torchI51*smoothstep(.735,.899,dot(-l,torchD51))*w*w;}
+  vec3 light51(vec3 N,vec3 V,vec3 albedo,float gloss){vec3 l;float k=cone51(l);vec3 H=normalize(l+V);float f=max(0.,dot(N,l)*.88+.12);
+   return (albedo*(f*f*.6+f*.4)*.046+gloss*.42*pow(max(0.,dot(N,H)),46.))*k*vec3(1.,.86,.66)+albedo*mix(vec3(.010,.012,.0125),vec3(.020,.024,.025),.5-.5*N.y);}
+  float lobe41(vec3 r,vec3 l,float p){return pow(max(0.,dot(r,normalize(l))),p);}
+ `;
+ const enamel=shared+`
+  void main(){
+   vec3 P=q41,N=normalize(n41),V=normalize(v41),R=reflect(-V,N);
+   vec3 L=normalize(-P);
+   float r=length(P.xz),f=max(dot(N,L),0.);
+   float facing=max(0.,dot(N,V)),edge=pow(1.-min(facing,1.),3.);
+   vec2 uv=(P.xz+P.y*vec2(.44,.76))*2.78;
+   vec3 tex=texture2D(grain41,uv).rgb;
+   vec3 grit=texture2D(grain41,uv*3.71).rgb;
+   float fold=1.-smoothstep(.001,.007,min(abs(P.y-.174),abs(P.y-.048)));
+   float stain=.55*tex.r+.23*grit.r+.22*grit.g+.06*fold;
+   float chip=smoothstep(.59,.644,stain);
+   float enamel41=1.-.46*chip;
+   float key=lobe41(R,vec3(-.63,-.32,.81),18.);
+   float shine=lobe41(R,L,27.);
+   float watts=max(watts41,0.);
+   vec3 hot=vec3(1.,.478,.157);
+   vec3 c;
+   if(tag41<.5){
+    // Dust on the upward-facing paint. Worn edges expose oxidised sheet metal.
+    float dust=smoothstep(.30,.88,N.y)*smoothstep(.39,.68,tex.r);
+    vec3 paint=mix(vec3(.003,.0075,.008),vec3(.018,.016,.012),dust);
+    vec3 rust=mix(vec3(.006,.002,.0009),vec3(.050,.014,.003),tex.g);
+    c=mix(paint,rust,chip)*(.63+.43*grit.g+.45*edge);
+    c+=vec3(.015,.014,.010)*key*enamel41;
+    c+=watts*hot*(.009+.014*edge)*(.81+.23*tex.g);
+   }else if(tag41<1.5){
+    // Warm white vitreous enamel, darkening toward the lip and the socket.
+    float occlusion=.35+.65*smoothstep(.038,.088,r);
+    float pool=(.52+.48*f)*occlusion*(1.-.48*smoothstep(.14,.234,r));
+    vec3 finish=mix(vec3(1.,.939,.804),vec3(.45,.268,.143),chip);
+    vec3 ivory=finish*(.83+.27*tex.r+.10*grit.g);
+    c=.0011*ivory+watts*hot*ivory*(.70*pool+.50*shine+.075*key);
+   }else if(tag41<2.5){
+    float lip=1.-smoothstep(.053,.080,P.y);
+    c=mix(vec3(.005,.006,.005),vec3(.027,.009,.002),chip);
+    c+=watts*hot*lip*(.015+.093*f+.36*shine+.044*edge)*enamel41;
+    c+=key*vec3(.020,.019,.014);
+    c+=watts*hot*.085*lip*exp2(-410.*abs(P.y-.036));
+   }else if(tag41<3.5){
+    c=vec3(.004)+watts*hot*(.042+.28*f+.26*shine+.031*key);
+   }else if(tag41<4.5){
+    c=vec3(.010,.005,.002)*(1.+key);
+    c+=watts*vec3(1.,.41,.089)*(.022+.11*f+.28*shine+.014*edge);
+   }else if(tag41<5.5){
+    c=vec3(.0013,.001,.0007)*(.81+.50*tex.g+.8*edge)+vec3(.003)*key;
+   }else if(tag41<6.5){
+    c=vec3(.002)+watts*hot*(.012+.059*edge+.078*shine);
+   }else{
+    c=vec3(.001)+watts*watts*vec3(12.,5.6,1.91);
+   }
+   vec3 M=dot(N,V)<0.?-N:N,A;float g=.02;
+   if(tag41<.5){float dust=smoothstep(.30,.88,N.y)*smoothstep(.39,.68,tex.r);A=mix(mix(vec3(.060,.112,.104),vec3(.23,.21,.17),dust),mix(vec3(.10,.045,.022),vec3(.25,.105,.040),tex.g),chip)*(.72+.42*grit.g);g=.055*enamel41;}
+   else if(tag41<1.5){A=mix(vec3(.66,.61,.50),vec3(.30,.18,.10),chip)*(.40+.60*smoothstep(.030,.10,r))*(.80+.26*tex.r);g=.05;}
+   else if(tag41<2.5){A=mix(vec3(.115,.108,.094),vec3(.22,.095,.040),chip);g=.05;}
+   else if(tag41<3.5){A=vec3(.52,.49,.42);g=.05;}
+   else if(tag41<4.5){A=vec3(.30,.205,.085);g=.10;}
+   else if(tag41<5.5){A=vec3(.070,.060,.050)*(.8+.5*tex.g);g=.012;}
+   else{A=vec3(.24,.23,.21);g=.05;}
+   gl_FragColor=vec4(c*(.34+.66*min(1.,watts))+light51(M,V,A,g),1.);
+  }`;
+ const bulb=shared+`
+  void main(){
+   vec3 N=normalize(n41),V=normalize(v41),R=reflect(-V,N);
+   float facing=clamp(dot(N,V),0.,1.);
+   float rim=pow(1.-facing,1.5);
+   float shoulder=smoothstep(.028,.091,q41.y);
+   float watts=max(0.,watts41);
+   // Grazing incidence increases the optical path through the smoked glass.
+   float core=pow(facing,2.6)*(1.-.81*shoulder);
+   float catchlight=lobe41(R,vec3(-.58,.48,.83),68.)+.52*lobe41(R,vec3(.92,.17,.26),96.);
+   float ring=exp2(-85.*abs(R.y-.26));
+   vec3 color=vec3(.0019,.0018,.0015)+vec3(.009,.013,.014)*catchlight;
+   color+=watts*vec3(1.,.459,.136)*(.040+1.16*core+.32*ring+.40*catchlight);
+   float band=exp2(-190.*abs(R.y-.13))*smoothstep(.48,.88,abs(R.x));
+   float window41=exp2(-90.*abs(R.x+.32))*max(0.,1.-abs(R.y-.24)*2.7);
+   color+=watts*(vec3(.32,.21,.130)*band+vec3(.49,.53,.58)*window41);
+   color*=1.-.76*smoothstep(.20,.87,rim);
+   vec3 l51;float k51=cone51(l51);float hl51=pow(max(0.,dot(N,normalize(l51+V))),160.);
+   color+=k51*vec3(1.,.86,.66)*(.012+.030*rim+.50*hl51)+vec3(.0035,.0042,.0044);
+   float opacity=mix(.24,.94,smoothstep(.016,.71,rim));
+   gl_FragColor=vec4(color,min(.98,opacity+.12*shoulder+.19*catchlight));
+  }`;
+ for(const b of [solid,glass]){
+  const g=new T.BufferGeometry(),shell=b===glass;
+  g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));
+  g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));
+  g.setAttribute('fixture41',new T.Float32BufferAttribute(b.id,4));g.setIndex(b.i);
+  const m=new T.ShaderMaterial({vertexShader,fragmentShader:shell?bulb:enamel,
+   uniforms:common,transparent:shell,depthWrite:!shell,toneMapped:false});
+  const o=new T.Mesh(g,m);o.name='lamp262_part';o.userData.noscan=true;
+  o.raycast=()=>{};group.add(o);
+ }
+}
 function film262(T,world){
  const {scene}=world,group=new T.Group();group.name='lamp262';scene.add(group);
  const px=new Uint8Array(64*64*4);
@@ -8973,17 +9281,13 @@ function film262(T,world){
   const o=new T.Sprite(m);o.name='lamp262_glow';o.position.set(x,y,z);o.scale.setScalar(size);o.raycast=()=>{};
   group.add(o);return o
  }
- const metal=new T.MeshStandardMaterial({color:0x2a211a,roughness:.8,side:T.DoubleSide});
- const bulb=new T.MeshBasicMaterial({fog:false});bulb.color.setHex(0xffa44a).multiplyScalar(5);
- const lobby=[],metals=[],balls=[],on=[];
+ const lobby=[],on=[];
+ light41.power.value=new T.Vector3(1,1,1);
  const light=(x,y,z,far,color,power)=>{
   lamp265.pos.value.push(new T.Vector4(x,y,z,far));lamp265.col.value.push(new T.Color(0));on.push(new T.Color(color).multiplyScalar(power))
  };
- for(const [x,y,z] of [[-6.9,6.55,-11.7],[5.0,6.3,-11.9]]){
-  metals.push(new T.CylinderGeometry(.012,.012,7.22-y-.1,8).translate(x,(7.22+y+.1)/2,z).toNonIndexed(),
-   new T.CylinderGeometry(.035,.15,.12,20,1,true).translate(x,y+.085,z).toNonIndexed());
-  balls.push(new T.SphereGeometry(.062,16,12).translate(x,y,z).toNonIndexed());
-  lobby.push(glow(x,y,z+.1,.95,0xff9a3c,1.5),glow(x,y,z+.1,4.6,0xff7a26,.085));
+ for(const [x,y,z] of AIR295.rear){
+  lobby.push(glow(x,y-.009,z,.47,0xffaa5b,.135));
   light(x,y-.12,z+.25,9.5,0xff9242,LAMP262)
  }
  light(-.016,2.62,-17.7,10,0x2dff8c,GREEN262);
@@ -8992,21 +9296,21 @@ function film262(T,world){
  const arcade=arcade267(T,world),AX=x=>6.386+x;
  light(AX(-.36),.92,-5.46,3.4,0x6fb2dc,2.6);light(AX(.36),.92,-5.46,3.4,0xa86cdc,2.6);
  const shine=[glow(AX(-.355),.97,-6.05,.40,0x6fb2dc,.030),glow(AX(.352),.97,-6.10,.40,0xa86cdc,.028)];
- for(const [list,mat] of [[metals,metal],[balls,bulb]]){const o=new T.Mesh(merge265(T,list),mat);o.name='lamp262_part';group.add(o)}
+ fixtures41(T,group,[...AIR295.rear,AIR295.front],light41.power,world);
  const sign=glow(-.016,2.81,-23.95,1.5,0x12ff80,.16);
  const tubes=[];scene.traverse(o=>{if(o.name==='H221_fluoro')tubes.push(o.material)});
  const sky=scene.children.filter(o=>o.isHemisphereLight||o.isDirectionalLight).map(o=>[o,o.intensity]);
- const night=night267(T,world),DARK262=.16,glare=lobby.map(o=>o.material.color.clone()),hot=bulb.color.clone();
+ const night=night267(T,world),DARK262=.16,glare=lobby.map(o=>o.material.color.clone());
  return s=>{
   night(s);
   world.zone289=s;
   if(s==="L" || s==="R")s="S2";
   const room=/^(S0|S1|S2)$/.test(s),lit=room?world.lobbyLevel:0,now=performance.now(),beat=arcade(s,now);
-  if(room)for(const [l,i] of sky)l.intensity=i*(DARK262+(SKY262-DARK262)*lit);   // 다른 방에서는 원래 값(endingAim)
+  if(room)for(const [l,i] of sky)l.intensity=i*(DARK262+(SKY262-DARK262)*(room?world.lobbyAmb:0));   // 다른 방에서는 원래 값(endingAim)
   scene.fog.density=room?.008+(FOG262-.008)*lit:.010;
   lobby.forEach((o,i)=>{o.visible=lit>.01;o.material.color.copy(glare[i]).multiplyScalar(lit)});
-  bulb.color.copy(hot).multiplyScalar(.015+.985*lit);
-  const level=[lit,lit,lit?.35+.65*lit:.35,.8,beat[0],beat[1]];
+  light41.power.value.set(lit,lit,lit);
+  const rest49=room?.50:0,keep49=lit+(1-lit)*rest49,level=[keep49,keep49,lit?.35+.65*lit:Math.max(.35,rest49),.8,beat[0],beat[1]];
   lamp265.col.value.forEach((c,i)=>room&&on[i]?c.copy(on[i]).multiplyScalar(level[i]):c.setScalar(0));
   shine.forEach((o,i)=>{o.visible=room;o.material.opacity=beat[i]});
   for(const m of tubes)m.emissiveIntensity=.5*lit;
@@ -10023,8 +10327,8 @@ at.corridor={color:new T.Color(0xffe2b0),intensity:CORRIDOR265,distance:3.5,posi
 
   if(!ending&&s!=='REAL'&&roomLevel237>0){
    const lobby237=AIR295.sky[0]+
-    (AIR295.sky[1]-AIR295.sky[0])*world.lobbyLevel;
-   const legacy237=.16+(SKY262-.16)*world.lobbyLevel;
+    (AIR295.sky[1]-AIR295.sky[0])*world.lobbyAmb;
+   const legacy237=.16+(SKY262-.16)*world.lobbyAmb;
    const factor237=lobby237+
     (legacy237-lobby237)*roomLevel237;
    for(let i=0;i<sky236.length;i++)
@@ -10042,7 +10346,7 @@ at.corridor={color:new T.Color(0xffe2b0),intensity:CORRIDOR265,distance:3.5,posi
    );
    for(let i=0;i<sky236.length;i++){
     const light=sky236[i];
-    const target=light.isHemisphereLight?.035+DUSK265*world.dusk265:0;
+    const target=light.isHemisphereLight?.46+DUSK265*world.dusk265:0;
     light.intensity=T.MathUtils.lerp(previousSky236[i],target,mix236)
    }
    for(const c of lamp265.col.value)c.multiplyScalar(1-mix236);
@@ -10108,7 +10412,7 @@ at.corridor={color:new T.Color(0xffe2b0),intensity:CORRIDOR265,distance:3.5,posi
   if(offAt)world.dusk265=flicker(performance.now()-offAt);
   const lit=ending&&world.dusk265>0;
   const p=lit?at.corridor:at[visual236]||at.hall;
-  const hallPower236=at.hall.intensity*(.15+.85*world.lobbyLevel);
+  const hallPower236=at.hall.intensity*(.15+.85*world.lobbyAmb);
   if(ending){
    roam.color.copy(at.OPEN.color).lerp(p.color,mix236);
    roam.position.copy(at.OPEN.position).lerp(p.position,mix236);
@@ -10136,7 +10440,7 @@ at.corridor={color:new T.Color(0xffe2b0),intensity:CORRIDOR265,distance:3.5,posi
    source.visible=open>.02;
    glowing.intensity=AIR295.doorPower*open;
    if(!ending){
-    const hall237=.15+.85*world.lobbyLevel;
+    const hall237=.15+.85*world.lobbyAmb;
     roam.intensity*=hall237+
      (1-hall237)*Math.min(1.5,roomLevel237)
    }
@@ -11134,7 +11438,7 @@ function passage237(T,world,tex){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.19,.14),wear*.31);
      `}
     }
-   `)
+   `).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(.050,.053,.052);')
   };
   return m
  }
@@ -11352,9 +11656,23 @@ function passage237(T,world,tex){
  box(solid,20.35,1.55,-15.81,.10,3.1,4.18,0x746d5c);
  box(solid,6.4605,1.55,-14.49,1.761,3.1,.12,0x79705f);
  box(solid,7.291,1.55,-14.135,.10,3.1,.83,0x79705f);
- box(solid,12.8205,1.55,-13.785,10.959,3.1,.13,0xa19a81);
- box(solid,20.25,1.55,-13.785,.10,3.1,.13,0xa19a81);
- box(solid,19.25,2.875,-13.785,1.9,.45,.13,0x827761);
+ // North return: rough opening 60 mm either side, 72 mm over the head.
+ // Omit contact faces entirely. Each exposed reveal belongs to the joinery.
+ const reveal41={a:18.30,b:20.20,h:2.65,side:.060,head:.072,back:-13.850,front:N+.135};
+ function board41(list,x0,x1,y0,y1,z0,z1,color,omit=[]){
+  const geo=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);
+  const corners=geo.index.array,idx=[];
+  for(const g of geo.groups)if(!omit.includes(g.materialIndex))
+   for(let i=g.start;i<g.start+g.count;i++)idx.push(corners[i]);
+  geo.setIndex(idx);
+  put(list,geo.translate((x0+x1)*.5,(y0+y1)*.5,(z0+z1)*.5),color);
+ }
+ {
+  const {a,b,h,side,head,back}=reveal41;
+  board41(solid,7.341,a-side,0,3.1,back,-13.72,0xa19a81,[0]);
+  board41(solid,b+side,20.30,0,3.1,back,-13.72,0xa19a81,[1]);
+  board41(solid,a-side,b+side,h+head,3.1,back,-13.72,0x827761,[0,1,3]);
+ }
  box(solid,6.4105,3.145,-16.165,1.661,.09,3.47,0x777162);
  box(solid,13.7705,3.145,-15.81,13.059,.09,4.18,0x777162);
  box(solid,5.63,1.55,-17.10,.10,3.1,1.60,0x736955);
@@ -11740,34 +12058,38 @@ function passage237(T,world,tex){
   };
   return m
  }
- function jamb(a,b,z){
+ function jamb(z){
+  const {a,b,h,side,head,back,front}=reveal41;
+  // A continuous head and two uprights below it. The stops terminate at
+  // the header rather than passing through a second board at the corners.
   for(const [x,d] of [[a,-1],[b,1]]){
-   box(wood,x+d*.05,1.325,z-.069,.10,2.65,.423,0xbb8528);
-   box(wood,x+d*.071,1.34,z+.157,.142,2.68,.044,0xd29d36);
-   box(wood,x+d*.016,1.32,z+.099,.030,2.64,.041,0x755020);
-   const face=d<0?.157:.105;
-   box(wood,x+d*(face*.5-.010),1.339,z-.295,face,2.678,.048,0xb88634);
-   box(iron,x+d*.069,.165,z+.184,.127,.33,.012,0x756b51);
-   for(const y of [.38,1.32,2.30]){
-    box(iron,x+d*.034,y,z+.125,.044,.119,.009,0x604e32);
-    for(const dy of [-.038,.038])
-     rod(iron,[x+d*.034,y+dy,z+.13],
-      [x+d*.034,y+dy,z+.141],.006,0x25241f,6,false)
+   function post(lo,hi,H,z0,z1,c,omit){
+    const start=x+d*lo,end=x+d*hi;
+    board41(wood,Math.min(start,end),Math.max(start,end),0,H,z0,z1,c,omit);
    }
+   post(0,side,h,back,front,0xbb8528,[2,3,4,5]);
+   post(-.006,.142,h-.006,front,z+.179,0xd29d36,[2,3]);
+   post(-.010,d<0?.147:.095,h-.010,z-.319,back,0xb88634,[2,3,4]);
+   box(iron,x+d*.069,.165,z+.184,.127,.33,.012,0x756b51);
    for(const y of [.05,.28,2.60])
-    rod(iron,[x+d*.073,y,z+.18],
-     [x+d*.073,y,z+.197],.009,steel,6,false);
-   box(wood,x+d*.073,2.66,z+.18,.143,.018,.006,0x6c4b20)
+    rod(iron,[x+d*.073,y,z+.178],[x+d*.073,y,z+.197],.009,steel,6,false);
   }
-  const cx=(a+b)/2;
-  box(wood,cx,2.705,z-.080,b-a+.20,.11,.445,0xba8027);
-  box(wood,cx,2.719,z+.157,b-a+.284,.138,.044,0xd39a31);
-  box(wood,cx-.026,2.704,z-.30,b-a+.248,.111,.044,0xb78530);
+  board41(wood,a-side,b+side,h,h+head,back,front,0xba8027,[4,5]);
+  board41(wood,a-.142,b+.142,h-.006,2.788,front,z+.179,0xd39a31);
+  board41(wood,a-.147,b+.095,h-.010,2.76,z-.319,back,0xb78530,[4]);
+  // Return the ten-millimetre stop over the edge, without a hidden face
+  // on the mating concrete. The rest of the back casing abuts solid wall.
+  for(const x of [a,b]){
+   const x0=x===a?x:x-.010;
+   board41(wood,x0,x0+.010,0,h-.010,back-.003,back,0xb88634,[0,1,2,3,5]);
+  }
+  board41(wood,a,b,h-.010,h,back-.003,back,0xb78530,[0,1,2,3,5]);
+  const cx=(a+b)*.5;
   box(iron,cx,.007,z,b-a-.024,.014,.33,0x332d24);
   for(const dz of [-.102,-.064,.064,.102])
-   box(iron,cx,.016,z+dz,b-a-.04,.004,.009,0x3e392e)
+   box(iron,cx,.016,z+dz,b-a-.04,.004,.009,0x3e392e);
  }
- jamb(18.30,20.20,N);
+ jamb(N);
 
  function exitSign(x,y,z,yaw){
   const side=Math.abs(yaw)>.5;
@@ -11784,6 +12106,9 @@ function passage237(T,world,tex){
 
  add('JUNGLE_319_pads',pads,worn(material(.56),'pad'));
  add('PROP_319_metal',iron,worn(material(.72,.28),'iron'));
+ {const o=world.scene.getObjectByName('PROP_319_metal'),p=o?.geometry.attributes.position,c=o?.geometry.attributes.color;if(c){for(let i=0;i<c.count;i++){if(p.getY(i)<2.5)continue;const r=c.getX(i),g=c.getY(i),b=c.getZ(i),m=Math.max(r,g,b);if(m<.17&&!(g>r*1.12)){const k=Math.min(2.3,.205/Math.max(m,.02));c.setXYZ(i,r*k,g*k,b*k)}}c.needsUpdate=true}
+  // 등 불빛이 천장에 되비친 약한 빛: 빛을 등진 쪽도 새까맣게 죽지 않는다
+  const m=o?.material;if(m){const old=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'/lift51';m.onBeforeCompile=(s,r)=>{old.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.98,.86)*.34*smoothstep(2.45,2.75,worn319.y);')};m.needsUpdate=true}}
  add('PROP_319_door',wood,paintedReveal12(material(.74)));
 
  const glow=new T.MeshBasicMaterial({
@@ -12557,23 +12882,12 @@ const AIR295={
  wall:[.46,.40,.34],
  rear:[[-6.9,6.55,-11.7],[5.0,6.3,-11.9]],
  front:[-.25,4.65,-5.6],
- wireTop:7.22,
- wireRadius:.012,
- shade:[.0525,.225,.18,.085],
- bulbRadius:.062,
- bulbColor:0xffa44a,
- bulbPower:5,
- metalColor:0x2a211a,
- haloColor:0xff9a3c,
- haloSize:1.08,
- haloPower:1.32,
- lampColor:0xffa65d,
- rearPower:23,
- frontPower:24,
+ haloColor:0xffaa5b,haloSize:.47,haloPower:.135,
+ lampColor:0xffaa5b,
+ rearPower:24.4,
+ frontPower:25.6,
  frontRange:11.5,
- cone:[.10,.74],
- pool:[.63,.95,.48],
- wrap:.34,
+ cone:[.29,.79],
  pulse:[.03,.76,1.17],
  arcade:[1.75,1.9],
  arcadeRange:4.65,
@@ -12587,13 +12901,7 @@ const AIR295={
   height:1.18,
   noise:.19,
   scale:.67,
-  drift:[.031,-.019],
-  beamColor:[1,.48,.19],
-  beamPower:[.039,.039,.030],
-  beamRadius:.115,
-  beamSlope:.30,
-  beamFalloff:.095,
-  beamMax:.13
+  drift:[.031,-.019]
  },
  dust:{
   count:420,
@@ -12819,7 +13127,7 @@ function air295(T,world,lamp,pack265,wrap){
  );
  const uniforms={
   airOn295:U(0),
-  airTime295:U(0),
+  airTime295:U(0),railMap41:light41.rail,
   airPower295:U(new T.Vector3()),
   airAtlas295:U(null),
   airShadow295:U(shadowMatrix),
@@ -12871,58 +13179,21 @@ function air295(T,world,lamp,pack265,wrap){
     u.y
    );
   }
-  float beamAir295(vec3 eye,vec3 dir,float dist,vec3 lampPos){
-   vec3 a=eye-lampPos;
-   float k=${f(F.beamSlope)};
-   float r0=${f(F.beamRadius)};
-   float h0=-a.y;
-   float dh=-dir.y;
-   float radius0=r0+k*h0;
-   float dr=k*dh;
-   float qa=dot(dir.xz,dir.xz)-dr*dr;
-   float qb=dot(a.xz,dir.xz)-radius0*dr;
-   float qc=dot(a.xz,a.xz)-radius0*radius0;
-   float lo=0.,hi=dist;
-   float beamHeight=lampPos.y-(lampPos.z<-11.37?3.72:0.);
-   if(abs(dh)<.00001){
-    if(h0<=0.||h0>=beamHeight)return 0.;
-   }else{
-    float t0=-h0/dh,t1=(beamHeight-h0)/dh;
-    lo=max(lo,min(t0,t1));
-    hi=min(hi,max(t0,t1));
-   }
-   if(hi<=lo)return 0.;
-   float disc=qb*qb-qa*qc;
-   if(abs(qa)<.00001){
-    if(abs(qb)<.00001){
-     if(qc>=0.)return 0.;
-    }else{
-     float t=-qc/(2.*qb);
-     if(qb>0.)hi=min(hi,t);
-     else lo=max(lo,t);
-    }
-   }else if(disc>0.){
-    float root=sqrt(disc);
-    float t0=(-qb-root)/qa,t1=(-qb+root)/qa;
-    float ta=min(t0,t1),tb=max(t0,t1);
-    if(qa>0.){
-     lo=max(lo,ta);
-     hi=min(hi,tb);
-    }else{
-     if(dh>0.)lo=max(lo,tb);
-     else hi=min(hi,ta);
-    }
-   }else if(qa>0.)return 0.;
-   if(hi<=lo)return 0.;
-   float mid=.5*(lo+hi);
-   float h=max(0.,h0+dh*mid);
-   vec2 p=a.xz+dir.xz*mid;
-   float radius=r0+k*h;
-   float core=max(0.,1.-dot(p,p)/(radius*radius));
-   float fade=smoothstep(0.,.20,h);
-   return (hi-lo)*core*core*fade/
-          (1.+${f(F.beamFalloff)}*h*h);
-  }
+  ${railGL41}
+ // Broad reflector shoulder, central hot spot and weak spill beyond the lip.
+ // RGB here is linear. The three tungsten sources share a 2700 K approximation.
+ float profile41(float mu){
+   float cut=smoothstep(.355,.655,mu);
+   float shoulder=smoothstep(.10,.8,mu);
+   float core=pow(max(0.,mu),13.);
+   return .061*smoothstep(-.19,.43,mu)+cut*(.36+.48*shoulder+.65*core);
+ }
+ vec3 warm41(float d2){
+   return vec3(1.,1.,1.)-vec3(0.,.215,.39)*smoothstep(1.,50.,d2);
+ }
+ float return41(float mu,float normalY,float d2){
+   return .063*smoothstep(.0,.62,-mu)*max(-normalY,0.)*d2/(d2+1.3);
+ }
   vec3 applyFogAir295(vec3 rgb,vec3 p){
    vec3 ray=p-cameraPosition;
    float dist=max(length(ray),.0001);
@@ -12942,22 +13213,7 @@ function air295(T,world,lamp,pack265,wrap){
     (1.+${f(F.ground)}*vertical)*
     (1.+${f(F.noise)}*(2.*noise-1.));
    float trans=exp(-density*dist);
-   float beam=0.;
-   if(airPower295.x+airPower295.y+airPower295.z>.001){
-    beam+=${f(F.beamPower[0])}*airPower295.x*beamAir295(
-     cameraPosition,dir,dist,${v3(C.rear[0])}
-    );
-    beam+=${f(F.beamPower[1])}*airPower295.y*beamAir295(
-     cameraPosition,dir,dist,${v3(C.rear[1])}
-    );
-    beam+=${f(F.beamPower[2])}*airPower295.z*beamAir295(
-     cameraPosition,dir,dist,${v3(C.front)}
-    );
-   }
-   beam=${f(F.beamMax)}*
-    (1.-exp(-beam*${f(1/F.beamMax)}));
-   return mix(airFog295,rgb,trans)+
-    ${v3(F.beamColor)}*beam*(.72+.28*noise);
+   return mix(airFog295,rgb,trans);
   }
  `;
  const surfaceDecl=`
@@ -13030,35 +13286,27 @@ function air295(T,world,lamp,pack265,wrap){
  const lampCode=`
   if(airOn295>.5){
    if(i==0){
-    vec2 cosDown=y.xy*inversesqrt(r2.xy);
-    vec2 cone=smoothstep(
-     vec2(${f(C.cone[0])}),vec2(${f(C.cone[1])}),cosDown
-    );
-    vec2 diffuse=max(
-     (x.xy*n.x+y.xy*n.y+z.xy*n.z)*inversesqrt(r2.xy)
-      +vec2(${f(C.wrap)}),vec2(0.)
-    )/${f(1+C.wrap)};
-    a.xy=w.xy*w.xy/r2.xy*diffuse*cone;
-    a.xy*=vec2(
-     deckLight295(wl265,${v3(C.rear[0])}),
-     deckLight295(wl265,${v3(C.rear[1])})
-    );
+     vec2 inv41=inversesqrt(r2.xy),mu=y.xy*inv41;
+     vec2 f=max((x.xy*n.x+y.xy*n.y+z.xy*n.z)*inv41+.32,vec2(0.))/1.32;
+     vec2 pool=f*vec2(profile41(mu.x),profile41(mu.y));
+     pool*=vec2(deckLight295(wl265,${v3(C.rear[0])}),deckLight295(wl265,${v3(C.rear[1])}));
+     if(pool.x>.0001)pool.x*=railVisibility41(wl265,${v3(C.rear[0])},0.);
+     if(pool.y>.0001)pool.y*=railVisibility41(wl265,${v3(C.rear[1])},1.);
+     pool+=vec2(return41(mu.x,n.y,r2.x),return41(mu.y,n.y,r2.y));
+     vec2 light=w.xy*w.xy*pool/r2.xy;
+     sum265+=light.x*vec3(lr265[i].x,lg265[i].x,lb265[i].x)*warm41(r2.x);
+     sum265+=light.y*vec3(lr265[i].y,lg265[i].y,lb265[i].y)*warm41(r2.y);
+     a.xy=vec2(0.);
    }
    if(i==1&&airPower295.z>.001){
-    float cosDown=y.z*inversesqrt(r2.z);
-    float cone=smoothstep(
-     ${f(C.cone[0])},${f(C.cone[1])},cosDown
-    );
-    float pool=smoothstep(
-     ${f(C.pool[0])},${f(C.pool[1])},cosDown
-    )*max(n.y,0.);
-    float diffuse=max(
-     (x.z*n.x+y.z*n.y+z.z*n.z)*inversesqrt(r2.z)
-      +${f(C.wrap)},0.
-    )/${f(1+C.wrap)};
-    a.z=w.z*w.z/r2.z*diffuse*cone*
-     (1.+${f(C.pool[2])}*pool);
-    if(a.z>.000001)a.z*=visibilityAir295(wl265,n);
+     float inv41=inversesqrt(r2.z);
+     float mu=y.z*inv41;
+     float diff=max((x.z*n.x+y.z*n.y+z.z*n.z)*inv41+.32,0.)/1.32;
+     float irradiance=diff*profile41(mu);
+     if(irradiance>.00001)irradiance*=visibilityAir295(wl265,n);
+     float e41=w.z*w.z*(irradiance+return41(mu,n.y,r2.z))/r2.z;
+     sum265+=e41*vec3(lr265[i].z,lg265[i].z,lb265[i].z)*warm41(r2.z);
+     a.z=0.;
    }
   }
  `;
@@ -13369,6 +13617,7 @@ function air295(T,world,lamp,pack265,wrap){
    renderer.shadowMap.enabled=false;
    renderer.autoClear=false;
    renderer.setScissorTest(false);
+   if(!groundOnly)bakeRails41(T,scene,renderer);
    for(let pass=0;pass<(groundOnly?1:2);pass++){
     const shadow=pass===1;
     // Retain vertical ambient occlusion, avoid a second conflicting key.
@@ -13454,27 +13703,7 @@ function air295(T,world,lamp,pack265,wrap){
   const root=new T.Group();
   root.name='AIR295_front';
   root.visible=false;
-  const parts=[
-   new T.CylinderGeometry(
-    C.wireRadius,C.wireRadius,C.wireTop-fy-.1,8
-   ).translate(fx,(C.wireTop+fy+.1)/2,fz).toNonIndexed(),
-   new T.CylinderGeometry(
-    C.shade[0],C.shade[1],C.shade[2],20,1,true
-   ).translate(fx,fy+C.shade[3],fz).toNonIndexed()
-  ];
-  const metal=new T.MeshStandardMaterial({
-   color:C.metalColor,roughness:.8,side:T.DoubleSide
-  });
-  const shell=new T.Mesh(merge265(T,parts),metal);
-  shell.name='AIR295_metal';
-  const bulbMat=new T.MeshBasicMaterial({
-   color:C.bulbColor,fog:false
-  });
-  const bulb=new T.Mesh(
-   new T.SphereGeometry(C.bulbRadius,16,12),bulbMat
-  );
-  bulb.position.copy(front);
-  bulb.name='AIR295_bulb';
+  // The front fixture shares the two lamp262_part batches.
   const original=scene.getObjectByName('lamp262_glow');
   const glow=new T.Sprite(new T.SpriteMaterial({
    map:original.material.map,
@@ -13484,22 +13713,15 @@ function air295(T,world,lamp,pack265,wrap){
    transparent:true,
    fog:false
   }));
-  glow.position.set(fx,fy,fz+.1);
+  glow.position.set(fx,fy-.009,fz);
   glow.scale.setScalar(C.haloSize);
   glow.name='AIR295_glow';
-  for(const o of [shell,bulb,glow]){
-   o.raycast=()=>{};
-   o.userData.noscan=true;
-   root.add(o);
-  }
-  scene.add(root);
-  const hot=new T.Color(C.bulbColor);
+  glow.raycast=()=>{};glow.userData.noscan=true;
+  root.add(glow);scene.add(root);
   const halo=new T.Color(C.haloColor);
   return (active,power)=>{
    root.visible=active;
-   bulbMat.color.copy(hot).multiplyScalar(
-    C.bulbPower*(.015+.985*power)
-   );
+   light41.power.value.z=active?power:0;
    glow.visible=power>.001;
    glow.material.color.copy(halo).multiplyScalar(C.haloPower*power);
   };
@@ -13649,8 +13871,8 @@ function air295(T,world,lamp,pack265,wrap){
   const frontLevel=level*pulse;
   uniforms.airOn295.value=Number(active);
   uniforms.airTime295.value=t;
-  const inBeam=Math.min(1,Math.max(0,(Math.hypot(camera.position.x-fx,camera.position.z-fz)-.6)/2.4));
-  uniforms.airPower295.value.set(level,level,frontLevel*(.10+.90*inBeam*inBeam*(3-2*inBeam)));
+  uniforms.airPower295.value.set(level,level,frontLevel);
+  light41.time.value=t;
   if(oldShade)oldShade.visible=active?false:oldShadeVisible;
 
   if(active){
@@ -16062,11 +16284,13 @@ function effects() {
     depthTest:false,depthWrite:false,
     uniforms:{src:{value:target.texture},s0Power:{value:1},
       scene40:{value:target.depthTexture},source40:{value:null},
+      bulbs41:light41.power,clock41:light41.time,eye41:{value:camera.position},dustMap41:{value:grain6(T)},
       toWorld40:{value:new T.Matrix4()},toLamp40:{value:lamp.shadow.matrix},
       torch40:{value:lamp.position},gate40:{value:new T.Vector4()},iron40:{value:V()},lit40:{value:0}},
     vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`uniform sampler2D src;uniform float s0Power;varying vec2 v;
       #include <packing>
+      ${rays41}
       uniform highp sampler2D scene40,source40;
       uniform mat4 toWorld40,toLamp40;
       uniform vec3 torch40;
@@ -16121,7 +16345,9 @@ function effects() {
         if(iron40.z>.5){
           float z40=texture2D(scene40,v).r;
           vec4 pw40=toWorld40*vec4(2.*vec3(v,z40)-1.,1.);
-          gl_FragColor.rgb*=gateLight40(pw40.xyz/pw40.w);
+          vec3 sceneP41=pw40.xyz/pw40.w;
+          gl_FragColor.rgb*=gateLight40(sceneP41);
+          if(bulbs41.z>.001)gl_FragColor.rgb+=beams41(sceneP41);
         }
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -16353,7 +16579,7 @@ function updateLight(dt) {
     lightMix236(a236.gain,targetGain236,dt,.105);
   const gain=Math.min(a236.gain,targetGain236*1.12);
 
-  const targetPower236=state==="E"?5.6:state==="OPEN"?7.2:state==="R"?5.45:state==="L"?7.15:state==="S1"?20.4:state==="S2"?13.8:10.2;
+  const targetPower236=state==="E"?11.5:state==="OPEN"?10:state==="R"?6.6:state==="L"?7.15:state==="S1"?20.4:state==="S2"?13.8:10.2;
   const targetFog236=state==="E"?.08:state==="OPEN"?.22:
     (state==="L"||state==="R")?.22:.21;
   const targetMask236=state==="L"?1:0;
@@ -16422,7 +16648,7 @@ function draw() {
   sampleFinal();
   renderer.setRenderTarget(null);
   renderer.clear();
-  if (post.material.uniforms.s0Power) post.material.uniforms.s0Power.value = state==="S0" || state==="S1" ? 1+(W4.config.s0Power-1)*(W4.lobby267 ?? Number(state==="S0")) : 1;
+  if (post.material.uniforms.s0Power) post.material.uniforms.s0Power.value = state!=="REAL" ? 1+(W4.config.s0Power-1)*(W4.lobby267 ?? Number(state==="S0")) : 1;
   const gu40=post.material.uniforms;
   if(gu40.iron40){
     const g=data.gate,active=/^S[012]$/.test(state)&&sideIron40;
@@ -16576,6 +16802,7 @@ async function openWorld() {
   }
   const sliceH6=W4.nextSlice=()=>{
     const wait=()=>new Promise(done=>{
+      if(el("load").hidden&&W4.hold49?.()){setTimeout(()=>wait().then(done),160);return;}
       if(el("load").hidden&&(document.hidden||!document.hasFocus())){
         W4.resumeWork4=done;return;
       }
@@ -18084,7 +18311,7 @@ async function main() {
         rightReady236 = prints && bake;
         if(!W4.software&&rightReady236&&!galleryPrimedH6){
           galleryPrimedH6=true;
-          void world.primeViewH6("R").catch(e=>console.warn("gallery warm",e));
+          W4.prime49=world.primeViewH6("R").catch(e=>console.warn("gallery warm",e));
         }
         return rightReady236;
       });
@@ -18313,7 +18540,7 @@ async function main() {
     if (!transfer) return;
     const real = transfer.dest === "REAL";
     // 현실: 출구로 전진 → 원형 전환과 헤드셋 벗기. 나머지 이동은 0.9초.
-    const total = real ? 3500 : 900, cut = real ? 1150/3500 : .5;
+    const total = real ? 5600 : 900, cut = real ? 1150/5600 : .5;
     let t = reduced.matches ? 1 : clamp((now-transfer.start)/total, 0, 1);
     const cover = el(real ? "real-white" : "fade");
     if (t < cut) {
@@ -18330,7 +18557,7 @@ async function main() {
       setPose(transfer.dest);
       if (real) {
         document.body.dataset.realStep = "hologram";
-        walkSignal6('white','full',{ms:reduced.matches?0:2350});
+        walkSignal6('white','full',{ms:reduced.matches?0:4450});
         endingAim.normalPost.uniforms.realAmount.value = 0;
       }
       enter(transfer.dest);
@@ -18346,7 +18573,9 @@ async function main() {
     }
     const reveal = real ? clamp((t-cut)/(1-cut), 0, 1) : smooth((t-cut)/(1-cut));
     if (real) {
-      cover.style.opacity = "0";
+      // 현실: 가득 찬 흰빛이 3.2초에 걸쳐 천천히 걷힌다 (12/27)
+      const veil=clamp((reveal-.05)/.72,0,1);
+      cover.style.opacity = String(Math.pow(1-smooth(veil),1.25));
       endingAim.normalPost.uniforms.realAmount.value = Math.min(1,reveal/.47);
       endingAim.removeVisor(reveal);
     } else {
@@ -18924,8 +19153,10 @@ async function main() {
   if(!W4.software)await prepareNight();
   // 그래픽카드 없는 환경은 재 보지 않고 처음부터 가장 가벼운 단계로 연다.
   if(W4.software)W4.lowest4();
+  try{W4.pulse('첫 장면')}catch{}
   last=performance.now();
   frame(last);
+  try{W4.pulse('첫 장면')}catch{}
   if(!W4.software){
     window.HudView?.primeCopy?.();
     const gl=world.renderer.getContext(), fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -18939,6 +19170,7 @@ async function main() {
     look(y,p){yaw=y;pitch=p;camera.rotation.set(pitch,yaw,roll,"YXZ")},ui,
     pushed:()=>keys.size>0||touchKeys.size>0,locked:()=>document.pointerLockElement===canvas,dialog:dialogsOpen,
     toReal:()=>jump("REAL"),signal:walkSignal6,screenX:p=>screenX6(p,camera)};
+  if(!W4.software&&!matchMedia("(max-width:760px), (pointer:coarse)").matches){W4.meter("방마다 불 켜는 중",97);const rooms=(async()=>{await prepareFilter().catch(e=>console.warn("filter warm",e));await prepareBake236("L");await prepareRight236();await W4.prime49;await prepareBake236("E")})().catch(e=>console.warn("rooms49",e));const beat49=setInterval(()=>{try{W4.pulse("방마다 불 켜는 중")}catch{}},1500);await Promise.race([rooms,new Promise(r=>setTimeout(r,16000))]);clearInterval(beat49)}
   const mount36=()=>W4.scare36?.(host36).then(m=>{
     scare36=m;m.enter(state);
   }).catch(e=>console.warn("scare36",e));

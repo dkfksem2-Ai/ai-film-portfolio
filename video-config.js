@@ -114,6 +114,7 @@ window.PORTFOLIO_VIDEO_URLS = {
     let nativeEvents = null;
     let errorText = "";
     let loadTimer = 0;
+    let outside = "";
 
     function clock(sec) {
       const s = Math.floor(sec);
@@ -188,7 +189,8 @@ window.PORTFOLIO_VIDEO_URLS = {
 
       if (mode === "youtube" || (mode === "native" && screening)) {
         host.style.display = "block";
-        showCover(text, false);
+        if (outside) showCover("유튜브에서 보기 ↗");
+        else showCover(text, false);
       }
 
       emit("error");
@@ -275,6 +277,7 @@ window.PORTFOLIO_VIDEO_URLS = {
 
     function connect(source) {
       release();
+      outside = "";
 
       const token = serial;
       const id = typeof source?.youtube === "string"
@@ -347,6 +350,12 @@ window.PORTFOLIO_VIDEO_URLS = {
       }
 
       mode = "youtube";
+      outside = "https://www.youtube.com/watch?v=" + id;
+      if (location.protocol === "file:") {
+        errorText = "유튜브에서 봅니다";
+        showCover("유튜브에서 보기 ↗");
+        return true;
+      }
       showCover("영상을 불러오는 중입니다", false);
 
       const mount = document.createElement("div");
@@ -555,6 +564,11 @@ window.PORTFOLIO_VIDEO_URLS = {
     };
 
     cover.addEventListener("click", () => {
+      if (errorText && outside) {
+        const t = Math.floor(target || 0);
+        window.open(outside + (t > 0 ? "&t=" + t + "s" : ""), "_blank", "noopener");
+        return;
+      }
       media.play().catch(() => {});
     });
 

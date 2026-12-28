@@ -28,3 +28,13 @@ html.n-go .hero-who { animation: n-up .9s .65s cubic-bezier(.2, .7, .2, 1) both;
 }
 @media (prefers-reduced-motion: reduce) { html.n-go :is(.n-con, .n-title span, .hero-who) { animation: none; } }
 .portfolio-home .hx:not(.is-playing) .hx-id { z-index: 11; }
+/* 빛이 날아와 별의 자리에 앉기 전까지는 제목 · 노란 선 · 별자리를 비워 둔다 (2026-12-28) */
+html.n-wait :is(.n-title, .hero-who, .hx-cue, .ray, .n-con, .n-con-live) { opacity: 0 !important; animation: none !important; }
+.n-comet { position: absolute; left: 0; top: 0; z-index: 5; width: 640px; height: 640px; opacity: 0; pointer-events: none; mix-blend-mode: screen; will-change: transform, opacity; }
+html.n-go .ray-l { animation: ray-in 1.5s .15s cubic-bezier(.3, .1, .2, 1) backwards; }
+html.n-go .ray-d { animation: ray-dot .5s 1.3s backwards; }
+html.n-go .hx-cue { animation: n-fade 1s 1.1s backwards; }
+@keyframes ray-in { from { clip-path: inset(0 -40px 100% -40px); } to { clip-path: inset(0 -40px 0 -40px); } }
+@keyframes ray-dot { from { opacity: 0; } }
+@keyframes n-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.n-go :is(.ray-l, .ray-d, .hx-cue) { animation: none; } }

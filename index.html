@@ -7,9 +7,10 @@
 <meta name="darkreader-lock"/><!-- v13: 다크 리더 같은 색 반전 확장이 글자만 밝게 바꾸고 커피 얼룩(WebGL)은 그대로 둬 글자가 안 보이던 문제 -->
 <script>try{var pfN=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;if(sessionStorage.getItem("pf-curtain-in")==="1"||(pfN==="back_forward"&&sessionStorage.getItem("pf-team")))document.documentElement.classList.add("pf-cover")}catch(e){}</script>
 <!-- 맨 앞 층(인트로 → 모드 선택): 특정 위치 링크 · 이야기 패널 · 안쪽 페이지에서 돌아올 때는 보이지 않음 -->
+<style id="door49">html.to-room::before,html.to-room::after{content:"";position:fixed;top:0;bottom:0;z-index:2147483646;width:50.05%;background:linear-gradient(90deg,#17130f,#0e0b0a 58%,#1a1512 96%,#4a3520);border-right:1px solid #ffdca0;will-change:transform;transition:transform 1.05s cubic-bezier(.6,.02,.18,1);pointer-events:auto}html.to-room::before{left:0}html.to-room::after{right:0;transform:scaleX(-1)}html.to-room body{overflow:hidden}html.room-open::before{transform:translateX(-102%)}html.room-open::after{transform:translateX(102%) scaleX(-1)}@media(prefers-reduced-motion:reduce){html.to-room::before,html.to-room::after{transition:opacity .3s}html.room-open::before,html.room-open::after{transform:none;opacity:0}}</style><script>(function(){try{var r=document.documentElement,n=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type,f=sessionStorage.getItem("pf-room"),b=n==="back_forward"||/[?&]return/.test(location.search)||sessionStorage.getItem("pf-return-now");sessionStorage.removeItem("pf-room");if(self!==top||!(location.hash==="#games"||f&&b))return;r.classList.add("to-room");var t0=performance.now(),done=0;window.__openRoom=function(){if(done)return;done=1;setTimeout(function(){r.classList.add("room-open");setTimeout(function(){r.classList.remove("to-room","room-open")},1150)},Math.max(120,520-(performance.now()-t0)))};setTimeout(window.__openRoom,9000)}catch(e){}})()</script><!--/door49-->
 <script>if(location.hash==="#walk")location.replace("team.html#walk")</script>
 <script>try{(function(){var r=document.documentElement,n=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;if(self!==top||location.hash||/[?&](story|return)/.test(location.search)||r.classList.contains("pf-cover")||sessionStorage.getItem("pf-front")==="home"||(document.referrer&&n!=="reload"&&n!=="back_forward"&&new URL(document.referrer).origin===location.origin&&!/\/start\//.test(document.referrer)))return;r.classList.add("front-on")})()}catch(e){}</script>
-<link rel="stylesheet" href="front.css?v=1224c"/>
+<link rel="stylesheet" href="front.css?v=1228c"/>
 
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#0d1117" name="theme-color"/>
@@ -44,25 +45,26 @@
 
 
 <link rel="stylesheet" href="home-structure.css?v=7"/>
-<link rel="stylesheet" href="home-about.css?v=13"/>
+<link rel="stylesheet" href="home-about.css?v=14"/>
 <script defer src="home-about.js?v=12"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
 <link rel="stylesheet" href="scene-board.css?v=9"/>
 <link rel="stylesheet" href="team-workflow.css"/>
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
-<script defer src="video-config.js?v=1218b"></script>
-<script defer src="home-structure.js?v=1225c"></script>
-<script defer src="assets/ui/space-sfx.js?v=1227a"></script>
-<script defer src="pull-back.js?v=1227a"></script>
-<script defer src="hero-live.js?v=1227a"></script>
-<script defer src="home-descent.js?v=1227a"></script>
+<script defer src="video-config.js?v=1228c"></script>
+<script defer src="home-structure.js?v=1228c"></script>
+<script defer src="assets/ui/space-sfx.js?v=1228c"></script>
+<script defer src="assets/ui/comet-sfx.js?v=1228b"></script>
+<script defer src="pull-back.js?v=1228c"></script>
+<script defer src="hero-live.js?v=1228b"></script>
+<script defer src="home-descent.js?v=1228g"></script>
 <script defer src="scene-board.js?v=1225c"></script>
 <script defer src="team-workflow.js?v=2"></script>
 <script defer src="presentation-viewer.js?v=1224b"></script>
 <script defer src="story-objects.js?v=8"></script>
 <script defer src="process-media.js?v=8"></script>
-<script defer src="app.js?v=1227a"></script>
+<script defer src="app.js?v=1227b"></script>
 
 
 
@@ -78,16 +80,18 @@
 
 
 
-<link rel="stylesheet" href="read17.css?v=1"/><link rel="stylesheet" href="hero-sky.css?v=435ca4ad"/><link rel="stylesheet" href="home-descent.css?v=1227a"/>
+<link rel="stylesheet" href="read17.css?v=1228b"/><link rel="stylesheet" href="hero-sky.css?v=1228b"/><link rel="stylesheet" href="home-descent.css?v=1228b"/>
+<script>try{(function(){var r=document.documentElement,c=r.classList,n=(performance.getEntriesByType("navigation")[0]||{}).type;if(self===top&&!c.contains("front-on")&&!c.contains("pf-cover")&&!c.contains("to-room")&&(!location.hash||location.hash==="#hx")&&!/[?&](story|return)/.test(location.search)&&n!=="back_forward"&&(n==="reload"||!document.referrer||/intro_mix/.test(document.referrer))&&!matchMedia("(prefers-reduced-motion:reduce)").matches){c.add("n-wait");setTimeout(function(){if(!window.__greet49){c.remove("n-wait");dispatchEvent(new Event("hero:go"))}},4500)}})()}catch(e){}</script>
 </head>
 <body>
 <div class="front" id="front"></div>
-<script src="front.js?v=1224c"></script>
-<!-- 망원경으로 본 밤하늘 → 서울 → 카메라가 뒤로 물러나며 3D 도심 · 한강 · 언덕 동네 → 창문 → 방 (home-descent.js · pull-back.js) -->
+<script src="front.js?v=1228d"></script>
+<!-- 망원경으로 본 밤하늘 → 서울 → 카메라가 뒤로 물러나며 3D 도심 · 한강 · 언덕 동네 → 창문 → 방 (home-descent.js?v=1228b · pull-back.js?v=1228b) -->
 <div class="ds" id="ds"><img data-k="sky" alt=""/><img data-k="seoul" alt=""/><img data-k="hill" alt=""/><img data-k="cloud1" data-c="0" alt=""/><img data-k="cloud2" data-c="1" alt=""/><img data-k="cloud1" data-c="2" alt=""/><img data-k="cloud2" data-c="3" alt=""/><i class="ds-dim"></i><iframe class="ds-room" id="ds-room" title="별자리 방: 물건을 고르면 그 작품의 영상이 열립니다" allow="autoplay" tabindex="-1"></iframe></div>
 <a class="to-intro" href="./" aria-label="인트로와 감상 방식 선택 화면으로 돌아가기" data-sfx="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg>인트로</a>
+<a class="to-works" href="#hx-works" data-sfx="4">작품으로</a>
 <div aria-hidden="true" class="reading-progress"><span id="reading-progress"></span></div>
-<audio id="site-bgm" loop="" preload="none" src="assets/audio/portfolio-bgm.mp3"></audio>
+<audio id="site-bgm" loop="" preload="none" src="assets/audio/portfolio-bgm.mp3"></audio><script src="assets/ui/fade-loop.js?v=1228b"></script><script>fadeLoop(document.getElementById("site-bgm"))</script>
 
 <svg aria-hidden="true" class="fx-defs" width="0" height="0" style="position:absolute"><filter id="tg-refract" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="0" dy="0" result="ro"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset in="b" dx="0" dy="0" result="bo"/><feBlend in="ro" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter></svg><svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="ab-ink-f" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="6"/></filter></svg><svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="tg-chroma" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feTurbulence id="tgc-turb" type="fractalNoise" baseFrequency="0.0015 0.09" numOctaves="1" seed="3" result="n"/><feDisplacementMap id="tgc-disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset id="tgc-r" in="r" dx="0" dy="0" result="ro"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/><feColorMatrix in="d" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/><feOffset id="tgc-b" in="b" dx="0" dy="0" result="bo"/><feBlend in="ro" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter></svg>
 <p class="tg-keep" aria-hidden="true">틈<b>GO</b></p>
@@ -134,7 +138,7 @@
 <p class="hero-who">3D 애니메이션의 <b>빛을 11년</b> 다뤘습니다. 지금은 그 눈으로 AI 영상을 만듭니다.</p>
 
 </div>
-<script>(()=>{const r=document.documentElement,go=()=>{r.classList.remove('n-go');void r.offsetWidth;r.classList.add('n-go')};addEventListener('front:open',go);if(!r.classList.contains('front-on'))go()})()</script>
+<script>(()=>{const r=document.documentElement,go=()=>{r.classList.remove('n-go');void r.offsetWidth;r.classList.add('n-go')};addEventListener('front:open',go);addEventListener('hero:go',go);if(!r.classList.contains('front-on')&&!r.classList.contains('n-wait'))go()})()</script>
 <a class="ray" id="ray" href="#hx-works" aria-label="작품 네 편 보기"><i class="ray-l"></i><i class="ray-d"></i></a>
 <div class="hx-works" id="hx-works">
 <header class="hx-works-head">
@@ -168,7 +172,7 @@
 <section class="fall" id="city" aria-labelledby="about-title"><div class="fall-pin">
   <h2 id="about-title" class="fall-t">혼자, AI로 <span>만들었습니다</span></h2>
   <div class="fall-say"><p class="fall-a">11년 동안 동료들이 만든 장면에 빛을 넣었습니다.<br>이번에는 빈 종이에서 시작했습니다.</p><p class="fall-b">〈반찬통의 왕복〉과 〈틈GO〉는 이야기를 쓰고 편집을 마칠 때까지 혼자였습니다. 지금 내려가고 있는 이 페이지도 그렇습니다.</p></div>
-  <div class="fall-say fall-more"><p>애니메이션 회사의 파이널팀에서 라이팅·렌더링·합성을 했고, 그중 4년은 팀장이었습니다. 화면이 나가기 전에 마지막으로 보는 자리였습니다. AI로 만든 장면도 똑같이 봤습니다. 컷 사이의 색이 튀는지, 손과 물건이 이상하지 않은지.</p></div>
+  <div class="fall-say fall-more"><p>애니메이션 회사 파이널팀에서 라이팅과 렌더링, 합성을 했습니다. 팀장으로 일한 4년 동안은 납품 전 QC까지 맡았습니다. AI로 만든 장면도 같은 기준으로 봅니다. 컷 사이에 색이 튀는지, 손이나 물건 모양이 이상하지 않은지.</p></div>
 </div></section>
 <section id="about" class="home-contact" aria-labelledby="about-title">
   <div class="about-bg" aria-hidden="true">
@@ -179,7 +183,7 @@
   </div>
   <div class="home-inner about-editorial">
     <div class="flight" id="flight" aria-hidden="true"></div>
-    <nav id="games" class="games-links" aria-label="게임 컨텐츠 체험관" hidden><a href="picnic.html">반찬통의 왕복 게임</a><a href="room.html">틈GO 게임</a><a href="quest-walk.html">비상구 1인칭 체험</a></nav>
+    <nav id="games" class="games-links" aria-label="게임 체험관" hidden><a href="picnic.html">반찬통의 왕복 게임</a><a href="room.html">틈GO 게임</a><a href="quest-walk.html">비상구 1인칭 체험</a></nav>
     <footer class="about-footer">
       <div class="contact-bio">
         <h3 id="contact-name">정재환</h3>
@@ -191,6 +195,12 @@
         <div class="contact-tools"><button id="copy-mail" type="button" aria-live="polite">주소 복사</button><time class="seoul-clock" hidden></time></div>
       </div>
     </footer>
+    <a class="er-go" href="#credits">AI 사용과 제작 크레딧 <span aria-hidden="true">↓</span></a>
+  </div>
+  <section class="endroll" id="credits" aria-labelledby="er-t">
+    <h2 id="er-t">이 작품들에는 AI로 만든 이미지, 영상, 목소리, 음악이 들어 있습니다</h2>
+    <section class="er-w"><h3>쓰는 도구</h3><dl><div><dt>3D · 합성</dt><dd><span>Maya ·</span> <span>Redshift ·</span> <span>Nuke</span></dd></div><div><dt>편집 · 모션</dt><dd><span>Premiere Pro ·</span> <span>After Effects ·</span> <span>Photoshop</span></dd></div><div><dt>생성 AI</dt><dd><span>GPT Image ·</span> <span>Google Flow ·</span> <span>Nano Banana ·</span> <span>Kling ·</span> <span>Seedance ·</span> <span>Runway ·</span> <span>Higgsfield ·</span> <span>지크(ZCRE) ·</span> <span>ComfyUI</span></dd></div><div><dt>소리</dt><dd><span>ElevenLabs ·</span> <span>Suno ·</span> <span>Mirelo</span></dd></div></dl></section><section class="er-w"><h3>반찬통의 왕복</h3><p>락앤락 비공식 브랜드 필름, 개인 작업</p><dl><div><dt>이미지</dt><dd><span>GPT Image</span></dd></div><div><dt>영상</dt><dd><span>Seedance 2.5</span></dd></div><div><dt>목소리</dt><dd><span>ElevenLabs v3</span></dd></div><div><dt>음악</dt><dd><span>Suno</span></dd></div><div><dt>효과음</dt><dd><span>Mirelo</span></dd></div><div><dt>합성 · 편집</dt><dd><span>After Effects ·</span> <span>Photoshop ·</span> <span>Premiere Pro</span></dd></div></dl></section><section class="er-w"><h3>틈GO</h3><p>가상 서비스 광고, 개인 작업</p><dl><div><dt>기획</dt><dd><span>GPT</span></dd></div><div><dt>영상</dt><dd><span>Google Flow(Veo 3.1) ·</span> <span>Kling ·</span> <span>Seedance ·</span> <span>Runway</span></dd></div><div><dt>내레이션</dt><dd><span>ElevenLabs</span></dd></div><div><dt>편집</dt><dd><span>Premiere Pro</span></dd></div></dl></section><section class="er-w"><h3>비상구, 해바라기 놀이학교</h3><p>Meta Quest 3·3S 비공식 콘셉트 광고, 3인 팀</p><dl><div><dt>이미지</dt><dd><span>Nano Banana 2.1</span></dd></div><div><dt>영상</dt><dd><span>지크(ZCRE) ·</span> <span>Seedance 2.5 ·</span> <span>Higgsfield</span></dd></div><div><dt>편집</dt><dd><span>지크Cut ·</span> <span>Premiere Pro ·</span> <span>After Effects</span></dd></div><div><dt>함께 만든 사람</dt><dd><span>박소망 ·</span> <span>정가송</span></dd></div></dl></section><section class="er-w"><h3>CG Demo Reel</h3><p>스튜디오더블유바바 참여작, AI로 만든 장면 없음</p><dl><div><dt>3D · 합성</dt><dd><span>Maya ·</span> <span>Redshift ·</span> <span>Nuke ·</span> <span>Deadline</span></dd></div><div><dt>음악</dt><dd><span>Flow Music ·</span> <span>Suno</span></dd></div><div><dt>편집</dt><dd><span>Premiere Pro</span></dd></div><div><dt>편집 보조</dt><dd><span>Claude ·</span> <span>Codex</span></dd></div></dl></section><section class="er-w"><h3>이 홈페이지와 게임</h3><dl><div><dt>코드</dt><dd><span>Claude ·</span> <span>Codex</span></dd></div><div><dt>그림</dt><dd><span>Google Flow(Nano Banana 3)</span></dd></div><div><dt>인트로 영상</dt><dd><span>지크(ZCRE) ·</span> <span>Seedance 2.5</span></dd></div><div><dt>3D</dt><dd><span>three.js ·</span> <span>Blender</span></dd></div><div><dt>지구와 달 사진</dt><dd><span>NASA Blue Marble ·</span> <span>Black Marble ·</span> <span>달 표면</span></dd></div><div><dt>지도 자료</dt><dd><span>Natural Earth ·</span> <span>통계청 행정동 경계(2013)</span></dd></div><div><dt>음악</dt><dd><span>Suno</span></dd></div><div><dt>소리</dt><dd><span>직접 합성, Kenney ·</span> <span>VSCO 2 CE ·</span> <span>FSD50K 녹음(CC0)</span></dd></div></dl></section>
+    <p class="er-end">영상 속 인물과 장면은 실제가 아닙니다.<br>광고 세 편은 모두 브랜드와 관계없이 만든 비공식 콘셉트 광고이고, 틈GO는 없는 서비스입니다.</p>
     <details class="about-sources">
       <summary>제작 정보·출처</summary>
       <p>정재환 <i>AI 광고 필름</i></p>
@@ -201,7 +211,7 @@
       </dl>
       <p>CG Demo Reel은 스튜디오더블유바바 재직 중 참여한 작품을 다시 편집한 것으로, 수록된 애니메이션은 AI로 만든 것이 아닙니다. 「반찬통의 왕복」과 「틈GO」는 수업 과제로 혼자 만들었고, 「비상구, 해바라기 놀이학교」는 3인 팀 수업 과제입니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 「틈GO」는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://www.awwwards.com/" rel="noopener" target="_blank">Awwwards</a>에 소개된 사이트들을 참고했습니다.</p>
     </details>
-  </div>
+  </section>
   <div class="about-signature" aria-hidden="true"><span lang="en">JEONG JAEHWAN</span></div>
   <div class="about-marquee" aria-label="Lighting · Rendering · Compositing · AI Film · Final QC">
     <div class="about-track" aria-hidden="true"><span class="about-strip" lang="en"><i>Lighting</i><i>Rendering</i><i>Compositing</i><i>AI Film</i><i>Final QC</i></span></div>

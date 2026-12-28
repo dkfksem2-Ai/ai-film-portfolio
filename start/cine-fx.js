@@ -40,53 +40,67 @@ void main(){float K=gl_FrontFacing?k:kb;vec4 c;vec2 b=t;
  else c=texture(sTb,vec2(q.x,q.y)); // 뒷면 그림: 위로 접혀 내려오면 바로 읽힌다
  c.rgb*=L*tint;c.rgb+=edge*pow(q.x,7.)*vec3(.55,.72,1.)+glow*c.a*exp(-pow((q.x+q.y*.5-glow*1.9)*4.,2.));o=vec4(c.rgb,c.a*al);}`);
 const FV='out vec2 s;void main(){vec2 p=vec2(gl_VertexID%2,gl_VertexID/2)*2.;s=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}';
-const pFly=P(FV,`in vec2 s;uniform sampler2D sTA,sTB,sTr,sEg,sDs,sDn;uniform vec2 L0;uniform float uA,uP,uT,uH;out vec4 o;`+TX+`
+const pFly=P(FV,`in vec2 s;uniform sampler2D sTA,sTB,sTr,sE1,sE2;uniform vec2 L0;uniform float uA,uP,uT,uH;out vec4 o;`+TX+`
 float ease(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*x*(x*(6.*x-15.)+10.);}
 float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
 /* 화면 → 그림. IA 그림 비율, c 화면 한가운데에 올 자리, z 배율 */
 vec2 uvo(vec2 q,float IA,vec2 c,float z){vec2 e=(uA>IA?vec2(1.,IA/uA):vec2(uA/IA,1.))/z;vec2 m=clamp(c,e*.5+.002,1.-e*.5-.002);return m+(q-.5)*e;}
-vec3 tree(vec2 q,float k,float ex){ // k 0 나무 심장의 빛 → 1 나무 전체 → 2 알
- float z=k<1.?exp(mix(log(5.2),log(1.04),k)):exp(mix(log(1.04),log(3.52),k-1.));vec2 c=k<1.?mix(vec2(.514,.272),vec2(.505,.50),k):mix(vec2(.505,.50),vec2(.511,.688),smoothstep(0.,.55,k-1.));
- vec2 u=uvo(q,1.7778,c,z);vec3 x=texture(sTr,u).rgb;float L=max(x.r,max(x.g,x.b)),S=L-min(x.r,min(x.g,x.b));
- vec3 lo=textureLod(sTr,u,4.6).rgb;float pt=smoothstep(.10,.34,L-max(lo.r,max(lo.g,lo.b))*1.12),g=vn(u*vec2(34.,19.));x*=1.+pt*.75*sin(uT*(1.3+1.2*g)+g*15.);
- vec2 d=(u-vec2(.514,.272))*vec2(1.7778,1.);x+=vec3(.86,.95,1.)*ex*(exp(-dot(d,d)*34.)*1.3+exp(-length(d)*3.2)*.55);return x;}
-vec3 cell(float i,vec2 u){return textureLod(sDs,(vec2(mod(i,4.),floor(i/4.))+clamp(u,.004,.996))/vec2(4.,6.),0.).rgb;}
-vec3 egg(vec2 q,float f,float z,vec2 c){vec2 u=uvo(q,1.8623,c,z);vec3 x;
- if(f<=0.){x=texture(sEg,u).rgb;}else{float i=floor(f),w=smoothstep(0.,1.,f-i);x=mix(cell(i,u),cell(min(i+1.,17.),u),w);x=mix(texture(sEg,u).rgb,x,smoothstep(0.,1.2,f));x=mix(x,texture(sDn,u).rgb,smoothstep(16.2,17.,f));}
- return x;}
-/* DNA 한 가닥. p 축이 가로인 좌표, 두 줄과 그 사이 다리. 불꽃처럼 결이 흔들린다 */
-vec3 helix(vec2 p,float ph,float w,float hot){p+=vec2(vn(p*3.1+vec2(uT*.35,-uT*.9)),vn(p*3.1+vec2(7.,-uT*1.1)))*.09-.045;float K=3.3,R=.30,a=p.x*K+ph,y1=R*sin(a),z1=cos(a),s1=1./sqrt(1.+R*R*K*K*z1*z1);
- float d1=abs(p.y-y1)*s1,d2=abs(p.y+y1)*s1,f1=.62+.38*z1,f2=.62-.38*z1;vec3 c=vec3(0.);float W1=w*(.7+.6*f1),W2=w*(.7+.6*f2);
- c+=(vec3(1.,.80,.96)*W1*W1/(d1*d1+W1*W1)+vec3(.98,.30,.86)*exp(-d1*7.)*.42)*f1+(vec3(1.,.84,.92)*W2*W2/(d2*d2+W2*W2)+vec3(.55,.34,1.)*exp(-d2*7.)*.42)*f2;
- float n=K/3.14159*5.,q=p.x*n+ph*5./3.14159,i=floor(q),xi=(i+.5-ph*5./3.14159)/n,ye=R*sin(xi*K+ph),dx=abs(q-i-.5)/n,in_=smoothstep(abs(ye)+.02,abs(ye)-.02,abs(p.y));vec3 rc=mix(vec3(1.,.62,.46),vec3(.62,.58,1.),smoothstep(-ye,ye,p.y+1e-4));
- c+=rc*in_*(w*w*.5/(dx*dx+w*w*.5)*.85+exp(-dx*26.)*.18)*(.55+.45*abs(cos(xi*K+ph)));float fl=vn(vec2(p.x*5.,p.y*2.4-uT*1.7)),up=smoothstep(.7,.05,abs(p.y-.12));c+=mix(vec3(.95,.24,.80),vec3(1.,.55,.38),fl)*pow(fl,3.)*up*.30*hot;return c;}
-mat2 rt(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
-vec3 dive(vec2 q,float k){ // k 0..1 DNA 속으로
- vec2 p=(q-.5)*vec2(uA,1.);p.y=-p.y;vec3 c=mix(vec3(.10,.03,.16),vec3(.26,.05,.24),vn(p*1.3+uT*.05))*(.6+.6*exp(-dot(p,p)*1.4));
- for(int i=0;i<3;i++){float f=float(i),z=exp(mix(log(.42),log(6.5),clamp(k*1.05-f*.20,0.,1.)))*(1.-.16*f);if(k*1.05<f*.20)continue;float a=.16-.52*f+k*(.5-.35*f),fo=smoothstep(3.2,6.5,z);vec2 r=rt(a)*(p-vec2(.10*f,-.13*f+.05))/z*1.9;c+=helix(r,uT*.55+f*2.1+k*5.,(.013+.05*fo)*(1.+.5*f),1.-fo)*(1.-smoothstep(4.6,6.4,z))*(1.-.22*f)*smoothstep(0.,.10,k*1.05-f*.20);}
- for(int i=0;i<22;i++){float f=float(i),h=h1(vec2(f,3.)),v=fract(h+k*1.5+uT*.03),z=.25+v*v*3.2;vec2 b=(vec2(h1(vec2(f,1.)),h1(vec2(f,2.)))-.5)*vec2(uA*1.1,1.1)*z;float d=length(p-b),R=.0035+.012*v*v*(1.+h);c+=mix(vec3(1.,.52,.86),h>.6?vec3(.45,.82,1.):vec3(1.,.72,.42),step(.35,h))*(R*R/(d*d+R*R))*sin(3.1416*v)*.75;}
+float frame(vec2 u,float w){vec2 e=min(u,1.-u);return smoothstep(0.,w,min(e.x,e.y));}
+const vec2 EGG=vec2(.5141,.6800),HEART=vec2(.514,.272);
+vec3 tree(vec2 q,float p){ // 나무 심장의 빛 → 전체 → 알 속. 배율은 로그로 움직여 빠르기가 고르다
+ float a=ease(.125,.315,p),b=ease(.300,.600,p),z=exp(mix(mix(log(2.7),log(1.03),a),log(19.),b));vec2 c0=mix(vec2(.514,.30),vec2(.505,.50),a),c=EGG+(c0-EGG)*pow(1.03/max(z,1.03),1.55*step(.0001,b));if(b<=0.)c=c0;
+ vec2 u=uvo(q,1.7917,c,z);vec3 x=texture(sTr,u).rgb;
+ float m1=smoothstep(1.25,2.3,z)*b;if(m1>0.||z>1.25){vec2 v=(u-vec2(.33874,.50040))/.34443;float m=smoothstep(1.25,2.3,z)*step(.0001,b)*frame(v,.10);if(m>0.)x=mix(x,texture(sE1,clamp(v,.001,.999)).rgb,m);
+  vec2 w=(v-vec2(.30370,.31567))/.39914;m=smoothstep(3.1,5.4,z)*frame(w,.10);if(m>0.)x=mix(x,texture(sE2,clamp(w,.001,.999)).rgb,m);}
+ vec2 d=(u-HEART)*vec2(1.7917,1.);float ex=1.-ease(.15,.31,p);return x+vec3(.86,.95,1.)*ex*(exp(-dot(d,d)*34.)*1.3+exp(-length(d)*3.2)*.55);}
+/* ── DNA 한 가닥. 축이 가로(x)인 자리에서 두 줄 · 다리 · 이음 구슬을 원통과 공으로 직접 계산한다(확대해도 흐려지지 않는다) ── */
+const float K=7.0,RD=.165,HH=.0880,WS=.0150,WR=.0066,WA=.0262,GZ=17.;
+const vec3 LD=vec3(-.480,.640,.600);
+vec3 lit(vec3 b,vec3 n,float back){float l=clamp(dot(n,LD)*.62+.38,0.,1.),f=pow(1.-clamp(n.z,0.,1.),2.6),h=max(dot(n,normalize(LD+vec3(0,0,1))),0.);
+ float g=clamp(n.z,0.,1.);
+ vec3 c=b*(.08+.92*l*l)+b*b*vec3(.95,.62,1.)*pow(g,3.)*.26+mix(vec3(.50,.40,1.),vec3(1.,.66,.90),n.y*.5+.5)*f*1.05+vec3(1.,.95,1.)*(pow(h,90.)*.85+pow(h,14.)*.12);return mix(c,vec3(.070,.036,.165),back);} // 유리처럼: 가장자리가 밝고 속은 은은히 비친다
+vec3 dna(vec2 q,float k,float gr,out float cov){vec2 p=(q-.5)*vec2(uA,1.);p.y=-p.y;
+ float n5=clamp(k,0.,1.)*5.,i5=min(floor(n5),4.),f5=n5-i5;f5=smoothstep(.04,.86,f5);float sg=mix((i5+f5)/5.,k,.12),Z=exp(mix(log(uA<.8?.42:.52),log(52.),sg));  // 다섯 번: 다가가고, 숨 고르고
+ float ph=mix(-3.3,.10,smoothstep(0.,.66,sg))+.05*sin(uT*.6)*(1.-smoothstep(.1,.5,sg)),th=mix(1.22,.42,smoothstep(.0,.75,sg)),cs=cos(th),sn=sin(th);
+ vec2 N=vec2(0.,RD*sin(ph)),r=vec2(cs*p.x+sn*p.y,-sn*p.x+cs*p.y)/Z+N*smoothstep(.04,.42,sg);float px=1.15/(uH*Z),zb=-9.;vec3 c=vec3(0.);cov=0.;
+ vec3 A=vec3(1.,.42,.74),B=vec3(.52,.42,1.);
+ for(int j=0;j<2;j++){float g=j==0?1.:-1.,x=r.x;for(int t=0;t<3;t++){float a=K*x+ph,y=g*RD*sin(a),dy=g*RD*K*cos(a);x+=((r.x-x)+(r.y-y)*dy)/(1.+dy*dy);}
+  float a=K*x+ph;vec2 e=r-vec2(x,g*RD*sin(a));float d=length(e),m=smoothstep(WS+px,WS-px,d)*smoothstep(gr,gr-.06,abs(x)),z0=g*RD*cos(a);if(m<=0.)continue;float nz=sqrt(max(0.,1.-d*d/(WS*WS))),zz=z0+WS*nz;
+  vec3 v=lit(j==0?A:B,vec3(cs*e.x-sn*e.y,sn*e.x+cs*e.y,nz*WS)/max(WS,d),.62*smoothstep(.02,-RD,z0));if(zz>zb||cov<.5){c=mix(c*cov,v,m)/max(m+cov*(1.-m),1e-4)*(m+cov*(1.-m));cov=m+cov*(1.-m);if(m>.5)zb=zz;}}
+ {float i=floor(r.x/HH+.5),xi=i*HH,a=K*xi+ph,ye=RD*sin(a),ze=RD*cos(a),dx=r.x-xi,in_=smoothstep(gr,gr-.06,abs(xi));
+  if(abs(r.y)<abs(ye)+px){float t=r.y/(abs(ye)<1e-4?1e-4:ye),pin=1.-.55*exp(-t*t*420.),w=WR*pin,m=smoothstep(w+px,w-px,abs(dx))*smoothstep(abs(ye)+px,abs(ye)-px,abs(r.y))*in_,nx=clamp(dx/w,-1.,1.),nz=sqrt(1.-nx*nx),zz=ze*t+w*nz;
+   if(m>0.&&zz>zb){float h=h1(vec2(i,5.));vec3 b=t>0.?mix(vec3(1.,.66,.86),vec3(1.,.78,.90),h):mix(vec3(.70,.64,1.),vec3(.80,.78,1.),h);vec3 v=lit(b,vec3(cs*nx,sn*nx,nz),.60*smoothstep(.02,-RD,ze*t));v*=mix(.55,1.,smoothstep(1.,.78,abs(t)));c=mix(c,v,m);cov=max(cov,m);if(m>.5)zb=zz;}}
+  for(int j=0;j<2;j++){float g=j==0?1.:-1.;vec2 e=r-vec2(xi,g*ye);float d=length(e),m=smoothstep(WA+px,WA-px,d)*in_;if(m<=0.)continue;float nz=sqrt(max(0.,1.-d*d/(WA*WA))),zz=g*ze+WA*nz;if(zz<zb)continue;vec3 n=vec3(cs*e.x-sn*e.y,sn*e.x+cs*e.y,nz*WA)/max(WA,d);
+   vec3 b=j==0?vec3(1.,.50,.74):vec3(.60,.54,1.);
+   // 맨 마지막: 구슬의 겉이 잔 네모로 되어 있다. 이 네모가 그대로 1999년의 도트가 된다
+   float sq=smoothstep(.60,.86,sg);if(sq>0.){vec2 gq=n.xy*GZ,ic=floor(gq),fr=abs(fract(gq)-.5);float ln=smoothstep(.5,.43,max(fr.x,fr.y));b=mix(b,mix(b*.80,mix(vec3(1.,.72,.84),vec3(.74,.66,1.),h1(ic+2.)),h1(ic))*(.80+.42*h1(ic+9.)),sq*.85);b*=mix(1.,mix(.72,1.,ln),sq);}
+   vec3 v=lit(b,n,.60*smoothstep(.02,-RD,g*ze));c=mix(c,v,m);cov=max(cov,m);if(m>.5)zb=zz;}}
+ return c;}
+vec3 space(vec2 q,float k){ // DNA 뒤의 빈자리: 알 속 빛이 멀리 흐려져 남은 색
+ vec2 p=(q-.5)*vec2(uA,1.);vec3 c=textureLod(sE2,vec2(.50,.50)+(q-.5)*vec2(.34,.40),6.2).rgb*vec3(.20,.13,.30)+vec3(.012,.006,.034);c+=vec3(.105,.040,.200)*exp(-dot(p,p)*2.6)*(1.-.75*smoothstep(.2,.9,k));c*=1.12-.70*smoothstep(.1,1.05,length(p));
+ for(int i=0;i<16;i++){float f=float(i),h=h1(vec2(f,3.)),v=fract(h+k*.85),z=.35+v*v*2.4;vec2 b=(vec2(h1(vec2(f,1.)),h1(vec2(f,2.)))-.5)*vec2(uA*1.15,1.15)*z;float d=length(p-b),R=.0016+.0052*v*v*(1.+h);c+=mix(vec3(1.,.62,.86),vec3(.62,.70,1.),step(.5,h))*(1.-smoothstep(R*.55,R,d))*sin(3.1416*v)*.42;}
  return c;}
 vec3 view(vec2 q,float p){vec3 c=vec3(0.);
  if(p<.18){float k=ease(0.,.17,p),z=exp(k*1.45);vec2 a=L0+(q-L0)/z;c=tx(sTA,clamp(a,.001,.999));}
- if(p>=.14&&p<.60){float k=p<.36?ease(.12,.335,p):1.+ease(.355,.575,p);vec3 t=tree(q,k,1.-ease(.15,.33,p));c=p<.18?mix(c,t,smoothstep(.150,.178,p)):t;}
- float m=smoothstep(.505,.565,p);if(m>0.&&p<.90){float f=clamp((p-.585)/.155,0.,1.)*17.,y=smoothstep(.735,.86,p),zt=exp(mix(log(1.04),log(3.52),ease(.355,.575,p)))/3.52,z=mix(1.03*mix(zt,1.,.0),1.03,1.)*exp(1.75*y*y)*(1.+.05*smoothstep(.56,.74,p));vec2 cc=mix(vec2(.500,.545),vec2(.478,.42),smoothstep(.62,.80,p));
-  vec3 e=egg(.5+(q-.5)/mix(zt,1.,smoothstep(.50,.575,p)),f,z,cc);c=mix(c,e,m);}
- float d=smoothstep(.775,.845,p);if(d>0.){vec3 v=dive(q,clamp((p-.765)/.215,0.,1.));c=mix(c*(1.-.15*d),v,d);c+=v*.5*d*(1.-d);}
+ if(p>=.13&&p<.66){vec3 t=tree(q,p);c=p<.18?mix(c,t,smoothstep(.145,.178,p)):t;}
+ if(p>.50){float k=clamp((p-.555)/.360,0.,1.),m=smoothstep(.505,.625,p),cv,gr=mix(-.02,2.2,pow(smoothstep(.535,.660,p),1.4));vec2 e=(q-.5)*vec2(uA,1.);
+  vec3 b=space(q,k);c=mix(c,b,m);float co=exp(-pow((p-.560)/.040,2.));c+=vec3(1.,.72,.92)*co*(exp(-dot(e,e)*34.)*.40+exp(-length(e)*4.)*.12);
+  vec3 v=dna(q,k,gr,cv);c=mix(c,v,cv*smoothstep(.535,.585,p));}
  return c;}
 void main(){float j=h1(gl_FragCoord.xy);vec2 q=s;
- // 끝: 빛 알갱이가 네모 점이 되고, 점마다 벚꽃 핀 1999년으로 바뀐다
- float e=smoothstep(.905,.955,uP),nb=mix(300.,104.,smoothstep(.90,.95,uP));vec2 N=vec2(floor(nb*uA+.5),nb),ce=(floor(s*N)+.5)/N;if(uP>.90)q=mix(s,ce,step(.0,uP-.905));
+ // 끝: 구슬의 네모가 그대로 네모 점이 되고, 점마다 벚꽃 핀 1999년으로 바뀐다
  vec3 c=vec3(0.);
- if(uP<.20){float k=smoothstep(.0,.15,uP);int n=k>0.&&uP<.175?14:1;for(int i=0;i<n;i++){float f=(float(i)+j)/float(n);vec2 a=n>1?L0+(q-L0)*(1.-f*.42*k):q;c+=view(a,uP)*(n>1?1.+k*f*.8:1.);}c/=float(n);
+ if(uP<.20){float k=smoothstep(.0,.15,uP);int n=k>0.&&uP<.175?14:1;for(int i=0;i<n;i++){float f=(float(i)+j)/float(n);vec2 a=n>1?L0+(q-L0)*(1.-f*.42*k*(1.-smoothstep(.150,.175,uP))):q;c+=view(a,uP)*(n>1?1.+k*f*.8:1.);}c/=float(n);
   vec2 d=(s-L0)*vec2(uA,1.);float r=length(d),an=atan(d.y,d.x),ry=pow(vn(vec2(an*9.,uT*.25)),2.)*.8+pow(vn(vec2(an*31.,3.+uT*.4)),3.);float a=smoothstep(.01,.155,uP);
   c+=vec3(1.,.985,.95)*(exp(-r*r/(.004+.55*a*a))*a*1.5+ry*a*1.25*exp(-r*mix(3.2,.6,a)));}
- else{float bl=smoothstep(.40,.47,uP)*(1.-smoothstep(.53,.60,uP))*.028+smoothstep(.78,.83,uP)*(1.-smoothstep(.86,.90,uP))*.10;int n=bl>.004?8:1;for(int i=0;i<n;i++){float f=n>1?(float(i)+j)/float(n)-.5:0.;c+=view(.5+(q-.5)*(1.+f*bl*2.),uP);}c/=float(n);}
- // 알이 깨어나는 순간의 번쩍임
- c+=vec3(1.,.45,.90)*exp(-pow((uP-.632)/.016,2.))*.35*exp(-length((s-vec2(.5,.42))*vec2(uA,1.))*2.2);
+ else c=view(q,uP);
  c=mix(min(c,.82),.82+.18*(1.-exp(-(c-.82)*3.6)),step(.82,c));
 if(uP<.25)c=mix(c,vec3(1.,.998,.992),smoothstep(.105,.150,uP)*(1.-smoothstep(.172,.245,uP)));
- if(uP>.90){float h=h1(floor(s*N)*1.7+3.),pk=max(c.r,max(c.g,c.b)),th=.915+.060*h-.018*smoothstep(.3,1.,pk),a=smoothstep(th,th+.022,uP);vec3 b=mix(tx(sTB,ce),tx(sTB,s),smoothstep(.955,.992,uP));c=mix(c,b,a);c+=vec3(1.,.70,.86)*exp(-pow((uP-th-.012)/.012,2.))*.55*(1.-smoothstep(.96,.99,uP));}
+ // 네모 칸 하나하나가 1999년의 색으로 바뀌고, 칸이 둘로 넷으로 쪼개지며 그림이 또렷해진다
+ if(uP>.905){float nb=GZ/(WA*52.);vec2 pp=(s-.5)*vec2(uA,1.);float t=(uP-.905)/.088*6.4+(h1(floor(pp*nb)+4.)-.5)*1.3*(1.-smoothstep(.975,.993,uP));
+  if(t>0.){float lv=min(floor(t),5.),n=nb*exp2(lv);vec2 ce=(floor(pp*n)+.5)/n;vec3 b;if(lv>4.5)b=tx(sTB,s);else{b=vec3(0.);for(int i=0;i<4;i++){vec2 e=vec2(float(i&1),float(i>>1))-.5;b+=tx(sTB,clamp((ce+e*.5/n)/vec2(uA,1.)+.5,.001,.999));}b*=.25;}
+   vec2 fr=abs(fract(pp*n)-.5);b*=1.-.10*(1.-smoothstep(1.,3.5,t))*smoothstep(.44,.5,max(fr.x,fr.y));float f=fract(t),fl=lv<.5?smoothstep(0.,.35,t):1.;c=mix(c,b,fl);c+=vec3(1.,.80,.92)*.20*exp(-f*7.)*step(lv,3.5)*fl;}}
  c+=(j-.5)/255.;o=vec4(c,1.);}`);
 /* 가루: 사진 층은 아직 부서지지 않은 자리와 이미 맺힌 자리만 보인다. 점 하나하나가 같은 시계를 쓴다 */
 const DU=`uniform vec2 uN;uniform float uP;const float SH=.34;
@@ -146,9 +160,9 @@ void main(){float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.54);
   vec2 e=vec2(1.2)/vec2(1600.,900.),z=smoothstep(wh+e,wh-e,abs(s-wc));float dw=z.x*z.y;float rc=1.-smoothstep(-px,px,rr((s-wc)*a1,wh*a1,wh.x*uA*.24*(1.-k2)));dw=mix(rc,dw,k2);
   scn=mix(scn,vec3(1.),dw);
   // 두 사람: 손끝과 소매까지 윤곽이 살아 있게 빛보다 앞에 세우고, 빛 쪽 가장자리에만 가는 테두리 빛을 준다
-  {vec2 ub=rb.xy+(qb-.5)*rb.zw+mo.zw,dl=normalize((O-qb)*a1+1e-5)/a1*rb.zw;float Mp=texture(sMB,ub).r,e1=clamp(Mp-textureLod(sMB,ub+dl*.0075,1.5).r,0.,1.);
-   vec3 ps=b*mix(.55,1.,smoothstep(.55,.95,uP))+vec3(.84,.97,1.)*e1*(1.-smoothstep(.90,1.,uP))*1.1;scn=mix(scn,ps,smoothstep(.35,.75,Mp)*kp);}
-  scn=mix(scn,mix(b,vec3(1.),T),smoothstep(.95,1.,uP));}
+  float Mq=0.;{vec2 ub=rb.xy+(qb-.5)*rb.zw+mo.zw,dl=normalize((O-qb)*a1+1e-5)/a1*rb.zw;Mq=texture(sMB,ub).r;float Mp=Mq,e1=clamp(Mp-textureLod(sMB,ub+dl*.0042,1.).r,0.,1.);
+   vec3 ps=b*mix(.55,1.,smoothstep(.55,.95,uP))+vec3(.84,.97,1.)*e1*(1.-smoothstep(.90,1.,uP))*.55;scn=mix(scn,ps,smoothstep(.35,.75,Mp)*kp);}
+  scn=mix(scn,mix(b,vec3(1.),T*(1.-Mq)),smoothstep(.95,1.,uP));}
  vec3 live=xf<1.?tx(sTA,clamp(p0.xy+(s-C)/zA,0.,1.)):vec3(1.);
  c=mix(c,mix(mix(live,c,.0),scn,on),in_*mix(on,1.,xf));
  float hal=max(max(sd,0.),sl*2.2);c+=vec3(.84,.94,1.)*on*(1.-smoothstep(.55,.85,uP))*(1.-in_)*(exp(-hal/(Hd*.10))*.34+exp(-hal/(Hd*.42))*.20);
@@ -158,7 +172,10 @@ const pDoor=P(FV,`in vec2 s;uniform sampler2D sTA,sTB,sM;uniform vec4 bx,rc;unif
 float ez(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*x*(x*(6.*x-15.)+10.);}
 void main(){vec2 a1=vec2(uA,1.),O=(bx.xy+bx.zw)*.5,hf=(bx.zw-bx.xy)*.5;float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.54);
  float e=clamp((uP-.24)/.70,0.,1.),Zm=max(1./hf.x,1./hf.y)*.60;e=e*e*(1.65-.65*e);float Z=exp(log(Zm)*e);vec2 C=mix(O,vec2(.5),smoothstep(0.,.8,e)),q=O+(s-C)/Z;
- float sp=.11*sin(3.14159*clamp(e*1.05,0.,1.));vec3 c=vec3(0.);for(int i=0;i<14;i++){float k=(float(i)+j)/14.;c+=tx(sTA,clamp(O+(q-O)*(1.-sp*k),0.,1.));}c/=14.;vec3 c0=c;
+ float go=smoothstep(.02,.92,e),far=length((s-.5)*vec2(uA,1.)),sp=(.03+.62*go*go)*smoothstep(0.,.12,e),ca=clamp(go*1.25,0.,1.)*(.16+.42*smoothstep(.12,.75,far));
+ vec3 c=vec3(0.),W=vec3(0.),pc=vec3(0.),pw=vec3(0.);float pm=0.;const int NS=26;for(int i=0;i<NS;i++){float k=(float(i)+j)/float(NS);vec2 g_=clamp(O+(q-O)*(1.-sp*k),0.,1.);
+  vec3 w=mix(vec3(1.),vec3(smoothstep(.45,1.,k),1.-abs(k-.5)*2.,smoothstep(.55,0.,k))*2.1,ca),x=tx(sTA,g_);c+=x*w;W+=w;           // 바깥쪽 끝은 푸르게, 안쪽 끝은 붉게
+  float m_=texture(sM,rl.xy+(rc.xy+(g_-.5)*rc.zw-rl.xy)/rl.z+off).r;pc+=x*w*m_;pw+=w*m_;pm+=m_;}c/=W;pm/=float(NS);vec3 c0=pc/max(pw,vec3(1e-3));
  float th=1.44*ez(.07,.46,uP),op=smoothstep(.05,.34,uP),mat=smoothstep(.0,.09,uP);              // 문이 열린 각도
  vec2 px=vec2(1.1)/((bx.zw-bx.xy)*Z*vec2(1600.,900.)),p=(q-bx.xy)/(bx.zw-bx.xy);
  // 문밖으로 쏟아지는 빛
@@ -181,7 +198,7 @@ void main(){vec2 a1=vec2(uA,1.),O=(bx.xy+bx.zw)*.5,hf=(bx.zw-bx.xy)*.5;float j=f
  inn=mix(inn,vec3(.96,.955,.93),ed*mat);inn=mix(inn,lc,lf*(1.-smoothstep(.72,.95,e)));
  vec3 d=mix(c,inn,hole);
  // 앞에 선 사람은 문과 겹치지 않는다: 같은 자리의 오려 낸 면으로 다시 덮는다
- vec2 u=rl.xy+(rc.xy+(q-.5)*rc.zw-rl.xy)/rl.z+off;float M=texture(sM,u).r;d=mix(d,mix(c0,c,.16)*(1.-.10*op),smoothstep(.10,.90,M));
+ d=mix(d,mix(c0,c,.12)*(1.-.10*op),smoothstep(.06,.80,pm));                                       // 사람도 같은 길이로 쓸린다: 오려 붙인 티가 없게
  o=vec4(mix(d,hall,smoothstep(.90,1.,uP)),1.);}`);
 /* 헤드셋: 안쪽 그림(렌즈 자리는 뚫림)을 화면 앞에 두고 뒤로 물러났다가 위로 벗는다 */
 const pLift=P(FV,`in vec2 s;uniform sampler2D sTA,sTB,sH;uniform vec4 lensL,lensR;uniform vec2 off;uniform float uA,uP,fit,sc,per,open,see,blur,ex,dark,sw;out vec4 o;`+TX+`
@@ -205,12 +222,13 @@ const VAO=gl.createVertexArray();
 const DEF={uv:[0,0,1,1],rot:[0,0],k:0,kb:2,L:1,al:1,edge:0,glow:0,col:[0,0,0],cb:[.03,.03,.04],tint:[1,1,1],sT:0,sTb:1};
 let A=1;const pan=o=>{set(pPan,{uA:A,...DEF,...o});if(o.tex)bind(0,o.tex);if(o.texb)bind(1,o.texb);gl.uniform1i(pPan.u('sT'),0);gl.uniform1i(pPan.u('sTb'),1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
 const full=()=>gl.drawArrays(gl.TRIANGLES,0,3);
-const NEED={fly:['x-tree','x-egg','x-dnas','x-dna'],phone:['x-ph','x-phm'],lid:['x-lid'],lift:['x-lens']},T={};
+const NEED={fly:['x-tree','x-e1','x-e2'],phone:['x-ph','x-phm'],lid:['x-lid'],lift:['x-lens']},T={};
 const need=k=>Promise.all((NEED[k]||[]).map(n=>T[n]?.p||(T[n]={p:H.pic(n).then(i=>{T[n].t=H.tex(i);})}).p));
 const F={
  turn(p,c){const ny=c.tall?96:72,nx=Math.round(ny*A),K=sm(0,.26,p)*(1-sm(.74,1,p)),th=PI*io((p-.16)/.68),fit=c.tall?.92:Math.min(1,A/1.35);
   pan({k:4,M:m(sc(A,1)),col:[.10,.13,.22],cb:[.015,.018,.035]});gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);bind(0,c.A);bind(1,c.B);bind(2,c.dA);bind(3,c.dB);
-  set(pVox,{uA:A,uN:[nx,ny],cA:c.Ra.c,eA:c.Ra.e,cB:c.Rb.c,eB:c.Rb.e,uK:K,uH:.36,uTh:th,uTx:.24*K,uSc:mix(1,.74*fit,K)});['sTA','sTB','sDA','sDB'].forEach((n,i)=>gl.uniform1i(pVox.u(n),i));gl.drawArraysInstanced(gl.TRIANGLES,0,36,nx*ny);},
+  set(pVox,{uA:A,uN:[nx,ny],cA:c.Ra.c,eA:c.Ra.e,cB:c.Rb.c,eB:c.Rb.e,uK:K,uH:.36,uTh:th,uTx:.24*K,uSc:mix(1,.74*fit,K)});['sTA','sTB','sDA','sDB'].forEach((n,i)=>gl.uniform1i(pVox.u(n),i));gl.drawArraysInstanced(gl.TRIANGLES,0,36,nx*ny);
+  const e_=Math.max(1-sm(.0,.05,p),sm(.92,.99,p));if(e_>0){gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);pan({k:0,tex:p<.5?c.A:c.B,M:m(sc(A,1)),al:e_});}},
  lid(p,c){const R=c.tall?1:0,wx=R?.6575:.7516,wy=R?.7516:.6575,s=mix(1,.60,sm(0,.26,p)*(1-sm(.74,1,p))),pw=A*s,ph=s,lw=pw/wx,lh=ph/wy,t=.15*s*sm(0,.2,p)*(1-sm(.8,1,p))+.004;
   const cA_=-2.15*(1-eo(p/.27)),cB_=-2.15*eo((p-.70)/.30)*1,th=PI*io((p-.36)/.32),lift=Math.sin(PI*cl((p-.34)/.36)),hit=Math.exp(-Math.pow((p-.285)/.016,2));
   pan({k:4,M:m(sc(A,1)),col:[.36,.25,.18],cb:[.07,.045,.035]});
@@ -226,7 +244,7 @@ const F={
  lift(p,c){const a=io(p/.50),op=Math.pow(1-a,1.6),gl_1=mix(1,9,op),b=cl((p-.54)/.34),l=b*b*(3-2*b),v=sm(0,.5,b)*(1-sm(.5,1,b)),S1=c.tall?Math.max(.62,A*1.18/1.7778*1.5):Math.max(.98,A/1.7778*.98),sc=mix(S1*3.1,S1,a)*(1+.10*l);
   bind(0,c.A);bind(1,c.B);bind(2,T['x-lens'].t);set(pLift,{uA:A,uP:p,fit:Math.max(.62*S1,2*Math.min(.5,(mix(.1353,0,op)+.0842*gl_1)*sc*1.7778/A),2*Math.min(.5,(.1444*gl_1+.053)*sc)),sc,off:[0,mix(0,-(.62*S1+.62),l)-.0*a],per:.55*l,open:op,see:1-sm(.46,.60,p),blur:mix(.030,0,sm(.60,.95,p)),ex:mix(1.55,1,sm(.58,.92,p))*sm(.10,.34,p),dark:sm(.55,.75,p),sw:.10*v,lensL:[.3647,.5529,.0842,.1444],lensR:[.6353,.5529,.0842,.1444]});
   gl.uniform1i(pLift.u('sTA'),0);gl.uniform1i(pLift.u('sTB'),1);gl.uniform1i(pLift.u('sH'),2);full();},
- fly(p,c){bind(0,c.A);bind(1,c.B);['x-tree','x-egg','x-dnas','x-dna'].forEach((n,i)=>bind(2+i,T[n].t));set(pFly,{uA:A,uP:p,uT:c.time,uH:gl.drawingBufferHeight,L0:c.L0});['sTA','sTB','sTr','sEg','sDs','sDn'].forEach((n,i)=>gl.uniform1i(pFly.u(n),i));full();},
+ fly(p,c){bind(0,c.A);bind(1,c.B);['x-tree','x-e1','x-e2'].forEach((n,i)=>bind(2+i,T[n].t));set(pFly,{uA:A,uP:p,uT:c.time,uH:gl.drawingBufferHeight,L0:c.L0});['sTA','sTB','sTr','sE1','sE2'].forEach((n,i)=>gl.uniform1i(pFly.u(n),i));full();},
  dust(p,c){const H_=gl.drawingBufferHeight,ny=Math.round(cl(H_/2,300,c.lite?380:620)),nx=Math.round(ny*A),sx=Math.floor(.34*nx),u={uA:A,uN:[nx,ny],uP:p,cA:c.Ra.c,eA:c.Ra.e,cB:c.Rb.c,eB:c.Rb.e,uT:c.time,uH:H_,nx:nx+sx,big:1.6};
   gl.disable(gl.DEPTH_TEST);[c.A,c.B,c.qa.C,c.qb.C].forEach((x,i)=>bind(i,x));set(pDustP,u);['sTA','sTB','sCA','sCB'].forEach((n,i)=>gl.uniform1i(pDustP.u(n),i));full();
   gl.enable(gl.BLEND);set(pDust,u);['sTA','sTB'].forEach((n,i)=>gl.uniform1i(pDust.u(n),i));gl.drawArrays(gl.POINTS,0,(nx+sx)*ny);gl.disable(gl.BLEND);},

@@ -263,6 +263,9 @@
     clearFrame();
     opener?.focus({preventScroll: true});
     window.scrollTo({top: originY, behavior: 'instant'});
+    const y = originY, stay = () => { if (!panel.open) window.scrollTo({top: y, behavior: 'instant'}); };
+    addEventListener('hashchange', stay, {once: true});
+    requestAnimationFrame(() => { removeEventListener('hashchange', stay); stay(); });
     history.scrollRestoration = priorRestoration;
     opener = null;
   }
@@ -354,7 +357,7 @@
 
   function requestClose() {
     if (!panel.open) return;
-    if (history.state?.storyEntry) {
+    if (history.state?.storyEntry || document.documentElement.classList.contains('front-held')) {
       history.back();
     } else {
       const address = new URL(location.href);
@@ -410,9 +413,10 @@
   } catch {}
   // A bookmarked work must also have a home entry immediately behind the panel.
   const initialWork = workFromHash(location.hash);
-  // 생각 지도에서 왔으면 끼워 넣지 않는다. 뒤로 한 번에 지도로 돌아간다.
-  const fromThoughts = (() => { try { const f = sessionStorage.getItem('pf-from'); sessionStorage.removeItem('pf-from'); return f === 'thoughts' || /\/thoughts(\.html)?$/.test(document.referrer.split(/[?#]/)[0]); } catch { return false; } })();
-  if (initialWork && !history.state?.storyEntry && !fromThoughts) {
+  // 제작 과정이나 클래식에서 왔으면 끼워 넣지 않는다. 닫기 · Esc · 뒤로 가기가 모두 한 번에 그 자리로 돌아간다.
+  const fromOther = (() => { try { const f = sessionStorage.getItem('pf-from'); sessionStorage.removeItem('pf-from'); return f === 'thoughts' || f === 'cine' || /\/(thoughts|cine)(\.html)?$/.test(document.referrer.split(/[?#]/)[0]); } catch { return false; } })() && history.length > 1;
+  if (initialWork && fromOther && !history.state?.storyEntry) history.replaceState({...history.state, storyEntry: true}, '', url.href);
+  if (initialWork && !history.state?.storyEntry) {
     const home = new URL(location.href);
     home.hash = '';
     history.replaceState(history.state, '', home);
