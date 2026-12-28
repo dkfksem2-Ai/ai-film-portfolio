@@ -1,0 +1,7 @@
+틈GO 골목의 고양이 울음 (cat-voice.js)
+실제 고양이를 녹음한 소리를 잘라 다듬었습니다. 모두 CC0(저작권 제한 없음)로 공개된 녹음입니다.
+
+- 처음 볼 때: "Cat meowing x5" by peridactyloptrix, https://freesound.org/people/peridactyloptrix/sounds/214759/
+- 가까이 올 때 · 코앞에 섰을 때 · 지나간 뒤: "MAD CAT !.wav" by temawas, https://freesound.org/people/temawas/sounds/133047/
+
+녹음은 ESC-50 자료 모음(https://github.com/karolpiczak/ESC-50)에 실린 것을 썼고, 그 모음의 LICENSE 파일에 두 녹음의 원래 조건이 CC0로 적혀 있습니다.
