@@ -91,7 +91,7 @@
      그림은 전부 room.html 안의 한 화면(room_fly.js)에서 그린다. 여기서는 동네 그림이 지금 놓인 자리와 진행만 보낸다 ---------- */
   let lit = false, f = 0, want = 0, landed = false, asked = false, ready = 0, wait = 0, sent = -1; // ready: 1 준비됨 · -1 못 씀(그때는 천천히 겹쳐 바꾼다)
   const tell = m => room?.contentWindow?.postMessage(typeof m === 'string' ? { pfRoom: m } : m, '*');
-  function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1228g'; }
+  function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1229'; }
   let upSent = 0; const tellUp = () => { const u = Math.round(P.up || 0); if (u !== upSent) { upSent = u; tell({ pfUp: u }); } }; // 연락처가 올라오면 안내 줄은 사라진다
   function land(on) {
     if (landed === on) return; landed = on; root.classList.toggle('in-room', on);

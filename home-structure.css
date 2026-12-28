@@ -163,3 +163,5 @@ html:has(.home-panel[open]) { overflow: hidden; }
 /* 261204: 제목 둘째 줄 앞의 작은 'AI로' (첫 줄 '그리고'와 같은 크기, 글줄 아래쪽에 붙는다) */
 .cl-hero-title .cl-it.cl-ai { vertical-align: baseline; margin: 0 .38em 0 0; letter-spacing: -.01em; font-family: var(--cl-sans); }
 @media (max-width: 640px) { :root:not(.story-document) .portfolio-home .cl-hero-title .r2 { padding-left: 0; } }
+/* 팀 카드는 단추가 셋: 넓은 화면에서 한 줄에 */
+@media (min-width: 1300px) { .hx-film--team .hx-film-a { gap: 10px !important; flex-wrap: nowrap; } .hx-film--team .hx-film-a > * { white-space: nowrap; flex: none; } }
