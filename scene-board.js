@@ -67,7 +67,7 @@
     const again = node('button', '', '다시 보기');
     const next = document.querySelector('.story-footer a[data-story]');
     const go = next.cloneNode(false);
-    go.textContent = '다음 작품 · 반찬통의 왕복 →';
+    go.textContent = '다음 작품 · ' + next.querySelector('strong').textContent + ' →';
     primary.before(player);
     player.append(primary, end);
     end.append(again, go);

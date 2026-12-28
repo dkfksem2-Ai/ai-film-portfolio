@@ -53,6 +53,50 @@
     main.append(process);
   }
 
+  // 본편을 그 자리에서 재생한다. 누르기 전에는 첫 화면과 재생 단추만 보인다
+  function filmStage(name, length, poster, src) {
+    const stage = document.createElement('div');
+    stage.className = 'story-film';
+    const video = document.createElement('video');
+    video.playsInline = true;
+    video.preload = 'none';
+    video.poster = poster;
+    video.src = src;
+    video.setAttribute('aria-label', name);
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'story-film-play';
+    play.setAttribute('aria-label', name + ' 재생, ' + length);
+    const pill = document.createElement('span');
+    pill.textContent = '▶ 영상 보기 ';
+    const time = document.createElement('small');
+    time.textContent = length;
+    pill.append(time);
+    play.append(pill);
+    play.addEventListener('click', () => {
+      video.play().catch(() => { video.controls = true; play.hidden = true; });
+    });
+    video.addEventListener('play', () => {
+      const held = document.activeElement === play;
+      video.controls = true;
+      play.hidden = true;
+      if (held) video.focus({preventScroll: true});
+      // 바깥 페이지의 배경음을 멈춘다(다른 작품 영상과 같은 신호)
+      document.dispatchEvent(new Event('portfolio-film-play'));
+      try { if (window.parent !== window) window.parent.document.dispatchEvent(new Event('portfolio-film-play')); } catch {}
+    });
+    video.addEventListener('error', () => {
+      if (!video.error) return;
+      play.hidden = false;
+      play.disabled = true;
+      pill.textContent = '영상을 재생할 수 없습니다';
+    });
+    window.addEventListener('portfolio-story-close', () => video.pause(), {once: true});
+    window.addEventListener('pagehide', () => video.pause(), {once: true});
+    stage.append(video, play);
+    return stage;
+  }
+
   function mountStory(work) {
     const teamCard = work === 'team' ? main.querySelector('.hx-film--team') : null;
     main.className = 'story-content';
@@ -80,16 +124,13 @@
       }, { once: true });
     } else {
       if (teamCard) {
-        const header = document.createElement('header');
-        header.className = 'story-team-intro';
-        const thumb = teamCard.querySelector('.hx-thumb img');
-        const text = document.createElement('div');
+        const header = document.createElement('section');
+        header.className = 'story-reel story-team-intro';
         const title = document.createElement('h1');
         title.textContent = works.team;
         const meta = document.createElement('p');
         meta.textContent = teamCard.querySelector('.hx-film-t small').textContent;
-        text.append(title, meta);
-        header.append(thumb, text);
+        header.append(filmStage('비상구 본편', '1분 34초', 'assets/v109/film-team.webp', window.PORTFOLIO_VIDEO_URLS.team), title, meta);
         main.append(header);
       }
       if (work !== 'team') {
