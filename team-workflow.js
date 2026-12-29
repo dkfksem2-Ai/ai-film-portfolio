@@ -31,7 +31,7 @@
       body.insertRow();
     }
     const row = body.rows[body.rows.length - 1];
-    for (const text of [tool,work,credit]) row.insertCell().textContent = text || '—';
+    for (const text of [tool,work,credit]) { const cell = row.insertCell(); cell.textContent = text || '—'; if (!text) cell.className = 'none'; }
   }
   process.querySelector('.pr-head').after(table);
 })();

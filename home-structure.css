@@ -165,3 +165,16 @@ html:has(.home-panel[open]) { overflow: hidden; }
 @media (max-width: 640px) { :root:not(.story-document) .portfolio-home .cl-hero-title .r2 { padding-left: 0; } }
 /* 팀 카드는 단추가 셋: 넓은 화면에서 한 줄에 */
 @media (min-width: 1300px) { .hx-film--team .hx-film-a { gap: 10px !important; flex-wrap: nowrap; } .hx-film--team .hx-film-a > * { white-space: nowrap; flex: none; } }
+.cl .cl-disclosure { color: #34504a !important; font-size: max(13px, .8vw) !important; }
+@media (max-width: 760px) {
+  /* 반찬통: PC에서 숨긴 사진 여섯 장이 자리만 차지해 한 화면 반이 비어 있었다 */
+  .story-document .cl-memory .cl-ph { display: none !important; }
+  .story-document .cl .cl-memory { padding: 40px 18px 34px !important; }
+  .story-document .cl-memory .cl-sub { text-align: center; text-wrap: balance; margin-inline: auto !important; }
+  .story-document .cl-memory .cl-cta { justify-content: center; }
+  .story-document .cl .cl-disclosure { padding: 0 18px 26px; text-align: center; }
+  /* 작은 글씨 */
+  .scene-tile-time { font-size: 13px !important; } .scene-board .scene-board-head h2 { font-size: 23px; } .scene-board-count { display: block; margin: 5px 0 0 -.8em; clip-path: inset(0 0 0 .7em); font-size: 14px !important; } .scene-board-head > :last-child { flex: none; white-space: nowrap; }
+  .story-content :is(dt, .pr-kicker, .poker-note, .mk-tag, .pr-tri-tag, .tgn-label, .shelf-year, .pr-case-k) { font-size: 13px !important; }
+}
+@media (hover: none) and (pointer: coarse) { #story-close:focus-visible { outline: 0 !important; box-shadow: none !important; } }

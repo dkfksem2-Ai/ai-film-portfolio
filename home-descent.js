@@ -80,7 +80,7 @@
   }
   function flying(s, t, L, cx, px) {
     const raw = (s - P.cT) / Math.max(1, P.cE - P.cT), g = pull?.ready ? pull : null, sail = g && !calm, q = 0, p = sail ? voyage(raw, g, t) : raw, k = L.k, S = seoul.s * k, x = W / 2 + (cx - W / 2) * k, y = L.hz - YH * S, see = !!g && L.u > .30 && f < .08;
-    pin?.classList.toggle('done', sail ? p > .46 && p < .73 && g.set().every(L => L.u >= 1) : p > .335 && p < .545); pin?.classList.toggle('more', sail ? raw > -.15 && p < .10 : p > .70 && p < .915);
+    pin?.classList.toggle('done', sail ? raw < 1.02 && p > .46 && p < (tall ? .65 : .73) && g.set().every(L => L.u >= 1) : p > .335 && p < .545); pin?.classList.toggle('more', sail ? raw > -.15 && p < .10 : p > .70 && p < .915);
     if (sail && p > .09 !== turned) { turned = p > .09; if (turned && s > sPrev) window.SpaceSfx?.play('whoosh', .45); } sPrev = s;
     const x0 = W * (tall ? .16 : .06), y0 = -H * .56, x1 = hill.x + SUN[0] * hill.w, y1 = (SUN[1] - HY1 / N.hill[1]) * hill.h, path = a => { const b = Math.min(1, (a - .30) / .70); return b < 0 ? [x0 + (x1 - x0) * 1.5 * b, y0 + (y1 - y0) * 2.3 * b] : [mix(x0, x1, 1 - (1 - b) ** 1.5), mix(y0, y1, 1 - (1 - b) ** 2.3)]; };
     if (g) { show(g.cv, see); if (see) g.paint(t, { x, y, s: S, p: sail ? (p - .345) / .10 : p / .46, q, fl: sail ? p : 0, hurry: raw > .56 ? 1.7 : 1.15, look: [mx, my], sky: [2022 * seoul.s / sky.s, sky.d / sky.s], hr: [hill.x, hill.y, hill.w, hill.h], mx: px, path, sa: [0, 0], tail: mix(.26, .06, ss(.45, .97, q)), tl: 1 - .55 * ss(.82, 1, q) }); }
@@ -91,7 +91,7 @@
      그림은 전부 room.html 안의 한 화면(room_fly.js)에서 그린다. 여기서는 동네 그림이 지금 놓인 자리와 진행만 보낸다 ---------- */
   let lit = false, f = 0, want = 0, landed = false, asked = false, ready = 0, wait = 0, sent = -1; // ready: 1 준비됨 · -1 못 씀(그때는 천천히 겹쳐 바꾼다)
   const tell = m => room?.contentWindow?.postMessage(typeof m === 'string' ? { pfRoom: m } : m, '*');
-  function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1229'; }
+  function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1229m'; }
   let upSent = 0; const tellUp = () => { const u = Math.round(P.up || 0); if (u !== upSent) { upSent = u; tell({ pfUp: u }); } }; // 연락처가 올라오면 안내 줄은 사라진다
   function land(on) {
     if (landed === on) return; landed = on; root.classList.toggle('in-room', on);
@@ -115,7 +115,7 @@
     const row = n => hz + (n - YH) * seoul.s * k;
     if (live) { live.layers.length = 0; live.bank = on ? { x: sx + px * .4, y: sy, s: sk, fade: [row(193), row(587)] } : null; if (live.bank && live.bank.fade[1] <= 0) live.bank = null; }
     clouds.forEach((e, i) => {
-      const [dy, z0, d, off, op0] = CL[i], n = N[e.dataset.k], m = 1 + d * (1 - ss(0, .92, L.u)), z = Math.max(W, H * .9) * z0 / n[0] * m, y = hz + (row(280) - hz) * (1 + (m - 1) * .30) + dy * H * m * .55 - n[1] * z / 2, op = op0 * (1 - ss(.74, .96, L.u)), see = op > .01 && y < H * (live ? 1 : AHEAD) && y + n[1] * z > 0; if (!live) show(e, see);
+      const [dy, z0, d, off, op0] = CL[i], n = N[e.dataset.k], m = 1 + d * (1 - ss(0, .92, L.u)), z = Math.max(W, H * .9) * z0 / n[0] * m, y = hz + (row(280) - hz) * (1 + (m - 1) * .30) + dy * H * m * .55 - n[1] * z / 2 - (tall ? H * .20 * (1 - ss(0, .34, L.u)) : 0), op = op0 * (1 - ss(.74, .96, L.u)), see = op > .01 && y < H * (live ? 1 : AHEAD) && y + n[1] * z > 0; if (!live) show(e, see);
       if (see) { const x = (W - n[0] * z) / 2 + off * W * .4 * m + px * (1 + d); if (live) live.layers.push({ k: 'band' + e.dataset.k.slice(-1), x, y, z, h: n[1] * z, v: 1.2 + d * .3, op, zl: [.36, .58, .78, .97][i] }); else { put(e, x, y, z); e.style.opacity = op; } }
     });
     P.up = f === 1 ? clamp((s + H - P.foot) * .72, 0, H * .34) : 0; // 맨 끝에서는 방이 조금 올라가 연락처에 가리지 않는다
@@ -159,7 +159,7 @@
   }
   // 휴대폰: 내려가는 동안에는 '인트로' 단추를 치우고, 올리거나 맨 위 · 방에 오면 다시 보인다
   let lastY = scrollY, trip = 0;
-  if (matchMedia('(max-width: 760px)').matches) addEventListener('scroll', () => { const y = scrollY, d = y - lastY; lastY = y; trip = Math.sign(d) === Math.sign(trip) ? trip + d : d; if (Math.abs(trip) > 24 || y < H * .4) root.classList.toggle('nav-away', trip > 0 && y > H * .4 && y < P.max - 60); }, { passive: true });
+  if (matchMedia('(max-width: 760px)').matches) addEventListener('scroll', () => { const y = scrollY, d = y - lastY; lastY = y; trip = Math.sign(d) === Math.sign(trip) ? trip + d : d; if (Math.abs(trip) > 24 || y < H * .4) root.classList.toggle('nav-away', trip > 0 && y > H * .4 && y < P.max - 60); root.classList.toggle('past-room', trip > 0 && (P.up || 0) > 90); }, { passive: true });
   function kick() { if (!raf && !root.classList.contains('front-hold')) raf = requestAnimationFrame(tick); }
   load(by.sky); load(clouds[0]); size();
   addEventListener('scroll', kick, { passive: true });

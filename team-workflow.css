@@ -6,10 +6,15 @@
 .team-workflow th:first-child { width: 11%; padding-left: 0; }
 .team-workflow th:nth-child(2) { width: 19%; }
 .team-workflow th:nth-child(4) { width: 25%; }
-@media(max-width:620px) {
-  .team-workflow { overflow-wrap: anywhere; }
-  .team-workflow :is(th,td) { font-size: 13px; line-height: 1.46; padding: 10px 4px; }
-  .team-workflow th:first-child { width: 14%; }
-  .team-workflow th:nth-child(2) { width: 20%; }
-  .team-workflow th:nth-child(4) { width: 25%; }
+@media(max-width:760px) {
+  /* 비상구: 네 칸으로 눌린 표를 단계별 묶음으로 */
+  .team-workflow, .team-workflow :is(tbody, tr, th, td) { display: block; width: auto !important; }
+  .team-workflow thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .team-workflow tbody { padding: 20px 0 6px; border-top: 1px solid #424c46; } .team-workflow tbody:last-child { border-bottom: 1px solid #424c46; }
+  .team-workflow :is(th, td) { padding: 0 !important; border: 0; font-size: 15px; line-height: 1.6; }
+  .team-workflow tbody th { margin-bottom: 12px; font-size: 21px; font-weight: 700; line-height: 1.3; color: #f2eee5; }
+  .team-workflow tr { padding-bottom: 18px; }
+  .team-workflow td:nth-last-child(3) { display: inline-block; margin-bottom: 8px; padding: 4px 12px !important; border: 1px solid #56625b; border-radius: 999px; font-size: 14px; color: #dfe9e4; }
+  .team-workflow td.none { display: none; }
+  .team-workflow td:last-child { margin-top: 6px; font-size: 14px; color: #afe4e5; }
 }

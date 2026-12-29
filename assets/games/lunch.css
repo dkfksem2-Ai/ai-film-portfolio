@@ -91,3 +91,5 @@ body[data-era="a"] { --f: "Galmuri11", monospace; --fw: 700; } body[data-era="b"
 @media (max-height: 480px) { .start49 { min-height: 64px; width: 240px; font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { .start49, .start49 i::before, .start49 i::after, .e49, .e49 svg { transition: none !important; } }
 @media (max-width: 700px) { #f-write { padding: 34px 30px 30px; gap: 10px; } #f-form { gap: 8px; } #f-text { height: calc(3em + 8px); } #f-form .row, #f-note .row:not(.end) { flex-wrap: nowrap; gap: 8px 12px; padding-right: 46px; } #f-form .go { padding: 0 19px; white-space: nowrap; } #f-form .plain { font-size: 15.5px; white-space: nowrap; padding: 0; } }
+
+@media (max-width: 700px) { .gate .lede { padding: 9px 20px 10px; background: linear-gradient(90deg, #1a0d0600, #1a0d06d9 9% 91%, #1a0d0600); } }

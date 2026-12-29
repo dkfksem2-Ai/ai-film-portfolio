@@ -46,8 +46,9 @@
  function map(w,h){
   const pan=w/h<1.04;
   const fill=document.documentElement.classList.contains('room-embed'); // 홈의 마지막 장면: 넓은 창에서는 화면을 꽉 채운다
-  const scale=pan?h/sh:fill&&w/h>sw/sh?w/sw:Math.min(w/sw,h/sh);
-  const width=sw*scale,height=sh*scale,left=pan?0:(w-width)/2,top=(h-height)/2,objects={};
+  const foot=pan?Math.min(196,h*.31):0;
+  const scale=pan?(h-foot)/sh:fill&&w/h>sw/sh?w/sw:Math.min(w/sw,h/sh);
+  const width=sw*scale,height=sh*scale,left=pan?0:(w-width)/2,top=pan?0:(h-height)/2,objects={};
   for(const [k,c] of Object.entries(ref.cards)){
    objects[k]={film:films[k],caption:ref.works[k],card:c.rect.map(x=>x*scale),dot:c.anchor.map(x=>x*scale)};
   }
@@ -229,7 +230,7 @@
    stage.style.setProperty('--lateral',Math.min(26,g.left,g.width*.023)+'px');
    stage.style.setProperty('--factor',manifest.overscan);
    stage.style.setProperty('--label',clamp(13*g.width/1456,11,22)+'px');
-   stage.dataset.small=g.width<805?'yes':'no';
+   stage.dataset.small=g.width<(g.pan?560:805)?'yes':'no';
    scene.dataset.pan=g.pan?'yes':'no';
    if(g.pan){
     // Keep a whole film in view on entry. Include the root when there is room.

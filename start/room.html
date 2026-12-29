@@ -269,6 +269,13 @@ body{margin:0;color:#faf8f3;font:600 16px/1.4 "Pretendard Variable","Malgun Goth
 @media(max-width:760px){#show{place-items:start center;padding:76px 14px 20px}#show .how49{width:100%;min-width:0}.steps49{grid-template-columns:1fr}.tabs49 button{font-size:19px;padding:0 .9em}#show .bar button{flex:1;padding:0 10px;font-size:16px}#stage[data-small=yes] ~ *{--x:0}}
 @media(max-height:560px){#show .how49{width:min(94vw,calc((100svh - 190px)*1.7778))}.steps49 p{display:none}}
 @media(prefers-reduced-motion:reduce){#stage .room-card,#stage .room-card::after,#tvPlay button.nn49,#tvPlay button.nn49::after,.steps49 *{animation:none!important}}
+#intro[data-pan=yes] :is(#pick,#panGuide){z-index:22}body.flying #intro[data-pan=yes] #pick{opacity:0!important;pointer-events:none!important}#intro[data-pan=yes]::after{content:"";position:absolute;z-index:21;inset:auto 0 0;height:min(300px,38svh);pointer-events:none;background:linear-gradient(#0b090700,#0b0907 38%);opacity:var(--near,1)}
+#intro[data-pan=yes] #panGuide #rail{display:none}
+#intro[data-pan=yes] #jumpWorks{gap:8px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;overflow:visible}
+#intro[data-pan=yes] #jumpWorks button{display:block;position:relative;height:auto;min-height:0;padding:0;border-radius:12px;overflow:hidden;background:#17110c;color:#f3eee6;box-shadow:inset 0 0 0 1.5px #ffffff2e;text-decoration:none;font:700 15px/1 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;letter-spacing:-.02em}
+#jumpWorks button img{display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/9;object-fit:cover;filter:brightness(.72);transition:filter .25s}#jumpWorks button b{display:grid;place-items:center;height:30px;font-weight:700}
+#intro[data-pan=yes] #jumpWorks button.now{background:rgb(var(--g));color:#0a0f1f;box-shadow:0 0 0 2px rgb(var(--g))}#jumpWorks button.now img{filter:none}
+@media(max-height:620px){#jumpWorks button img{aspect-ratio:21/9}#jumpWorks button b{height:26px}}
 </style>
 </head>
 <body><section id="intro" data-phase="room" aria-label="별자리 방: 물건을 고르면 그 작품의 게임이 시작됩니다">
@@ -277,12 +284,12 @@ body{margin:0;color:#faf8f3;font:600 16px/1.4 "Pretendard Variable","Malgun Goth
  <div id="pick" aria-live="polite"><span class="pk-th" aria-hidden="true"><img alt="" decoding="async"></span><div class="pk-tx"><div class="pk-hd"><p class="word" aria-hidden="true"><span class="w-memory"><i>반찬통</i></span><span class="w-tumgo"><i>틈<b>GO</b></i></span><span class="w-team"><i>비상<b>구</b></i></span></p><span class="pk-tag"></span></div><p id="pickDesc"></p></div><button type="button" id="pickHow">하는 법</button><button type="button" id="pickGo"><svg class="pad" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true"><path d="M8.2 2h11.6c3.4 0 5.4 2.6 6.2 6.2l1.3 6.3c.6 2.9-3 4.7-5.1 2.5L19.300 14H8.700l-2.900 3c-2.100 2.200-5.700.4-5.100-2.500L2 8.200C2.800 4.600 4.800 2 8.200 2Zm.1 3.600v1.900H6.400v2h1.900v1.900h2V9.500h1.900v-2h-1.900V5.600Zm10.900.300a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Zm2.700 2.700a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600Z"/></svg>게임 시작<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></button></div>
  <div id="show" role="dialog" aria-modal="true" aria-labelledby="howT"><div class="set how49"><div class="tabs49" role="group" aria-label="게임 고르기"><button type="button" data-k="dish">반찬통</button><button type="button" data-k="bag"><span>틈</span>GO</button><button type="button" data-k="headset">비상구</button></div><h3 id="howT" class="vh49">하는 법</h3><div class="scr"><video muted loop playsinline preload="none"></video></div><ol class="steps49"></ol><div class="bar"><button type="button" id="howGo">이 게임 시작하기</button><button type="button" id="showX">방으로 돌아가기</button></div></div></div>
  <div id="nodeTip" role="tooltip" hidden></div>
- <div id="panGuide"><span>좌우로 밀어 둘러보기</span><div id="rail"></div><div id="jumpWorks" role="group" aria-label="작품 위치"></div></div>
+ <div id="panGuide"><div id="rail"></div><div id="jumpWorks" role="group" aria-label="작품 위치"></div></div>
 </section>
 <script>try{if(parent!==window&&parent.SpaceSfx)window.SpaceSfx=parent.SpaceSfx}catch{}if(!window.SpaceSfx)document.write('<script src="../assets/ui/space-sfx.js?v=1228c"><\/script>')</script>
 <script>if(location.protocol==="file:")document.write('<script src="assets/nb3/layers_v3/off_local.js?v=1228b"><\/script>')</script>
 <script src="assets/depth3.js"></script>
-<script src="assets/room_end.js"></script>
+<script src="assets/room_end.js?v=1229m"></script>
 <script src="assets/room_fly.js?v=1228b"></script>
 <script src="assets/room_tree.js?v=1228b"></script>
 <script>
@@ -301,7 +308,7 @@ if(parent!==window)document.documentElement.classList.add('embed');
  document.getElementById('stage').addEventListener('mousedown',e=>{if(e.target.closest('[aria-hidden=true]'))e.preventDefault()});
  RoomEnd.mount(document.getElementById('stage'),i=>i===0?openShow():choose(['monitor','dish','bag','headset'][i]));
  for(const k of KEYS){const g=G[k],b=$(`.room-card[data-object=${k}]`);b.removeAttribute('aria-haspopup');b.setAttribute('aria-label',`${g.n} 고르기. ${g.tag}${g.warn?'. '+g.warn:''}`);b.querySelector('.room-caption').innerHTML=`<span class="${g.w.slice(1)}">${g.l}</span>`;b.querySelector('.room-still').remove();
-  const j=$(`#jumpWorks [data-jump=${k}]`);j.textContent=g.t;j.setAttribute('aria-label',g.n+' 보기');j.onclick=()=>{chosen=true;pick(k);light();const v=$('#roomViewport');v.scrollTo({left:MID[k]/2720*$('#stage').clientWidth-v.clientWidth/2,behavior:calm?'instant':'smooth'})}}
+  const j=$(`#jumpWorks [data-jump=${k}]`);j.innerHTML=`<img src="../assets/games/card-${g.c}.webp" alt="" decoding="async"><b>${g.t}</b>`;j.setAttribute('aria-label',g.n+' 보기');j.onclick=()=>{chosen=true;pick(k);light();const v=$('#roomViewport');v.scrollTo({left:MID[k]/2720*$('#stage').clientWidth-v.clientWidth/2,behavior:calm?'instant':'smooth'})}}
  $('.room-card[data-object=monitor]').tabIndex=-1;$('#pickGo').onclick=()=>start(cur);$('#pickHow').onclick=()=>openShow();
  // 모니터: 화면 네 귀퉁이에 맞춰 플레이 화면을 눕히고, 모니터가 움직이는 대로 따라 움직인다
  const tv=document.createElement('div');tv.id='tv';tv.setAttribute('aria-hidden','true');$('#stage').insertBefore(tv,$('#portals'));
@@ -345,7 +352,7 @@ if(parent!==window)document.documentElement.classList.add('embed');
  const stage=document.getElementById('stage'),body=document.body;let F=null,u=1,rect=[0,0,innerWidth,innerWidth*.75],hole=1,rest=9,rev=false,raf=0,last=0;const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
  const paint=()=>{if(!F)return;const show=hole<1;F.cv.style.visibility=show?'visible':'hidden';F.cv.style.opacity=rev?sm(1,.90,u):1;if(show)F.draw(u,rect,hole)};
  const run=t=>{raf=0;const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(u<1||hole>=1)return;rest+=dt;hole=1-Math.pow(1-Math.min(1,Math.max(0,(rest-.06)/1.9)),1.9); /* 빛이 터지며 앉은 자리에서부터 방이 따뜻해진다 */if(hole>.02&&!body.classList.contains('power')){body.classList.add('power');tree?.start()}if(hole>.62&&body.classList.contains('flying')){body.classList.remove('flying');show();again()}paint();if(hole<1)raf=requestAnimationFrame(run);else last=0};body.classList.contains('power')||parent===window&&body.classList.add('power');
- function fly(m){rect=m.r||rect;const was=u;u=m.pfFly;
+ function fly(m){rect=m.r||rect;const was=u;u=m.pfFly;intro.style.setProperty('--near',sm(.56,.80,u).toFixed(3));
   if(u<1){if(was===1&&hole>=1)rev=true;else if(u>was)rev=false;hole=0;rest=0;window.ROOM_SLEEP=u<.88;if(u<.88){rev=false;tree?.stop()}body.classList.remove('power');if(!body.classList.contains('flying')){body.classList.add('flying');show()}if(F?.lost)return;paint()}
   else if(was<1||hole<1){window.ROOM_SLEEP=false;if(rev||!F||F.lost||m.still){rev=false;hole=1;rest=9;tree?.start(!!tree&&m.still);body.classList.remove('flying');paint();show();return}if(!raf){last=0;raf=requestAnimationFrame(run)}}}
  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if('pfFly' in e.data){fly(e.data);return}if('pfUp' in e.data){document.documentElement.style.setProperty('--up',e.data.pfUp);return}const m=e.data.pfRoom;if(m==='sleep'){closeShow();window.ROOM_SLEEP=true;show()}if(m==='wake'){window.ROOM_SLEEP=false;light();show();again()}if(m==='arrive'){body.classList.remove('hint');void body.offsetWidth;setTimeout(()=>u===1&&body.classList.add('hint'),F?1900:0)}});

@@ -126,3 +126,5 @@ html.in-room .about-footer, html.in-room .about-sources { opacity: 1 !important;
 .to-works { display: none; }
 @media (max-width: 760px) { html.in-room .qn { translate: -50% 160%; opacity: 0; pointer-events: none; }
   html.in-room:not(.story-document) .to-works { display: inline-flex; position: fixed; z-index: 91; right: 12px; top: 10px; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: #fff; text-decoration: none; font: 600 14px/1 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; background: #0b1024b8; border: 1px solid #ffffff40; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } }
+
+@media (max-width: 760px) { .to-works { transition: transform .35s cubic-bezier(.2, .8, .2, 1); } html.past-room :is(.to-intro, .to-works):not(:focus-visible) { transform: translateY(-140%) !important; } }

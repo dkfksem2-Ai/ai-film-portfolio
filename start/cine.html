@@ -73,7 +73,7 @@ dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-ali
 #nogl{display:none}
 @media(max-width:760px){
  .c{flex-direction:column;align-items:flex-start;gap:14px}.c p{max-width:30ch}
- .yr{display:inline;color:#ffd9a0;margin-left:.15em}#pin:after{height:52%;background:linear-gradient(#0000,#000b 45%,#000e)}
+ .yr{display:block;position:absolute;left:-.03em;bottom:100%;font:900 clamp(76px,25vw,150px)/.94 PT,"Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.05em;color:#fff;text-shadow:0 4px 30px #0006}#pin:after{height:52%;background:linear-gradient(#0000,#000b 45%,#000e)}
  #cap{bottom:92px}.b{min-height:46px;padding:0 18px}
  #line button{font-size:0}#line button[aria-current]{font-size:15px}
  #line button,#line button:first-of-type,#line button:last-of-type,#line button:not(:first-of-type):not(:last-of-type){min-width:0;width:calc(100%/6);transform:translateX(-50%);text-align:center}#line button:first-of-type:before,#line button:last-of-type:before{left:50%;right:auto}
@@ -83,7 +83,7 @@ dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-ali
 @media(max-aspect-ratio:9/10){.hs{width:auto;left:var(--pad)!important;right:var(--pad)!important;justify-content:flex-start;gap:16px}.hs .s{font-size:clamp(25px,6.9vw,52px)}.hs .x{padding-top:14px}.ht{bottom:92px}.ht span{display:none}.hl{font-size:15px;padding:8px 0}.hl small{display:none}#foot .fr{flex-wrap:wrap}#foot .fr>span{order:3;width:100%;justify-content:center;min-height:0;font-size:14px}.hs{gap:12px}.hs .s{font-size:clamp(20px,5.5vw,46px);line-height:1.3}.hs .w{font-size:clamp(24px,6.2vw,52px);padding:.04em 0 .12em}.hs .w i{font-size:2.3em}.hs .mm{line-height:1.08!important}.hs .mm i{font-size:1.5em}.hs .mm span:first-child i{font-size:2.05em}.hs .mm b{grid-template-columns:2.1em 1fr}.hs .x{padding-top:10px}.hs .act{margin-top:10px}}
 @media(max-height:560px) and (min-aspect-ratio:9/10){.hs{gap:12px;top:50px;bottom:74px}.hs .x>p,.ht{display:none}.hs .s{font-size:clamp(20px,2.6vw,30px)}.hs .x{padding-top:8px}.hs .act{margin-top:8px}.hl{padding:6px 0}.m{margin-bottom:24px}}
 @media(hover:none) and (pointer:coarse){#foot a.m{padding:8px 0}.hp i{display:none}}
-@media(max-width:760px){#bar::before{content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;background:linear-gradient(#0000008c,#0000);transition:opacity .3s}#bar.dark::before{opacity:0}}
+@media(max-width:760px){#bar::before{content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;background:linear-gradient(#00000066,#0000);transition:opacity .3s}#bar.dark::before{opacity:0}}
 </style>
 </head>
 <body>
@@ -99,6 +99,6 @@ dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-ali
 <script src="../video-config.js?v=1228c"></script>
 <script>if(location.protocol==="file:")document.write('<script src="assets/cine/data.js?v=1228d"><\/script>')</script>
 <script src="cine-fx.js?v=1228d"></script>
-<script src="cine-hall.js"></script>
-<script src="cine.js?v=1228c"></script>
+<script src="cine-hall.js?v=1229m"></script>
+<script src="cine.js?v=1229m"></script>
 </body></html>

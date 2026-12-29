@@ -46,7 +46,7 @@ function layout(A,tall){const id=A.toFixed(3)+tall;if(lay?.id===id)return lay;co
  if(tall){const gx=hw*.10,pw=(hw*2-gx*3)/2;o.sh=-.12;o.yf=-1.70;[0,1,2,3].forEach(i=>{const c=i%2,r=i>>1,ph=pw*RAT,x=-hw+gx+pw/2+c*(pw+gx),bot=r?-1.55:1.55-.35+.05;o.it.push({x,b:bot,pw,ph,lb:bot+ph+.12,lc:.92,k:KZ[i]});});}
  else{const m=hw*.075,gx=hw*.032,pw=Math.min((hw*2-m*2-gx*3)/4,3.6),tw=pw*4+gx*3;o.sh=-.50;o.yf=.27;[0,1,2,3].forEach(i=>{const ph=pw*RAT;o.it.push({x:-tw/2+pw/2+i*(pw+gx),b:.38,pw,ph,lb:.38+ph+.24,lc:Math.min(2.35,pw*.80),k:KZ[i]});});}
  o.it.forEach((q,i)=>{const k=q.k;q.X=q.x*k;q.Y=(q.b+q.ph/2)*k;q.Z=-D0*k;q.W=q.pw*k;q.Hh=q.ph*k;
-  const fw=tall?.90:.55,d=Math.max(q.W/(fw*2*TG*A),q.Hh/((tall?.5:.62)*2*TG)),sd=tall?0:i%2?1:-1,nx=tall?0:.335,ny=tall?.16:.02;q.side=sd;q.cam=[q.X-sd*nx*d*TG*A,q.Y-ny*d*TG,q.Z+d];});
+  const fw=tall?.90:.55,d=Math.max(q.W/(fw*2*TG*A),q.Hh/((tall?.5:.62)*2*TG)),sd=tall?0:i%2?1:-1,nx=tall?0:.335,ny=tall?.28:.02;q.side=sd;q.cam=[q.X-sd*nx*d*TG*A,q.Y-ny*d*TG,q.Z+d];});
  o.end=[0,0,0];return o;}
 const EC=5.80; // 카메라가 처음 자리로 돌아오는 때
 let st=null;

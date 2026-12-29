@@ -12,7 +12,7 @@ const WORKS=[
 const WD=3061/1312,TD=1530/2720,DR=[.6926,.3948,.7360,.5869],DT=[.4529,.6757,.5327,.7614];
 const SC=[
  {s:'attic',a:2720/1530,c:[.5,.5],z:1.02,o:[.3360,.3497],hero:1,pc:[.47,.5],w:-1,d:.84},
- {s:'phx',a:2720/1530,c:[.5,.5],z:1.02,i:[.262,.315],o:[.198,.150],tx:[['CG',.800,.225,.385],['REEL',.800,.490,.252]],px:[['CG',.735,.165,.215],['REEL',.735,.272,.142]],pc:[.468,.5],w:0,d:1},
+ {s:'phx',a:2720/1530,c:[.5,.5],z:1.02,i:[.262,.315],o:[.198,.150],tx:[['CG',.800,.225,.385],['REEL',.800,.490,.252]],px:[['CG',.705,.165,.215],['REEL',.705,.272,.142]],pc:[.468,.5],w:0,d:1},
  {s:'pix',a:WD,c:[.5,.56],z:1.02,i:[.5,.86],o:[.5,.88],tx:[['19',.19,.33,.48],['99',.81,.33,.48]],px:[],y:1999,pc:[.5,.5],w:1},
  {s:'d3',a:WD,c:[.52,.56],z:1.02,i:[.485,.86],o:[.485,.86],tx:[['20',.18,.33,.45],['07',.822,.33,.45]],px:[],y:2007,pc:[.54,.5],w:1},
  {s:'real',a:WD,c:[.48,.5],z:1.02,i:[.39,.86],o:[.587,.27],tx:[['20',.176,.33,.44],['26',.568,.33,.44]],px:[],y:2026,pc:[.35,.5],w:1},
@@ -21,7 +21,7 @@ const SC=[
  {s:'exr',a:WD,ta:TD,t:1,c:[.53,.5],z:1.02,door:DR,dt:DT,holo:1,pc:[.5,.5],w:3}];
 SC.forEach(q=>{if(q.door){const m=d=>[(d[0]+d[2])/2,(d[1]+d[3])/2];q.im=m(q.door);q.it=m(q.dt);}});
 const dr=q=>tall&&q.t?q.dt:q.door,Lo=q=>q.door?(tall?q.it:q.im):q.o,Li=q=>q.door?(tall?q.it:q.im):q.i;
-const N=SC.length;
+const N=SC.length,WHITE=[[.75,.91],[1.16,1.31],[5.47,5.57],[7.68,8.0]];
 const HL=window.CineHall.L,TOP=N+HL,STOP=[0,1,2,5,6,N+.12],LABEL=['Intro','CG Demo Reel','반찬통의 왕복','틈GO','비상구','Selected Films'];
 /* 장면마다 다른 전환. 0번은 다락방 문틈에서 터진 빛이 방을 덮고, 걷히면 아이는 피닉스맨이 되어 있다. 나머지는 cine-fx.js, 문 안은 cine-hall.js */
 const FXK=[null,'fly','turn','lid','dust','phone','lift','door'];
@@ -210,7 +210,8 @@ function labels(){
  const cur=t<.52?i:i+1,w=c=>c>=N?-2:SC[c].w,A=w(Math.min(i,N)),B=w(i+1);
  caps.forEach((c,j)=>{const id=j;let a=0;if(id===A)a=B===A?1-ss(.20,.30,t)+ss(.86,.97,t):1-ss(.20,.32,t);else if(id===B)a=i?ss(.86,.97,t):ss(.93,.995,t);c.style.opacity=a;c.style.visibility=a>.01?'visible':'hidden';c.style.transform=`translateY(${(1-a)*14}px)`;});
  const end=ss(N-.80,N-.66,uu);const go0=ss(.90,.99,u),sc=Math.min(go0,1-end),ls=Math.min(go0,1-ss(TOP-.80,TOP-.55,u));$('pin').style.setProperty('--scrim',sc*lerp(1,.42,ss(5.55,5.95,uu))*(1-ss(5.24,5.36,uu)*(1-ss(5.80,5.97,uu)))*(1-ss(1.22,1.27,uu)*(1-ss(1.86,1.92,uu))));line.style.opacity=ls;line.style.visibility=ls<.02?'hidden':'visible';const ho=1-ss(.01,.16,u);$('hero').style.opacity=ho;$('hero').style.visibility=ho<.02?'hidden':'visible';
- $('bar').classList.toggle('dark',u<.30||u>TOP-.50);const yq=SC[cur];if(yq?.y&&yq.y!==yrs){yrs=yq.y;document.querySelector('.yr').textContent=yrs;}
+ $('bar').classList.toggle('dark',u<.30||u>TOP-.50||WHITE.some(q=>u>q[0]&&u<q[1])); // 화면이 하얗게 트이는 순간에는 위 글자를 먹색으로 바꾼다
+ const yq=SC[cur];if(yq?.y&&yq.y!==yrs){yrs=yq.y;document.querySelector('.yr').textContent=yrs;}
  frame(u);
  const p=even(pos(u));$('dot').style.left=p*100+'%';line.firstElementChild.firstElementChild.style.transform=`scaleX(${p})`;
  let s=0;STOP.forEach((x,j)=>{if(u>=x-.35)s=j;});if(s!==shown){shown=s;btn.forEach((b,j)=>j===s?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));}

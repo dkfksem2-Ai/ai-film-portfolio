@@ -690,14 +690,13 @@ button.lab[data-t]{padding-block:6px;min-height:28px}
 .film-line{margin:0 0 10px;font:600 clamp(15px,1.15vw,19px)/1.5 var(--ui);color:#ece2cd}
 .film-facts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 18px;margin:0 0 8px}
 .film-facts div{display:flex;gap:8px;align-items:baseline}
-.film-facts dt{color:var(--faint)}
+.film-facts dt{color:var(--faint);white-space:nowrap}
 .film-facts dd{margin:0;font:500 13px/1.4 var(--ui);color:#d9cfbd}
 .player{width:min(100%,1240px,calc((100svh - 360px) * 16 / 9))}
 @media (max-width:760px){
   .film-head{flex-direction:column;align-items:flex-start}
   .film-side{max-width:none;text-align:left}
   .film-facts{justify-content:flex-start}
-  .film-facts div:last-child{display:none}
 }
 
 /* 03 Role Position: 소개 문단과 엔딩 연출을 한 칸에 */
