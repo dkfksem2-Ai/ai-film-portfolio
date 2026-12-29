@@ -16695,6 +16695,48 @@ function placeExhibitWall() {
 }
 
 
+/* 휴대폰: 큰 그림은 정확히 절반(또는 그 절반)으로 줄여 그래픽 메모리에 올리고, 다 올린 원본은 바로 버린다.
+   로비 그림은 64칸 격자라 정확히 절반일 때만 칸 사이가 번지지 않는다 */
+const PHONE57=matchMedia("(pointer: coarse)").matches||/[?#&]phone57/.test(location.href);
+function shrink57(gl){
+  const store=gl.texStorage2D,sub=gl.texSubImage2D;let wait=null,f1=null,f2=null;
+  const done=()=>{if(!wait)return;const w=wait;wait=null;store.call(gl,...w.a)};
+  gl.texStorage2D=function(...a){
+    done();const [tg,lv,fm,w,h]=a;
+    if(tg!==gl.TEXTURE_2D||Math.max(w,h)<=1024||(fm!==gl.SRGB8_ALPHA8&&fm!==gl.RGBA8))return store.apply(gl,a);
+    wait={a,tex:gl.getParameter(gl.TEXTURE_BINDING_2D)};
+  };
+  gl.texSubImage2D=function(...a){
+    const im=a[6];
+    if(!wait||a.length!==7||a[1]!==0||!im||typeof im!=="object"){
+      done();if(a.length===7&&im&&im.width===0&&window.ImageBitmap&&im instanceof ImageBitmap)return; // 이미 버린 원본
+      return sub.apply(gl,a);
+    }
+    const {a:[tg,lv,fm,w,h],tex}=wait;wait=null;
+    const sheet=lv===1&&w%64===0&&h%64===0;let n=1;
+    while(Math.max(w,h)/2**n>(sheet?2048:1152)&&n<3)n++;
+    const od=gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING),or=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING),sc=gl.isEnabled(gl.SCISSOR_TEST);
+    if(sc)gl.disable(gl.SCISSOR_TEST);
+    f1||=gl.createFramebuffer();f2||=gl.createFramebuffer();
+    const part=(t,fb,to)=>{gl.bindFramebuffer(to,fb);gl.framebufferTexture2D(to,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0)};
+    let from=gl.createTexture(),fw=w,fh=h;gl.bindTexture(gl.TEXTURE_2D,from);
+    store.call(gl,gl.TEXTURE_2D,1,fm,w,h);sub.call(gl,gl.TEXTURE_2D,0,0,0,a[4],a[5],im);
+    for(let i=1;i<=n;i++){
+      const tw=Math.max(1,Math.round(w/2**i)),th=Math.max(1,Math.round(h/2**i)),last=i===n,to=last?tex:gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,to);
+      store.call(gl,gl.TEXTURE_2D,last?Math.min(lv,Math.floor(Math.log2(Math.max(tw,th)))+1):1,fm,tw,th);
+      if(!last){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)}
+      part(from,f1,gl.READ_FRAMEBUFFER);part(to,f2,gl.DRAW_FRAMEBUFFER);
+      gl.blitFramebuffer(0,0,fw,fh,0,0,tw,th,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+      part(null,f1,gl.READ_FRAMEBUFFER);part(null,f2,gl.DRAW_FRAMEBUFFER);
+      gl.deleteTexture(from);from=to;fw=tw;fh=th;
+    }
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,od);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,or);
+    if(sc)gl.enable(gl.SCISSOR_TEST);
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    if(window.ImageBitmap&&im instanceof ImageBitmap)setTimeout(()=>im.close(),0);
+  };
+}
 async function openWorld() {
   let buffer;
   [data,buffer]=await loadWorld();
@@ -16703,6 +16745,7 @@ async function openWorld() {
   surface.width=innerWidth;surface.height=innerHeight;
   const gl=surface.getContext("webgl2",{antialias:false,alpha:true,powerPreference:"low-power"});
   if(!gl)throw Error("WebGL 2");
+  if(PHONE57)shrink57(gl);
   await W4.paint();
   renderer=new T.WebGLRenderer({canvas:surface,context:gl,antialias:false,powerPreference:"low-power"});
   renderer.debug.checkShaderErrors=false;
@@ -17523,8 +17566,8 @@ function installUI311({
 
   function guideContent() {
     guide.innerHTML = coarse.matches
-      ? `<div>${icon("hand")}<span>끌어서 둘러보기</span></div>
-         <div>${icon("walk")}<span>방향 버튼 이동</span></div>`
+      ? `<div>${icon("hand")}<span>화면을 밀면 둘러보기</span></div>
+         <div>${icon("walk")}<span>왼쪽 원을 밀면 걷기</span></div>`
       : `<div><span class="keys311">${[..."WASD"].map(key).join("")}</span><span>이동</span></div>
          <div>${icon("mouse")}<span>마우스 둘러보기</span></div>
          <div>${key("Esc")}<span>풀기</span></div>
@@ -18190,6 +18233,7 @@ async function main() {
   function resetInput() {
     keys.clear();
     touchKeys.clear();
+    stick57?.release?.();
     drag = null;
   }
 
@@ -18213,7 +18257,7 @@ async function main() {
     el("real-actions").hidden = questOpen || state !== "REAL" || busy();
     const coarse = matchMedia("(any-pointer: coarse)").matches;
     const hint = coarse
-      ? "드래그 시선 · 방향 버튼 걷기 · 실기기 미확인"
+      ? "화면을 밀면 시선, 왼쪽 원을 밀면 걷기"
       : `WASD / 방향키 걷기 · ${locked ? "마우스 시선 · Esc 잠금 해제" : "화면 클릭 시선 잠금"}`;
     el("help").textContent = [
       hint, state === "REAL" ? "자료 1–5" : "Enter 다음 곳", lockError, roomError, hint289,
@@ -18301,6 +18345,8 @@ async function main() {
     return job;
   }
 
+  const PHONE58=matchMedia("(pointer: coarse)").matches,seen58=new Map();
+  function prime58(id){if(!["L","R","OPEN","E"].includes(id))return Promise.resolve();if(!seen58.has(id))seen58.set(id,world.primeViewH6(id).catch(e=>console.warn("prime",id,e)));return seen58.get(id);}
   let galleryPrimedH6=false;
   function prepareRight236() {
     return Promise.all([
@@ -18416,7 +18462,8 @@ async function main() {
     // 가려진 동안 방 그림을 미리 받는다 — 실패해도 이동은 한다(오류는 enter 쪽에서 기록).
     const jobs236 = [prepareBake236(dest)];
     if(dest==="S1")jobs236.push(prepareNight());
-    if(dest==="E")jobs236.push(world.warmEntry());
+ if(dest==="E")jobs236.push(world.warmEntry());
+    if(PHONE58)jobs236.push(prepareBake236(dest).then(()=>prime58(dest)));
     if (dest === "R" || (dest === "S2" && state === "L")) {
       jobs236.push(prepareRight236());
     }
@@ -18538,6 +18585,11 @@ async function main() {
   document.head.append(revealStyle5);
   function updateTransfer(now) {
     if (!transfer) return;
+    // 휴대폰: 다음 방이 준비될 때까지 까만 화면 대신 지금 방을 보여 준다
+    if(PHONE58&&transfer.dest!=="REAL"&&!transfer.ready&&!transfer.moved){
+      transfer.asked??=now;
+      if(now-transfer.asked<7000){transfer.start=now;if(now-transfer.asked>350&&!(transfer.told>now-700)){transfer.told=now;hud311.showNotice("다음 방에 불을 켜는 중",1100);}return;}
+    }
     const real = transfer.dest === "REAL";
     // 현실: 출구로 전진 → 원형 전환과 헤드셋 벗기. 나머지 이동은 0.9초.
     const total = real ? 5600 : 900, cut = real ? 1150/5600 : .5;
@@ -18549,7 +18601,7 @@ async function main() {
       return;
     }
     if (!transfer.moved) {
-      if (!transfer.ready && now-transfer.start < cut*total+8000) {   // 최대 8초 가린 채 기다림
+      if (!transfer.ready && now-transfer.start < cut*total+(PHONE58?1200:8000)) {   // 최대 8초 가린 채 기다림
         cover.style.opacity = "1";
         return;
       }
@@ -18718,10 +18770,16 @@ async function main() {
     const p = camera.position;
     const forward = Number(pressed("KeyW","ArrowUp")) - Number(pressed("KeyS","ArrowDown"));
     const side = Number(pressed("KeyD","ArrowRight")) - Number(pressed("KeyA","ArrowLeft"));
+    return stride57(dt, forward - stick57.y, side + stick57.x);
+  }
+  // 휴대폰 조이스틱: 살짝 밀면 천천히, 끝까지 밀면 PC보다 조금 빠르게 걷는다
+  var stick57 = {x:0, y:0, held:false};
+  function stride57(dt, forward, side) {
+    const p = camera.position;
     const length = Math.hypot(forward, side);
     const x0 = p.x, z0 = p.z;
     if (length) {
-      const step = 1.55*dt/length;
+      const step = (stick57.held ? 1.9*Math.min(1,length) : 1.55)*dt/length;
       const x = p.x + (side*Math.cos(yaw)-forward*Math.sin(yaw))*step;
       const z = p.z + (-side*Math.sin(yaw)-forward*Math.cos(yaw))*step;
       if (clear(x,p.z)) p.x=x;
@@ -18766,8 +18824,9 @@ async function main() {
   function look(dx, dy, touch) {
     if (!canLook23()) return;
     glance = null;
-    const sx = touch ? Math.PI/3/canvas.clientWidth : .0022;
-    const sy = touch ? Math.PI/4/canvas.clientHeight : .0022;
+    // 손가락: 화면 크기와 상관없이 같은 거리를 밀면 같은 각도만큼 돈다(예전에는 가로로 들면 거의 돌지 않았다)
+    const sx = touch ? .0058 : .0022;
+    const sy = touch ? .0044 : .0022;
     yaw -= dx*sx;
     pitch = clamp(pitch-dy*sy, -Math.PI*50/180, Math.PI*40/180);
     camera.rotation.set(pitch,yaw,roll,"YXZ");
@@ -18790,7 +18849,7 @@ async function main() {
     hud311.showNotice("화면을 클릭하면 이어집니다",2800);
   }
   function resumeLock4(){
-    if(document.pointerLockElement===canvas||dialogsOpen())return;
+    if(PHONE58||document.pointerLockElement===canvas||dialogsOpen())return;
     resumePending4=true;
     canvas.focus({preventScroll:true});
     try{
@@ -18848,7 +18907,7 @@ async function main() {
     if(!draggedFinal&&e.button===0&&doorHit12(e))leave12(e);
   },true);
   canvas.addEventListener("click", e => {
-    if (draggedFinal||e.pointerType !== "mouse" || !canLook23() || document.pointerLockElement || monitor.clicked()) return;
+    if (PHONE58||draggedFinal||e.pointerType !== "mouse" || !canLook23() || document.pointerLockElement || monitor.clicked()) return;
     placeAim(e);
     function failed() {
       lockError = "마우스 잠금 요청 실패 · 화면을 다시 클릭";
@@ -18881,6 +18940,7 @@ async function main() {
     ui();
   });
   document.addEventListener("pointerlockerror", () => {
+    if(PHONE58)return;
     if(resumePending4||retryLock4){failedReturn4();return;}
     lockError = "마우스 잠금 요청 실패 · 화면을 다시 클릭";
     ui();
@@ -18909,6 +18969,42 @@ async function main() {
     });
     for (const event of ["pointerup","pointercancel","lostpointercapture"])
       b.addEventListener(event,e => touchKeys.delete(e.pointerId));
+  }
+
+  const ring57 = el("stick57");
+  if (ring57) {
+    const knob = ring57.firstElementChild;
+    let id = null;
+    const put = (x, y) => { knob.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; };
+    const aim = e => {
+      const r = ring57.getBoundingClientRect(), R = r.width*.36;
+      let x = e.clientX-r.left-r.width/2, y = e.clientY-r.top-r.height/2;
+      const far = Math.hypot(x,y) || 1, pull = Math.min(1,far/R);
+      x /= far; y /= far;
+      const go = pull < .14 ? 0 : .30+.70*(pull-.14)/.86;
+      stick57.x = x*go; stick57.y = y*go; stick57.held = go > 0;
+      put(x*pull*R, y*pull*R);
+      // 화면 표시와 다른 장치는 '누르고 있는 단추'가 있는지만 본다
+      if (go) touchKeys.set("stick57", ""); else touchKeys.delete("stick57");
+    };
+    stick57.release = () => {
+      stick57.x = stick57.y = 0; stick57.held = false; id = null;
+      touchKeys.delete("stick57"); ring57.classList.remove("on"); put(0,0);
+    };
+    ring57.addEventListener("pointerdown", e => {
+      if (id !== null || !available()) return;
+      e.preventDefault(); id = e.pointerId; ring57.setPointerCapture(id);
+      ring57.classList.add("on","used"); aim(e);
+    });
+    ring57.addEventListener("pointermove", e => { if (e.pointerId === id && available()) aim(e); });
+    for (const event of ["pointerup","pointercancel","lostpointercapture"])
+      ring57.addEventListener(event, e => { if (e.pointerId === id) stick57.release(); });
+    ring57.addEventListener("contextmenu", e => e.preventDefault());
+    let far57 = 0;
+    canvas.addEventListener("pointermove", e => {
+      if (far57 < 0 || !drag || e.pointerType === "mouse") return;
+      if ((far57 += Math.hypot(e.movementX||0, e.movementY||0)) > 90) { far57 = -1; el("look57")?.classList.add("used"); }
+    });
   }
 
   addEventListener("keydown", e => {
@@ -19197,6 +19293,13 @@ async function main() {
         // Start the same memoized hall job in S0. S2 can retry a failed warmup.
         warmHall();
         void world.after268?.().catch(e=>console.warn("art",e));
+      }
+      if(lite&&!slow){
+        // 휴대폰: 로비를 둘러보는 동안 다음 방들을 하나씩 준비한다. 들어갈 때 멈추지 않는다
+        await pause(500);
+        for(const job of [()=>prepareBake236("L"),()=>prime58("L"),()=>prepareRight236(),()=>W4.prime49,()=>prepareBake236("E"),()=>prime58("OPEN"),()=>prime58("E")]){
+          await W4.nextSlice();await job();
+        }
       }
       if(lite)return;
       await pause(110);

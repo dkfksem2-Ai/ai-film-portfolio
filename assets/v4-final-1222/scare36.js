@@ -2,6 +2,7 @@
 (()=>{"use strict";
 const W4=window.W4;if(!W4)return;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=t=>{t=clamp(t);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
+const EASE57=matchMedia("(pointer: coarse)").matches?.07:0;
 const h1=n=>{const s=Math.sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s)};
 const play=(n,o)=>window.SoundView?.play(n,o),hurt=(k,ms,o)=>window.HudView?.hurt(k,ms,o||{});
 const base=document.currentScript?.src.replace(/[^/]*$/,"")||"assets/v4-final-1222/",body=document.body;
@@ -213,7 +214,7 @@ W4.scare36=async function(H){
   function beam(){
    if(!world.lamp.visible||world.lamp.intensity<.02)return 0;const p=g.a.root.position,o=world.lightPos,f=world.lightDir,y=clamp(o.y+f.y*Math.hypot(p.x-o.x,p.z-o.z),g.base+.35,g.base+g.a.h*.95);
    tmp.set(p.x-o.x,y-o.y,p.z-o.z);const d=tmp.length();if(d>10)return 0;const c=tmp.dot(f)/Math.max(.001,d);if(c<=0)return 0;
-   tmp2.set(p.x-camera.position.x,0,p.z-camera.position.z);const wide=Math.atan2(.24,d);const k=1-sm((Math.acos(Math.min(1,c))-wide-.09)/.24);
+   tmp2.set(p.x-camera.position.x,0,p.z-camera.position.z);const wide=Math.atan2(.24,d);const k=1-sm((Math.acos(Math.min(1,c))-wide-.09-EASE57)/.24);
    return k>.01&&los(o.x,o.z,p.x,p.z)?k:0
   }
   function begin(s,view,key=zone,at=spot(view)){
@@ -304,7 +305,7 @@ W4.scare36=async function(H){
  #homeExit12.sign40:is(:hover,:focus-visible){background:#10151a;color:#fff;outline:3px solid #fff;outline-offset:3px}#homeExit12.sign40:is(:hover,:focus-visible) small{color:#c3ccd4}
  @media(prefers-reduced-motion:reduce){#click36 .press36{animation:none;fill:#ffcf5a}.bar36{transition:none}}`;document.head.append(css);
  const mk=(id,c)=>{const e=document.createElement("div");e.id=id;if(c)e.className=c;e.setAttribute("aria-hidden","true");body.append(e);return e};mk("bar36a","bar36");mk("bar36b","bar36");const over=mk("over36");over.innerHTML="GAME OVER<small>해바라기에게 잡혔습니다</small>";
- const bars=()=>{const w=innerWidth,h=innerHeight;let k=(h-w*9/16)/2;if(k<h*.09)k=Math.max(h*.095,(h-w/2.2)/2);body.style.setProperty("--bar36",Math.round(k)+"px")};bars();addEventListener("resize",bars);
+ const bars=()=>{const w=innerWidth,h=innerHeight;let k=(h-w*9/16)/2;const tall58=h>w*1.15&&matchMedia("(pointer: coarse)").matches;if(tall58)k=h*.06;else if(k<h*.09)k=Math.max(h*.095,(h-w/2.2)/2);body.style.setProperty("--bar36",Math.round(k)+"px")};bars();addEventListener("resize",bars);
  let cut=null;const save={p:V(),q:new T.Quaternion(),fov:0},L36={pos:V(),dir:V(0,0,-1),power:0,fog:0};
  function startCut(c){cut={t:0,done:new Set(),...c};body.classList.add("cut36");play("cut_in",{gain:.5});body.dataset.busy="1"}
  function endCut(){const c=cut;cut=null;W4.cut36=null;body.classList.remove("cut36");c.end?.();H.ui()}
@@ -478,7 +479,7 @@ W4.scare36=async function(H){
     if(S.back<=0){S.on=0;S.w=0;S.t=0;S.wait=S.n===1?.30:.15;play("sun_breath",{gain:.6,x:pan()})}
    }else if(S.wait>0){S.wait-=dt;P=S.n===0?{...RUN,yl:-.20}:S.n===1?PROWL:DRAG}
    else{
-    const ramp=sm(S.t/.45),v=M.v*ramp*mix(1,M.lit,clamp(S.w*1.25))*(S.daze>0?.2:1)*(dark36?1.08:1)*(S.n===2?.62+.76*Math.pow(Math.max(0,Math.sin(S.ph)),2):1);walkTo(c.x,c.z,v,dt,true,M.L);
+    const ramp=sm(S.t/.45),v=M.v*(EASE57?.84:1)*ramp*mix(1,M.lit,clamp(S.w*1.25))*(S.daze>0?.2:1)*(dark36?1.08:1)*(S.n===2?.62+.76*Math.pow(Math.max(0,Math.sin(S.ph)),2):1);walkTo(c.x,c.z,v,dt,true,M.L);
     if(S.n===0){P=stride(RUN,S.ph,M.A*(.4+.6*ramp),M.K,sun.leg,.85);const r=Math.sin(S.ph),g=clamp((3.0-d)/1.6);P.lua=[P.lua[0],P.lua[1]+.35*Math.max(0,-r),P.lua[2]];P.rua=[P.rua[0],P.rua[1]+.35*Math.max(0,r),P.rua[2]];P=blend(P,{...LUNGE,lul:P.lul,lll:P.lll,rul:P.rul,rll:P.rll,y:P.y,pel:P.pel},g*.85)}
     else if(S.n===1){P=stride(PROWL,S.ph,M.A,M.K,sun.leg,.55);const lurch=Math.max(0,Math.sin(S.ph*.5+.6))**6;P.chest=[P.chest[0]+.16*lurch,P.chest[1],P.chest[2]+.12*Math.sin(S.ph*.5)];P=blend(P,{...REACH,lul:P.lul,lll:P.lll,rul:P.rul,rll:P.rll,y:P.y,pel:P.pel,head:P.head},clamp((3.6-d)/1.8)*.8)}
     else{ // 한쪽 다리를 끌고, 한 팔은 바닥에 끌린다
@@ -522,7 +523,7 @@ W4.scare36=async function(H){
  function petal(p,n){for(let i=0;i<n;i++){const y=rnd(1.55,2.25),a=rnd(0,6.28),r=rnd(.10,.34);grain(p.x+Math.cos(a)*r,y,p.z+Math.sin(a)*r,Math.cos(a)*rnd(.1,.7),rnd(-.05,.5),Math.sin(a)*rnd(.1,.7),rnd(.030,.062),[rnd(.62,.80),rnd(.30,.42),rnd(.02,.05)],rnd(1.8,3.2),rnd(.35,.7))}}
  const go36=(p,x,z)=>{if(free(p.x+x,p.z,.34)||p.z>-14.6)p.x+=x;if(free(p.x,p.z+z,.34)&&p.z+z<GZ-.6)p.z+=z};
  /* 빛이 몸에 닿는 정도(귀신과 같은 셈) */
- function lightOn(p,lo,hi){if(!world.lamp.visible||world.lamp.intensity<.02)return 0;const o=world.lightPos,f=world.lightDir,y=clamp(o.y+f.y*Math.hypot(p.x-o.x,p.z-o.z),lo,hi);tmp.set(p.x-o.x,y-o.y,p.z-o.z);const d=tmp.length();if(d>11)return 0;const c=tmp.dot(f)/Math.max(.001,d);if(c<=0)return 0;tmp2.set(p.x-camera.position.x,0,p.z-camera.position.z);const k=1-sm((Math.acos(Math.min(1,c))-Math.atan2(.34,d)-.09)/.24);return k>.01&&los(o.x,o.z,p.x,p.z)?k:0}
+ function lightOn(p,lo,hi){if(!world.lamp.visible||world.lamp.intensity<.02)return 0;const o=world.lightPos,f=world.lightDir,y=clamp(o.y+f.y*Math.hypot(p.x-o.x,p.z-o.z),lo,hi);tmp.set(p.x-o.x,y-o.y,p.z-o.z);const d=tmp.length();if(d>11)return 0;const c=tmp.dot(f)/Math.max(.001,d);if(c<=0)return 0;tmp2.set(p.x-camera.position.x,0,p.z-camera.position.z);const k=1-sm((Math.acos(Math.min(1,c))-Math.atan2(.34,d)-.09-EASE57)/.24);return k>.01&&los(o.x,o.z,p.x,p.z)?k:0}
  /* 비상구: 닫혀 있는 동안에는 문 앞까지 걸어가도 넘어가지 않는다 */
  const exitP=world.endingAim?.exitPoint,exitZ=exitP?.z;let shut=false;
  function lockExit(){if(shut)return;shut=true;if(exitP)exitP.z=-900;world.exitDoor?.(false);const a=angle(H.pose().yaw,Math.atan2(-(.45-camera.position.x),-(exitZ-camera.position.z)));setTimeout(()=>{play("door_shut",{gain:clamp(1.2-Math.abs(exitZ-camera.position.z)*.03,.55,1),x:-Math.sin(a)});hurt(.25,260,{x:-Math.sin(a)})},300)}
@@ -581,8 +582,8 @@ W4.scare36=async function(H){
  function toss(){const b=BALL.held;if(!b)return;BALL.held=null;b.m.castShadow=true;camera.getWorldDirection(b.v);const f=b.v.clone();b.v.multiplyScalar(8.6);b.v.y+=1.35;if(ballHit(b.m.position,b.r)){b.m.position.copy(camera.position).addScaledVector(f,.25)}play("ball_throw",{gain:.7})}
  {let dn=null;addEventListener("pointerdown",e=>{dn=[e.clientX,e.clientY]},true);addEventListener("click",e=>{if(e.button||e.target!==H.canvas||!canPlay())return;if(!H.locked()&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;if(BALL.held)toss();else{let b=BALL.hot;if(!H.locked()){const r=H.canvas.getBoundingClientRect();tmp.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height,.5).unproject(camera).sub(camera.position).normalize();b=null;for(const q of BALL.list){tmp2.copy(q.m.position).sub(camera.position);const d=tmp2.length();if(d<3.1&&Math.acos(clamp(tmp2.normalize().dot(tmp),-1,1))<Math.atan2(q.r*1.5,d))b=q}}if(!b)return;grab(b)}e.preventDefault();e.stopImmediatePropagation()},true)}
  /* 처음 들어오면 화면 한가운데: 클릭해야 걸을 수 있다 */
- const coarse=matchMedia("(any-pointer: coarse)").matches&&!matchMedia("(any-pointer: fine)").matches,card=mk("click36");card.removeAttribute("aria-hidden");card.setAttribute("role","status");card.hidden=true;
- card.innerHTML=coarse?'<b>화면을 밀어 둘러보세요</b><span>아래 화살표 단추로 걷습니다</span>'
+ const coarse=matchMedia("(pointer: coarse)").matches,card=mk("click36");card.removeAttribute("aria-hidden");card.setAttribute("role","status");card.hidden=true;
+ card.innerHTML=coarse?'<b>화면을 밀어 둘러보세요</b><span>왼쪽 원을 밀면 걷습니다</span>'
   :'<svg viewBox="0 0 48 68" fill="none" stroke="#f6ecd6" stroke-width="3"><path class="press36" stroke="none" d="M24 3.5C13 3.5 5 11.5 5 23v4h19z"/><rect x="4" y="3" width="40" height="62" rx="20"/><path d="M24 3v24M4 27h40"/></svg><b>화면을 클릭하세요</b><span class="why36">클릭하면 걷기가 시작됩니다</span><span class="keys36"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>또는</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 이동</span><span>마우스 둘러보기</span></span>';
  /* 현실 홀의 나가는 문: 안내판을 문 한가운데에 붙이고, 체험관으로 바로 간다 */
  const out=document.getElementById("homeExit12"),DOOR=V(58.80,1.44,-68.96),HOME="index.html#games";

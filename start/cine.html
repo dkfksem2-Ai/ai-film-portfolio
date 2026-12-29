@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../motion.js?v=1229p"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>정재환 · CG Lighting & AI Filmmaking</title>
@@ -71,7 +71,7 @@ dialog .v{aspect-ratio:16/9;position:relative}dialog iframe,dialog video{positio
 #x{position:absolute;right:0;bottom:100%;min-height:48px;padding:0 6px;font-weight:700}
 dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px}
 #nogl{display:none}
-@media(max-width:760px){
+@media(max-width:760px) and (max-aspect-ratio:9/10){
  .c{flex-direction:column;align-items:flex-start;gap:14px}.c p{max-width:30ch}
  .yr{display:block;position:absolute;left:-.03em;bottom:100%;font:900 clamp(76px,25vw,150px)/.94 PT,"Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.05em;color:#fff;text-shadow:0 4px 30px #0006}#pin:after{height:52%;background:linear-gradient(#0000,#000b 45%,#000e)}
  #cap{bottom:92px}.b{min-height:46px;padding:0 18px}
@@ -81,10 +81,13 @@ dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-ali
  .who{top:10%}#hero{--pad:5vw}
 }
 @media(max-aspect-ratio:9/10){.hs{width:auto;left:var(--pad)!important;right:var(--pad)!important;justify-content:flex-start;gap:16px}.hs .s{font-size:clamp(25px,6.9vw,52px)}.hs .x{padding-top:14px}.ht{bottom:92px}.ht span{display:none}.hl{font-size:15px;padding:8px 0}.hl small{display:none}#foot .fr{flex-wrap:wrap}#foot .fr>span{order:3;width:100%;justify-content:center;min-height:0;font-size:14px}.hs{gap:12px}.hs .s{font-size:clamp(20px,5.5vw,46px);line-height:1.3}.hs .w{font-size:clamp(24px,6.2vw,52px);padding:.04em 0 .12em}.hs .w i{font-size:2.3em}.hs .mm{line-height:1.08!important}.hs .mm i{font-size:1.5em}.hs .mm span:first-child i{font-size:2.05em}.hs .mm b{grid-template-columns:2.1em 1fr}.hs .x{padding-top:10px}.hs .act{margin-top:10px}}
+@media(max-height:560px) and (max-width:1100px){.who{top:56px}#line button{font-size:14px}#line button:first-of-type:not([aria-current]) span{visibility:hidden}}
 @media(max-height:560px) and (min-aspect-ratio:9/10){.hs{gap:12px;top:50px;bottom:74px}.hs .x>p,.ht{display:none}.hs .s{font-size:clamp(20px,2.6vw,30px)}.hs .x{padding-top:8px}.hs .act{margin-top:8px}.hl{padding:6px 0}.m{margin-bottom:24px}}
 @media(hover:none) and (pointer:coarse){#foot a.m{padding:8px 0}.hp i{display:none}}
 @media(max-width:760px){#bar::before{content:"";position:absolute;inset:0 0 -26px;z-index:-1;pointer-events:none;background:linear-gradient(#00000066,#0000);transition:opacity .3s}#bar.dark::before{opacity:0}}
 </style>
+<style>@media(max-height:480px) and (min-aspect-ratio:9/10){.hs{width:33%!important;top:46px;bottom:66px}.hs .act{flex-wrap:nowrap;gap:6px}.hs .act .b{padding:0 11px!important;font-size:14px!important;min-height:44px}.hs .w{font-size:28px}.hs .x{padding-top:6px}}@media(max-height:350px) and (min-aspect-ratio:9/10){.hs{gap:5px}.hs .w{font-size:21px}.hs .s{font-size:17px!important;line-height:1.25}.hs h3{font-size:16px}}</style>
+<style>@media(max-height:560px) and (max-width:760px) and (min-aspect-ratio:9/10){.c{gap:14px}.c h2{font-size:25px}.c p{font-size:15px;margin-top:4px}.b{min-height:44px;padding:0 15px;font-size:15px}.hs .act .b{padding:0 13px}#cap{bottom:84px}}</style>
 </head>
 <body>
 <header id="bar" class="dark"><a id="home" href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg>모드 선택</a><a id="contact" href="#contact">Contact ↘</a></header>
@@ -100,5 +103,5 @@ dialog .out{position:absolute;inset:0;display:grid;place-content:center;text-ali
 <script>if(location.protocol==="file:")document.write('<script src="assets/cine/data.js?v=1228d"><\/script>')</script>
 <script src="cine-fx.js?v=1228d"></script>
 <script src="cine-hall.js?v=1229m"></script>
-<script src="cine.js?v=1229m"></script>
+<script src="cine.js?v=1229n"></script>
 </body></html>

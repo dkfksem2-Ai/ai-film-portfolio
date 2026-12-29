@@ -2,7 +2,7 @@
   'use strict';
   const root = document.documentElement, box = document.getElementById('ds');
   if (!box || root.classList.contains('story-document')) return;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone58 = matchMedia('(max-width: 760px) and (max-aspect-ratio: 9/10)');
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   let im = [...box.querySelectorAll('img')]; const by = Object.fromEntries(im.filter(i => !i.dataset.c).map(i => [i.dataset.k, i])), clouds = im.filter(i => i.dataset.c);
   const $ = s => document.querySelector(s), dim = $('.ds-dim'), room = $('#ds-room');
@@ -91,8 +91,8 @@
      그림은 전부 room.html 안의 한 화면(room_fly.js)에서 그린다. 여기서는 동네 그림이 지금 놓인 자리와 진행만 보낸다 ---------- */
   let lit = false, f = 0, want = 0, landed = false, asked = false, ready = 0, wait = 0, sent = -1; // ready: 1 준비됨 · -1 못 씀(그때는 천천히 겹쳐 바꾼다)
   const tell = m => room?.contentWindow?.postMessage(typeof m === 'string' ? { pfRoom: m } : m, '*');
-  function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1229m'; }
-  let upSent = 0; const tellUp = () => { const u = Math.round(P.up || 0); if (u !== upSent) { upSent = u; tell({ pfUp: u }); } }; // 연락처가 올라오면 안내 줄은 사라진다
+  function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1229p'; }
+  let upSent = 0; const tellUp = () => { const u = phone58.matches ? 0 : Math.round(P.up || 0); if (u !== upSent) { upSent = u; tell({ pfUp: u }); } }; // 연락처가 올라오면 안내 줄은 사라진다
   function land(on) {
     if (landed === on) return; landed = on; root.classList.toggle('in-room', on);
     if (on) { tell('arrive'); openRoom(); }
@@ -118,7 +118,7 @@
       const [dy, z0, d, off, op0] = CL[i], n = N[e.dataset.k], m = 1 + d * (1 - ss(0, .92, L.u)), z = Math.max(W, H * .9) * z0 / n[0] * m, y = hz + (row(280) - hz) * (1 + (m - 1) * .30) + dy * H * m * .55 - n[1] * z / 2 - (tall ? H * .20 * (1 - ss(0, .34, L.u)) : 0), op = op0 * (1 - ss(.74, .96, L.u)), see = op > .01 && y < H * (live ? 1 : AHEAD) && y + n[1] * z > 0; if (!live) show(e, see);
       if (see) { const x = (W - n[0] * z) / 2 + off * W * .4 * m + px * (1 + d); if (live) live.layers.push({ k: 'band' + e.dataset.k.slice(-1), x, y, z, h: n[1] * z, v: 1.2 + d * .3, op, zl: [.36, .58, .78, .97][i] }); else { put(e, x, y, z); e.style.opacity = op; } }
     });
-    P.up = f === 1 ? clamp((s + H - P.foot) * .72, 0, H * .34) : 0; // 맨 끝에서는 방이 조금 올라가 연락처에 가리지 않는다
+    P.up = f !== 1 ? 0 : phone58.matches ? clamp(s + H - P.foot, 0, H) : clamp((s + H - P.foot) * .72, 0, H * .34); // 맨 끝에서는 방이 조금 올라가 연락처에 가리지 않는다
     const hx = hill.x, hy = hill.y; show(by.hill, F.hv > 0 && f < .5); by.hill.style.opacity = Math.max(.003, F.hv).toFixed(3); put(by.hill, hx, hy, hill.s);
     if (pin?.classList.contains('plain')) pin.querySelector('.fall-t').style.opacity = (1 - ss(0, .3, F.hv)).toFixed(2); // 그림판이 없으면 큰 제목 글자를 쓰는데, 창밖 그림에도 같은 글자가 서 있다
     if (asked && (f > 0 || s > P.fly - H * .4)) fly([hx, hy, hill.w]); else if (sent >= 0) { sent = -1; room.style.visibility = 'hidden'; tell('sleep'); }
@@ -151,7 +151,7 @@
     const w = enter(s);
     if (direct && s < P.fly - H * .2) direct = 0; if (direct && w && (ready || calm || wait > 3)) { direct = 0; f = want = 1; root.classList.add('flying'); }
     if (w !== want) { want = w; if (w) { window.SpaceSfx?.play('whoosh', .9); } else land(false); root.classList.toggle('flying', !!w); }
-    if (f !== want) { if (want && !f && !ready && !calm && (wait += dt) < 3) kick(); else f = clamp(f + (want ? df / 4.3 : -df / 2.2)); }
+    if (f !== want) { if (want && !f && !ready && !calm && (wait += dt) < 3) kick(); else f = clamp(f + (want ? df / (calm ? 1.2 : 4.3) : -df / (calm ? .6 : 2.2))); }
     if (want && f > .90 && !lit) { lit = true; window.SpaceSfx?.play('light', .6); } else if (!f) lit = false;
     draw(cur, t); if (f === 1) land(true); const more = alive(t, true);
     if (cur !== s || f !== want || lag || direct || Math.abs(mx - tx) + Math.abs(my - ty) > .003) kick(); else { last = 0; if (more) kick(); }
@@ -186,6 +186,7 @@
     if (e.data.pfOpen) document.querySelector(`.hx-films [data-open="${e.data.pfOpen}"], #qn-pop [data-open="${e.data.pfOpen}"]`)?.click();
     if (e.data.pfGame) play(e.data.pfGame, e.data.box);
     if (e.data.pfRoom === 'ready') { sent = -1; if (!f) tell('sleep'); if (landed) tell('arrive'); }
+    if (e.data.pfRoom === 'show') { const t = room.getBoundingClientRect().top; if (Math.abs(t) > 1 && Math.abs(t) < innerHeight * .45) scrollBy({ top: t, behavior: calm ? 'instant' : 'smooth' }); }
     if (e.data.pfRoom === 'fly' || e.data.pfRoom === 'nofly') { ready = e.data.pfRoom === 'fly' ? 1 : -1; sent = -1; kick(); }
   });
 

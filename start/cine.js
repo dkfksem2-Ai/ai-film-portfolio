@@ -12,11 +12,11 @@ const WORKS=[
 const WD=3061/1312,TD=1530/2720,DR=[.6926,.3948,.7360,.5869],DT=[.4529,.6757,.5327,.7614];
 const SC=[
  {s:'attic',a:2720/1530,c:[.5,.5],z:1.02,o:[.3360,.3497],hero:1,pc:[.47,.5],w:-1,d:.84},
- {s:'phx',a:2720/1530,c:[.5,.5],z:1.02,i:[.262,.315],o:[.198,.150],tx:[['CG',.800,.225,.385],['REEL',.800,.490,.252]],px:[['CG',.705,.165,.215],['REEL',.705,.272,.142]],pc:[.468,.5],w:0,d:1},
+ {s:'phx',a:2720/1530,c:[.5,.5],z:1.02,i:[.262,.315],o:[.198,.150],tx:[['CG',.800,.225,.385],['REEL',.800,.490,.252]],sx:[['CG',.800,.265,.330],['REEL',.800,.498,.216]],px:[['CG',.705,.165,.215],['REEL',.705,.272,.142]],pc:[.468,.5],w:0,d:1},
  {s:'pix',a:WD,c:[.5,.56],z:1.02,i:[.5,.86],o:[.5,.88],tx:[['19',.19,.33,.48],['99',.81,.33,.48]],px:[],y:1999,pc:[.5,.5],w:1},
  {s:'d3',a:WD,c:[.52,.56],z:1.02,i:[.485,.86],o:[.485,.86],tx:[['20',.18,.33,.45],['07',.822,.33,.45]],px:[],y:2007,pc:[.54,.5],w:1},
  {s:'real',a:WD,c:[.48,.5],z:1.02,i:[.39,.86],o:[.587,.27],tx:[['20',.176,.33,.44],['26',.568,.33,.44]],px:[],y:2026,pc:[.35,.5],w:1},
- {s:'tg',a:WD,c:[.47,.5],z:1.02,i:[.474,.125],o:[.37,.4],tx:[['틈GO',.42,.30,.48]],px:[['틈GO',.5,.22,.36]],pc:[.35,.5],w:2},
+ {s:'tg',a:WD,c:[.47,.5],z:1.02,i:[.474,.125],o:[.37,.4],tx:[['틈GO',.42,.30,.48]],sx:[['틈GO',.42,.335,.43]],px:[['틈GO',.5,.22,.36]],pc:[.35,.5],w:2},
  {s:'exg',a:WD,ta:TD,t:1,sh:[.53479,.70274,.77197,1],st:[.16144,.81287,.6,.94743],c:[.53,.5],z:1.02,door:DR,dt:DT,hy:.60,ht:.77,pc:[.5,.5],w:3},
  {s:'exr',a:WD,ta:TD,t:1,c:[.53,.5],z:1.02,door:DR,dt:DT,holo:1,pc:[.5,.5],w:3}];
 SC.forEach(q=>{if(q.door){const m=d=>[(d[0]+d[2])/2,(d[1]+d[3])/2];q.im=m(q.door);q.it=m(q.dt);}});
@@ -145,7 +145,7 @@ function letter(q){const g=pen.getContext('2d');pen.width=Math.round(W*D);pen.he
   const R=rest(q),d=dr(q),p=R.at([d[0],d[1]]),e=R.at([d[2],d[3]]),X=pen.width,Y=pen.height,u=(e[1]-p[1])*Y/712,cx=(p[0]+e[0])/2*X,b=e[1]*Y-200*u;g.textAlign='left';g.textBaseline='alphabetic';g.font=`900 ${2048*u}px PT`;g.letterSpacing='0px';
   const x0=cx-874*u;g.fillText('구',x0,b);g.fillText('상',tall?x0:x0-1690*u,tall?b-1960*u:b);g.fillText('비',tall?x0:x0-3380*u,tall?b-3920*u:b);
   g.fillRect(p[0]*X-1,p[1]*Y-6*u,(e[0]-p[0])*X+2,(e[1]-p[1])*Y+6*u);}
- else{let py=0,pe=0;for(let [t,x,y,h] of tall?q.px:q.tx){let em=(tall?Math.min(h*W*1.5,h*H*.80):h*Math.min(H,W/1.6))*D;if(!y)y=py+(pe*.40+em*.40)/pen.height;py=y;pe=em;g.font=`900 ${em}px PT`;g.letterSpacing=(-.045*em)+'px';const w=g.measureText(t).width,mx=pen.width*(tall?.9:.95);if(w>mx){em*=mx/w;g.font=`900 ${em}px PT`;g.letterSpacing=(-.045*em)+'px';}
+ else{let py=0,pe=0;for(let [t,x,y,h] of tall?q.px:H<=560&&q.sx||q.tx){if(!tall&&H<350){y*=.88;h*=.84;}let em=(tall?Math.min(h*W*1.5,h*H*.80):h*Math.min(H,W/1.6))*D;if(!y)y=py+(pe*.40+em*.40)/pen.height;py=y;pe=em;g.font=`900 ${em}px PT`;g.letterSpacing=(-.045*em)+'px';const w=g.measureText(t).width,mx=pen.width*(tall?.9:.95);if(w>mx){em*=mx/w;g.font=`900 ${em}px PT`;g.letterSpacing=(-.045*em)+'px';}
   g.fillText(t,x*pen.width-.022*em,y*pen.height+em*.05);}}
  q.T=tex(pen,q.T);q.tv=ver;}
 let ver=0,FX0=null;

@@ -2,7 +2,7 @@
 
 <html lang="ko">
 <head>
-<meta charset="utf-8"/>
+<meta charset="utf-8"/><script src="motion.js?v=1229p"></script>
 <link rel="stylesheet" href="korean-type.css"/>
 <meta name="darkreader-lock"/><!-- v13: 다크 리더 같은 색 반전 확장이 글자만 밝게 바꾸고 커피 얼룩(WebGL)은 그대로 둬 글자가 안 보이던 문제 -->
 <script>try{var pfN=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type;if(sessionStorage.getItem("pf-curtain-in")==="1"||(pfN==="back_forward"&&sessionStorage.getItem("pf-team")))document.documentElement.classList.add("pf-cover")}catch(e){}</script>
@@ -44,12 +44,12 @@
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet"/><link rel="stylesheet" href="app.css?v=16"/>
 
 
-<link rel="stylesheet" href="home-structure.css?v=1229m"/>
+<link rel="stylesheet" href="home-structure.css?v=1229n"/>
 <link rel="stylesheet" href="home-about.css?v=14"/>
 <script defer src="home-about.js?v=12"></script>
 <link rel="stylesheet" href="story-objects.css?v=8"/>
 <link rel="stylesheet" href="process.css?v=8"/>
-<link rel="stylesheet" href="scene-board.css?v=9"/>
+<link rel="stylesheet" href="scene-board.css?v=1229p"/>
 <link rel="stylesheet" href="team-workflow.css?v=1229m"/>
 <link rel="stylesheet" href="presentation-viewer.css?v=2"/>
 <script defer src="video-config.js?v=1228c"></script>
@@ -58,8 +58,8 @@
 <script defer src="assets/ui/comet-sfx.js?v=1228b"></script>
 <script defer src="pull-back.js?v=1229m"></script>
 <script defer src="hero-live.js?v=1228b"></script>
-<script defer src="home-descent.js?v=1229m"></script>
-<script defer src="scene-board.js?v=1229"></script>
+<script defer src="home-descent.js?v=1229p"></script>
+<script defer src="scene-board.js?v=1229p"></script>
 <script defer src="team-workflow.js?v=1229m"></script>
 <script defer src="presentation-viewer.js?v=1224b"></script>
 <script defer src="story-objects.js?v=8"></script>
@@ -80,13 +80,13 @@
 
 
 
-<link rel="stylesheet" href="read17.css?v=1228b"/><link rel="stylesheet" href="hero-sky.css?v=1228b"/><link rel="stylesheet" href="home-descent.css?v=1229m"/>
+<link rel="stylesheet" href="read17.css?v=1228b"/><link rel="stylesheet" href="hero-sky.css?v=1228b"/><link rel="stylesheet" href="home-descent.css?v=1229p"/>
 <script>try{(function(){var r=document.documentElement,c=r.classList,n=(performance.getEntriesByType("navigation")[0]||{}).type;if(self===top&&!c.contains("front-on")&&!c.contains("pf-cover")&&!c.contains("to-room")&&(!location.hash||location.hash==="#hx")&&!/[?&](story|return)/.test(location.search)&&n!=="back_forward"&&(n==="reload"||!document.referrer||/intro_mix/.test(document.referrer))&&!matchMedia("(prefers-reduced-motion:reduce)").matches){c.add("n-wait");setTimeout(function(){if(!window.__greet49){c.remove("n-wait");dispatchEvent(new Event("hero:go"))}},4500)}})()}catch(e){}</script>
 </head>
 <body>
 <div class="front" id="front"></div>
 <script src="front.js?v=1228d"></script>
-<!-- 망원경으로 본 밤하늘 → 서울 → 카메라가 뒤로 물러나며 3D 도심 · 한강 · 언덕 동네 → 창문 → 방 (home-descent.js?v=1229m · pull-back.js?v=1229m) -->
+<!-- 망원경으로 본 밤하늘 → 서울 → 카메라가 뒤로 물러나며 3D 도심 · 한강 · 언덕 동네 → 창문 → 방 (home-descent.js?v=1229p · pull-back.js?v=1229m) -->
 <div class="ds" id="ds"><img data-k="sky" alt=""/><img data-k="seoul" alt=""/><img data-k="hill" alt=""/><img data-k="cloud1" data-c="0" alt=""/><img data-k="cloud2" data-c="1" alt=""/><img data-k="cloud1" data-c="2" alt=""/><img data-k="cloud2" data-c="3" alt=""/><i class="ds-dim"></i><iframe class="ds-room" id="ds-room" title="별자리 방: 물건을 고르면 그 작품의 영상이 열립니다" allow="autoplay" tabindex="-1"></iframe></div>
 <a class="to-intro" href="./" aria-label="인트로와 감상 방식 선택 화면으로 돌아가기" data-sfx="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg>인트로</a>
 <a class="to-works" href="#hx-works" data-sfx="4">작품으로</a>

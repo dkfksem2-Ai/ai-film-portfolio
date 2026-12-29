@@ -128,3 +128,13 @@ html.in-room .about-footer, html.in-room .about-sources { opacity: 1 !important;
   html.in-room:not(.story-document) .to-works { display: inline-flex; position: fixed; z-index: 91; right: 12px; top: 10px; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: #fff; text-decoration: none; font: 600 14px/1 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; background: #0b1024b8; border: 1px solid #ffffff40; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); } }
 
 @media (max-width: 760px) { .to-works { transition: transform .35s cubic-bezier(.2, .8, .2, 1); } html.past-room :is(.to-intro, .to-works):not(:focus-visible) { transform: translateY(-140%) !important; } }
+
+@media (min-width: 761px) and (max-width: 960px) { .qn { margin-left: 20px; } .qn-l { padding-inline: 11px; } }
+@media (min-width: 761px) and (max-width: 830px) { .qn { margin-left: 32px; } .qn-l { padding-inline: 8px; } }
+
+@media (max-width: 760px) { html:is(.flying, .in-room) .qn { translate: -50% 160%; opacity: 0; pointer-events: none; } }
+@media (max-width: 760px) and (max-aspect-ratio: 9/10) {
+  :root:not(.story-document) .about-footer { padding-top: 40px !important; } :root:not(.story-document) .about-footer::before { top: 0; background: #0a0b10 !important; }
+  /* fall-say 58 */ .fall-say { position: fixed !important; bottom: calc(92px + 2svh + env(safe-area-inset-bottom)) !important; }
+  html.in-room, html.in-room body { background-color: #0b0907 !important; }
+}

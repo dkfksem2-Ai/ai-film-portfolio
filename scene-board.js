@@ -36,7 +36,7 @@
     const product = team.process.find(entry => entry.kind === 'endcard');
     return [
       still(team.overviewBg),
-      {title:team.lift.title, time:team.lift.time, clip:team.lift.mp4, poster:team.lift.poster + '-800.webp', note:team.lift.text},
+      {title:team.lift.title, time:team.lift.time, clip:team.lift.mp4, poster:'assets/team/gameover-lift-lens-800.webp', note:team.lift.text},
       {title:chapterAt(70), time:hand.tag, clip:hand.mp4, poster:hand.poster + '-800.webp', note:hand.label},
       still(walk.items[2]),
       still(team.why.items.find(entry => entry.no === '05').imgs[0]),
@@ -443,7 +443,7 @@
         const {items:cuts} = data;
         reelDetails(cuts);
         const works = new Set(cuts.map(cut => cut.work)).size;
-        title.append(node('small', 'scene-board-count', ' · ' + works + '개 작품 · ' + cuts.length + '컷'));
+        title.append(node('small', 'scene-board-count', works + '개 작품 · ' + cuts.length + '컷'));
         items = cuts.map(cut => ({
           id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초', desc:cut.note,
           label:[cut.work,cut.note].filter(Boolean).join(' · '),

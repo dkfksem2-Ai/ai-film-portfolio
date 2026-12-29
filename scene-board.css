@@ -208,3 +208,11 @@ html:has(.board-detail[open]) { overflow: hidden; }
   .riffle-btn[data-state="loading"] .riffle-spin { animation-duration: 2s; }
 }
 .riffle-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 아이폰 58 */
+.scene-board-count::before { content: "\00a0· "; }
+@media (max-width: 760px) {
+  .scene-board .scene-board-head { padding-left: 8px; } .scene-board .scene-board-count { margin: 5px 0 0 !important; clip-path: none !important; } .scene-board-count::before { content: none; }
+  .scene-board.is-poker:not(.is-list) .poker-note { display: block !important; overflow: visible !important; -webkit-line-clamp: none !important; max-height: none !important; }
+  .scene-board.is-poker:not(.is-list) .poker-corner.br { display: none; }
+}

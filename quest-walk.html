@@ -31,7 +31,7 @@
  });
 }
 </script>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><script src="motion.js?v=1229p"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>비상구 · 해바라기 놀이학교</title>
   <link rel="icon" href="favicon.ico">
@@ -101,7 +101,7 @@
     #body .sheet-card:is(:hover,[aria-pressed="true"]) .sheet { display: block }
     #body .sheet-card:is(:hover,[aria-pressed="true"]) .portrait { display: none }
     body[data-real-step] :is(header, footer) { visibility: hidden }
-  </style>
+  /* 아이폰 58: 길게 누름 */@media (pointer:coarse){html,body,button,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text}}</style>
 
 <style>
 #aim { left:50%; top:50% }
@@ -1304,6 +1304,55 @@ body[data-state]:has(#load:not([hidden])) #load {z-index:10000;opacity:.998;will
 #load[data-state=failed] .warn26{display:none}
 @media(max-aspect-ratio:1/1){#load .warn26{top:max(3.2vh,calc(18px + env(safe-area-inset-top)))}#load .warn26::before{inset:-20vh -30vw -9vh;background:linear-gradient(#020302f2 78%,#02030200)}}
 @media(max-height:445px){#load .warn26{top:max(14px,env(safe-area-inset-top));width:min(46em,calc(100vw - 48px));font-size:14px;line-height:1.5}#load .warn26 h2{font-size:26px;margin-bottom:.15em}#load .warn26 p{margin-bottom:.25em}#load .warn26 .sub{display:inline;margin-right:.8em}}
+
+#stick57,#look57 {display:none}
+@media (pointer:coarse) {
+  #touch {position:relative;display:block;order:6;width:100%;height:136px;margin:0}
+  #touch button {display:none}
+  #stick57 {
+    position:absolute;left:4px;bottom:0;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;
+    pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    background:radial-gradient(circle,#0a0f0d66 0 56%,#0a0f0d99 72%,#0a0f0d00 73%);
+    box-shadow:inset 0 0 0 2px #f1e6cc66,0 0 24px #0008
+  }
+  #stick57::before {content:"";position:absolute;inset:-14px -22px -14px -18px;border-radius:50%}
+  #stick57 i {
+    display:grid;place-items:center;width:60px;height:60px;border-radius:50%;font:800 15px/1 Serif5,serif;color:#1c1710;letter-spacing:-.02em;
+    background:radial-gradient(circle at 38% 32%,#fff6df,#d9c79c 70%);box-shadow:0 6px 16px #000a,inset 0 0 0 1px #fff8;will-change:transform
+  }
+  #stick57 svg {position:absolute;inset:0;width:100%;height:100%;color:#f1e6cc;opacity:.62;pointer-events:none}
+  #stick57.on {box-shadow:inset 0 0 0 2px #f1e6cc,0 0 26px #0009}
+  #look57 {
+    position:absolute;right:6px;bottom:46px;display:flex;align-items:center;gap:9px;color:#f1e6cc;font:800 15px/1.3 Serif5,serif;letter-spacing:-.01em;
+    text-shadow:0 1px 3px #000,0 0 10px #000;opacity:.86;transition:opacity .6s
+  }
+  #look57 svg {width:28px;height:28px}
+  #look57.used {opacity:0}
+  #look57 {white-space:nowrap}
+  body>footer {padding-top:56px}
+  #places {order:7}
+  #start311 {display:none!important}
+  /* 조작 안내(?)는 위쪽 빈자리에 */
+  #control311,body[data-state=REAL] #control311 {top:calc(max(14px,env(safe-area-inset-top)) + 84px);bottom:auto}
+  #guide311 {transform-origin:left top}
+}
+@media (pointer:coarse) and (max-height:540px) {
+  /* 가로: 왼쪽 아래 조이스틱, 가운데 장소 줄, 오른쪽은 둘러보는 자리 */
+  body>footer {padding-top:30px;padding-left:max(168px,calc(env(safe-area-inset-left) + 160px));padding-right:max(168px,calc(env(safe-area-inset-right) + 160px))}
+  body #touch {position:fixed!important;left:max(16px,env(safe-area-inset-left))!important;right:max(16px,env(safe-area-inset-right))!important;bottom:14px!important;width:auto;height:0}
+  body[data-state=REAL] #look57 {bottom:62px}
+  #look57 {bottom:20px}
+  #places {width:min(470px,54vw)!important;max-width:none}
+}
+@media (pointer:coarse) and (max-width:700px) and (min-height:541px) {
+  body[data-state=REAL] #control311 {top:calc(max(14px,env(safe-area-inset-top)) + 122px)}
+}
+@media (pointer:coarse) and (max-width:700px) {
+  /* 소리 단추는 그림만: 장소 이름이 길어도 위쪽 단추가 한 줄에 들어간다 */
+  body:not([data-state=REAL]) #sound {width:44px!important;min-width:0!important;padding:0!important;font-size:0!important}
+  body:not([data-state=REAL]) #speaker311 {left:12px}
+  #places button {min-height:50px}
+}
 </style>
 </head>
 <body data-busy="1">
@@ -1345,7 +1394,7 @@ body[data-state]:has(#load:not([hidden])) #load {z-index:10000;opacity:.998;will
   <div id="target311" hidden></div>
   <div id="flash311" aria-hidden="true" hidden></div>
   <footer>
-    <nav id="touch" aria-label="걷기">
+    <nav id="touch" aria-label="걷기"><div id="stick57" role="application" aria-label="걷기 조이스틱. 원 안을 밀면 그쪽으로 걷습니다"><i>걷기</i><svg viewBox="0 0 132 132" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M59 16l7-7 7 7M59 116l7 7 7-7M16 59l-7 7 7 7M116 59l7 7-7 7"/></svg></div><div id="look57" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h20M8 9l-5 5 5 5M20 9l5 5-5 5"/></svg>밀어 둘러보기</div>
       <button data-move="KeyA" aria-label="왼쪽">←</button>
       <button data-move="KeyW" aria-label="앞">↑</button>
       <button data-move="KeyS" aria-label="뒤">↓</button>
@@ -1471,7 +1520,7 @@ body[data-state]:has(#load:not([hidden])) #load {z-index:10000;opacity:.998;will
   <!-- hud5 --><script defer src="assets/hud-view/hud-view.js?v=1228c"></script><script defer src="assets/sound-view/sound-view.js?v=1228e"></script>
   <!-- hand5 --><script defer src="assets/hand-view/hand-view.js?v=00fa1f383e"></script>
   <script defer src="assets/v4-final-1222/arcade36.js?v=13a283f071"></script>
-  <script defer src="assets/v4-final-1222/scare36.js?v=1228e"></script>
-  <script defer src="assets/v4-final-1222/boot-final.js?v=1228d" onerror="W4.fail('실행 묶음 열기 실패')"></script>
+  <script defer src="assets/v4-final-1222/scare36.js?v=1229n"></script>
+  <script defer src="assets/v4-final-1222/boot-final.js?v=1229n" onerror="W4.fail('실행 묶음 열기 실패')"></script>
 </body>
 </html>

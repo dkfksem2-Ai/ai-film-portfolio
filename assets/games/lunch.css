@@ -93,3 +93,8 @@ body[data-era="a"] { --f: "Galmuri11", monospace; --fw: 700; } body[data-era="b"
 @media (max-width: 700px) { #f-write { padding: 34px 30px 30px; gap: 10px; } #f-form { gap: 8px; } #f-text { height: calc(3em + 8px); } #f-form .row, #f-note .row:not(.end) { flex-wrap: nowrap; gap: 8px 12px; padding-right: 46px; } #f-form .go { padding: 0 19px; white-space: nowrap; } #f-form .plain { font-size: 15.5px; white-space: nowrap; padding: 0; } }
 
 @media (max-width: 700px) { .gate .lede { padding: 9px 20px 10px; background: linear-gradient(90deg, #1a0d0600, #1a0d06d9 9% 91%, #1a0d0600); } }
+
+/* 가로로 든 휴대폰: 때 이름과 말풍선이 겹치지 않게 (12/29 13:33) */
+@media (max-height: 480px) { .top { grid-template-columns: auto 1fr auto !important; } .mid { grid-column: 2 !important; grid-row: 1 !important; margin-top: 0 !important; justify-self: center; } .talk { top: 70px; } #say { font-size: 18px; } }
+
+/* 아이폰 58: 길게 누름 */@media (pointer:coarse){html,body,button,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text}}
