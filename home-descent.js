@@ -89,13 +89,18 @@
   }
   /* ---------- 창으로 물러나며 방 안으로: 스크롤이 문턱을 넘으면 한 번에 끝까지 간다(중간에 걸쳐 멈추지 않는다).
      그림은 전부 room.html 안의 한 화면(room_fly.js)에서 그린다. 여기서는 동네 그림이 지금 놓인 자리와 진행만 보낸다 ---------- */
+  // 세로로 밀어 들어올 때 남은 관성이 연락처까지 넘기지 않게 한다. 도착 후에는 자유롭게 내린다.
+  const touchPhone = matchMedia('(max-width: 760px) and (max-aspect-ratio: 9/10) and (pointer: coarse)');
+  let entrySwipe = false;
+  addEventListener('touchmove', () => { entrySwipe = touchPhone.matches && !landed; }, { passive: true });
+  for (const event of ['click', 'keydown', 'hashchange']) addEventListener(event, () => { entrySwipe = false; }, true);
   let lit = false, f = 0, want = 0, landed = false, asked = false, ready = 0, wait = 0, sent = -1; // ready: 1 준비됨 · -1 못 씀(그때는 천천히 겹쳐 바꾼다)
   const tell = m => room?.contentWindow?.postMessage(typeof m === 'string' ? { pfRoom: m } : m, '*');
   function askRoom() { if (asked || !room) return; asked = true; room.src = 'start/room.html?v=1229p'; }
   let upSent = 0; const tellUp = () => { const u = phone58.matches ? 0 : Math.round(P.up || 0); if (u !== upSent) { upSent = u; tell({ pfUp: u }); } }; // 연락처가 올라오면 안내 줄은 사라진다
   function land(on) {
     if (landed === on) return; landed = on; root.classList.toggle('in-room', on);
-    if (on) { tell('arrive'); openRoom(); }
+    if (on) { entrySwipe = false; tell('arrive'); openRoom(); }
   }
   // 방이 떠 있고 창문 안으로 들어온 다음에야 문을 연다
   function openRoom() { if (!window.__openRoom) return; if (landed && (ready || calm || cat > 40)) window.__openRoom(); else { cat++; setTimeout(openRoom, 90); } }
@@ -119,6 +124,7 @@
       if (see) { const x = (W - n[0] * z) / 2 + off * W * .4 * m + px * (1 + d); if (live) live.layers.push({ k: 'band' + e.dataset.k.slice(-1), x, y, z, h: n[1] * z, v: 1.2 + d * .3, op, zl: [.36, .58, .78, .97][i] }); else { put(e, x, y, z); e.style.opacity = op; } }
     });
     P.up = f !== 1 ? 0 : phone58.matches ? clamp(s + H - P.foot, 0, H) : clamp((s + H - P.foot) * .72, 0, H * .34); // 맨 끝에서는 방이 조금 올라가 연락처에 가리지 않는다
+    if (touchPhone.matches) root.classList.toggle('past-room', P.up > 44);
     const hx = hill.x, hy = hill.y; show(by.hill, F.hv > 0 && f < .5); by.hill.style.opacity = Math.max(.003, F.hv).toFixed(3); put(by.hill, hx, hy, hill.s);
     if (pin?.classList.contains('plain')) pin.querySelector('.fall-t').style.opacity = (1 - ss(0, .3, F.hv)).toFixed(2); // 그림판이 없으면 큰 제목 글자를 쓰는데, 창밖 그림에도 같은 글자가 서 있다
     if (asked && (f > 0 || s > P.fly - H * .4)) fly([hx, hy, hill.w]); else if (sent >= 0) { sent = -1; room.style.visibility = 'hidden'; tell('sleep'); }
@@ -145,7 +151,11 @@
   function tick(t) {
     raf = 0; const off = hidden(); if (off && seenOnce > 3 && cur === clamp(scrollY, 0, P.max)) { last = 0; return; }
     if (cur >= 0 && cur === clamp(scrollY, 0, P.max) && f === want && !lag && !direct && enter(s0()) === want && Math.abs(mx - tx) + Math.abs(my - ty) <= .003) { if (off) seenOnce++; if (alive(t)) kick(); last = 0; return; } // 멈춰 있을 때는 그림판만
-    const gap = (t - last) / 1000 || .016, dt = Math.min(.05, gap), df = Math.min(.12, gap); last = t; /* df: 느린 컴퓨터에서도 들어오는 장면이 늘어지지 않게 */ const s = clamp(scrollY, 0, P.max);
+    const gap = (t - last) / 1000 || .016, dt = Math.min(.05, gap), df = Math.min(.12, gap); last = t; /* df: 느린 컴퓨터에서도 들어오는 장면이 늘어지지 않게 */ let s = clamp(scrollY, 0, P.max);
+    if (entrySwipe && !landed && touchPhone.matches && s > Math.floor(P.foot - H) && P.foot - H > P.fly) {
+      s = Math.floor(P.foot - H);
+      scrollTo({ top: s, behavior: 'instant' });
+    }
     const air = pull?.ready && s > P.cT - H * .1 && s < P.cE && !f, k = calm ? 1 : 1 - Math.exp(-df * (rate = mix(rate, air ? 4.6 : 11, 1 - Math.exp(-dt * 5)))); /* 도시 위에서는 드론처럼 조금 묵직하게 따라간다 */ if (cur < 0) cur = s; cur = mix(cur, s, k); if (!calm) { mx = mix(mx, tx, 1 - Math.exp(-dt * 4)); my = mix(my, ty, 1 - Math.exp(-dt * 4)); } if (Math.abs(cur - s) < .3) cur = s;
     if (s > H * .12) askPull(); if (s > mix(P.cT, P.cE, .55)) askRoom();
     const w = enter(s);
@@ -159,7 +169,7 @@
   }
   // 휴대폰: 내려가는 동안에는 '인트로' 단추를 치우고, 올리거나 맨 위 · 방에 오면 다시 보인다
   let lastY = scrollY, trip = 0;
-  if (matchMedia('(max-width: 760px)').matches) addEventListener('scroll', () => { const y = scrollY, d = y - lastY; lastY = y; trip = Math.sign(d) === Math.sign(trip) ? trip + d : d; if (Math.abs(trip) > 24 || y < H * .4) root.classList.toggle('nav-away', trip > 0 && y > H * .4 && y < P.max - 60); root.classList.toggle('past-room', trip > 0 && (P.up || 0) > 90); }, { passive: true });
+  if (matchMedia('(max-width: 760px)').matches) addEventListener('scroll', () => { const y = scrollY, d = y - lastY; lastY = y; trip = Math.sign(d) === Math.sign(trip) ? trip + d : d; if (Math.abs(trip) > 24 || y < H * .4) root.classList.toggle('nav-away', trip > 0 && y > H * .4 && y < P.max - 60); if (!touchPhone.matches) root.classList.toggle('past-room', trip > 0 && (P.up || 0) > 90); }, { passive: true });
   function kick() { if (!raf && !root.classList.contains('front-hold')) raf = requestAnimationFrame(tick); }
   load(by.sky); load(clouds[0]); size();
   addEventListener('scroll', kick, { passive: true });

@@ -197,3 +197,28 @@ html:has(.home-panel[open]) { overflow: hidden; }
   .tgn-ph { --w: 27% !important; } .tgn-ph figcaption { font-size: 13px !important; line-height: 1.35 !important; }
   .tgn-ph[data-a="chest"] { --y: 31% !important; } .tgn-ph[data-a="foot"] { --x: 71% !important; --y: 31% !important; } .tgn-ph[data-a="phone"] { --x: 71% !important; }
 }
+
+/* 세로 터치 화면에서도 설명과 제작 과정 바로 가기를 남긴다. */
+@media (max-width: 700px) and (pointer: coarse) and (max-aspect-ratio: 9/10) {
+  .tgn-copy .tgn-label { display: block !important; font-size: 13px; line-height: 1.35; margin: 0 0 6px; color: #d5dbe5; }
+  .tgn-copy .tgn-cta .tgn-skip {
+    display: inline-flex !important; position: absolute; right: 20px; bottom: calc(114px + env(safe-area-inset-bottom));
+    min-height: 44px; align-items: center; color: #e1e8ef; font-size: 14px; white-space: nowrap;
+  }
+  .tgn-cap--b { bottom: calc(238px + env(safe-area-inset-bottom)) !important; }
+  @media (max-width: 360px) {
+    .tgn-copy .tgn-title { font-size: 48px !important; }
+    .tgn-copy .tgn-cta .tgn-skip { right: 14px; font-size: 13px; }
+    .tgn-copy .tgn-cta { gap: 6px; }
+  }
+}
+
+/* 모바일 챕터의 길이가 짧아도 시간과 제목이 한 줄씩 읽혀야 한다. */
+@media (pointer: coarse) and (max-width: 700px) and (orientation: portrait) {
+  .sc-chapters:not([hidden]) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+    gap: 12px 8px;
+  }
+  .sc-chap { min-height: 52px; gap: 5px; grid-template-columns: minmax(0, 1fr); }
+  .sc-chap .sc-chap-time { white-space: nowrap; }
+}

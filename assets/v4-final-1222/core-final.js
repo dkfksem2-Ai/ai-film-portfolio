@@ -9733,14 +9733,23 @@ function lobbyView4(T,world,meshes){
      o.instanceMatrix=drawMatrices;o.instanceColor=drawColors;o.count=n;
    }
    item.last=n;
-   if(nearest>25)o.geometry=nearest>100?farBall:midBall;
+   if(W4.phone63)o.geometry=nearest>9?farBall:midBall;
+   else if(nearest>25)o.geometry=nearest>100?farBall:midBall;
+ }
+ // 63차(12/30 11:26 "비상구 쪽 렉"): 공 더미는 로비에서만 골라 그리고 있었다. 휴대폰은 볼풀장 · 옆방 · 통로 · 엔딩에서도 화면 밖의 공을 빼고, 크기에 맞는 둥근 정도로 그린다
+ const none63=()=>false;
+ function pools63(){
+   eye.setFromMatrixPosition(camera.matrixWorld);
+   frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+   left=right=end=none63;
+   for(const item of pools)balls(item);
  }
  let debris;
  function apply(){
    restore();
-   if(!/^S[012]$/.test(document.body.dataset.state||'S0'))return;
+   if(!/^S[012]$/.test(document.body.dataset.state||'S0')){if(W4.phone63&&document.body.dataset.state!=='REAL')pools63();return;}
    eye.setFromMatrixPosition(camera.matrixWorld);
-   if(eye.x<=-8.92||eye.x>=6.93||eye.z<=-14.21)return;
+   if(eye.x<=-8.92||eye.x>=6.93||eye.z<=-14.21){if(W4.phone63)pools63();return;}
    frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
    left=portal(eye.x+9.08,eye.z,-14.82,-10.92);
    right=portal(7.09-eye.x,eye.z,-11.51,-7.64);
@@ -16202,6 +16211,13 @@ function resetTiming4(){
   gaps4.length=0;
 }
 function fitBuffers4(){
+  if(PHONE57){
+    const cw=Math.max(1,innerWidth),ch=Math.max(1,innerHeight),c=renderer.domElement,w=Math.round(cw*perf4.scale),h=Math.round(ch*perf4.scale),d=target.depthTexture;
+    if(c.width!==cw||c.height!==ch)renderer.setSize(cw,ch,false);
+    if(target.width!==w||target.height!==h){target.setSize(w,h);target.depthTexture=d;}
+    volume.material.uniforms.size.value.set(cw,ch);
+    return;
+  }
   const w=Math.max(1,Math.round(innerWidth*perf4.scale));
   const h=Math.max(1,Math.round(innerHeight*perf4.scale));
   const canvas=renderer.domElement;
@@ -16237,7 +16253,40 @@ function qualityStep4(delta,now){
   resetTiming4();
 }
 W4.lowest4=()=>{while(perf4.level<5)qualityStep4(1,performance.now());};
+const SCALE59=[1,.9,.8,.7,.6];
+const pace59=W4.pace59={i:1,last:0,sum:0,n:0,hold:0,good:0,big:0,ceil:0,until:0,fps:0};
+function scale59(i,now){
+  const g=pace59;g.i=i;g.hold=now+900;g.sum=g.n=g.good=0;
+  perf4.scale=SCALE59[i];perf4.hallReflections=i<3;W4.quality4=i<3?1:5;
+  fitBuffers4();
+  document.body.dataset.scale59=String(perf4.scale);
+}
+function phone59(){
+  perf4.beamSteps=12;perf4.shadowStride=2;maxSamples4=perf4.samples;
+  volume.material.uniforms.steps4.value=12;
+  scale59(1,performance.now());
+}
+function govern59(now){
+  const g=pace59;
+  if(document.hidden||!el("load").hidden||loading210){g.last=0;g.sum=g.n=0;return;}
+  const dt=g.last?now-g.last:0;g.last=now;
+  if(dt<=0||now<g.hold)return;
+  if(dt>250){if(++g.big<3)return;}else g.big=0;   // 멈칫한 한두 장은 빼고, 계속 느리면 센다
+  g.sum+=dt;g.n++;
+  if(g.sum<700)return;
+  const ms=g.sum/g.n;g.fps=1000/ms;g.sum=g.n=0;
+  const cap=1000/(W4.frameLimit4||60);
+  if(ms>Math.max(23.5,cap*1.18)){
+    g.good=0;
+    if(g.i<SCALE59.length-1){if(now<g.until||g.ceil<g.i+1){g.ceil=g.i+1;g.until=now+40000;}scale59(g.i+1,now);}
+    else if(ms>26&&(W4.frameLimit4||60)>30)W4.frameLimit4=30;
+  }else if(ms<cap*1.08){
+    g.good+=700;
+    if(g.good>8000&&g.i>0&&(now>g.until||g.i-1>=g.ceil))scale59(g.i-1,now);
+  }else g.good=0;
+}
 function measure210(now,blocked) {
+  if(PHONE57&&!capture210){govern59(now);return;}
   if(capture210)return;
   if(document.hidden || !document.hasFocus() || !el("load").hidden ||
       loading210 || (blocked && !window.__quest285?.active())){
@@ -16272,7 +16321,7 @@ function effects() {
     type:T.HalfFloatType,depthBuffer:true,stencilBuffer:false,samples:4
   });
   const gl210=renderer.getContext();
-  target.samples=Math.min(4,gl210.getParameter(gl210.MAX_SAMPLES));
+  target.samples=Math.min(PHONE57?2:4,gl210.getParameter(gl210.MAX_SAMPLES));
   maxSamples4=perf4.samples=target.samples;
   document.body.dataset.quality4="0";
   document.body.dataset.aa=String(target.samples);
@@ -16698,7 +16747,22 @@ function placeExhibitWall() {
 /* 휴대폰: 큰 그림은 정확히 절반(또는 그 절반)으로 줄여 그래픽 메모리에 올리고, 다 올린 원본은 바로 버린다.
    로비 그림은 64칸 격자라 정확히 절반일 때만 칸 사이가 번지지 않는다 */
 const PHONE57=matchMedia("(pointer: coarse)").matches||/[?#&]phone57/.test(location.href);
+W4.phone63=PHONE57;
+function lighter59(){
+  const K=T.ShaderChunk,a="RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );";
+  K.lights_fragment_begin=K.lights_fragment_begin.split(a).join("if ( directLight.visible && ( directLight.color.r + directLight.color.g + directLight.color.b ) > 0.0002 ) { "+a+" }");
+  const f=K.shadowmap_pars_fragment,i=f.indexOf("#if defined( SHADOWMAP_TYPE_PCF )"),j=f.indexOf("#elif defined( SHADOWMAP_TYPE_PCF_SOFT )",i);
+  if(i>0&&j>i)K.shadowmap_pars_fragment=f.slice(0,i)+`#if defined( SHADOWMAP_TYPE_PCF )
+			vec2 q59 = shadowRadius / shadowMapSize * 0.72;
+			shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z )
+				+ texture2DCompare( shadowMap, shadowCoord.xy + vec2( q59.x, q59.y * 0.42 ), shadowCoord.z )
+				+ texture2DCompare( shadowMap, shadowCoord.xy + vec2( - q59.x * 0.42, q59.y ), shadowCoord.z )
+				+ texture2DCompare( shadowMap, shadowCoord.xy + vec2( - q59.x, - q59.y * 0.42 ), shadowCoord.z )
+				+ texture2DCompare( shadowMap, shadowCoord.xy + vec2( q59.x * 0.42, - q59.y ), shadowCoord.z ) ) * 0.2;
+		`+f.slice(j);
+}
 function shrink57(gl){
+  const af=gl.texParameterf;gl.texParameterf=function(t,p,v){return af.call(this,t,p,p===34046?Math.min(v,2):v)};
   const store=gl.texStorage2D,sub=gl.texSubImage2D;let wait=null,f1=null,f2=null;
   const done=()=>{if(!wait)return;const w=wait;wait=null;store.call(gl,...w.a)};
   gl.texStorage2D=function(...a){
@@ -16745,7 +16809,7 @@ async function openWorld() {
   surface.width=innerWidth;surface.height=innerHeight;
   const gl=surface.getContext("webgl2",{antialias:false,alpha:true,powerPreference:"low-power"});
   if(!gl)throw Error("WebGL 2");
-  if(PHONE57)shrink57(gl);
+  if(PHONE57){shrink57(gl);lighter59();}
   await W4.paint();
   renderer=new T.WebGLRenderer({canvas:surface,context:gl,antialias:false,powerPreference:"low-power"});
   renderer.debug.checkShaderErrors=false;
@@ -16801,7 +16865,7 @@ async function openWorld() {
       o.material.emissiveIntensity=1.6;
     }
   });
-  await W4.paint();effects();
+  await W4.paint();effects();if(PHONE57)phone59();
   endingAim=installEndingAim(T,scene,camera,post,target,lamp);
   const ghostView=V();
 
@@ -18248,6 +18312,7 @@ async function main() {
     const locked = document.pointerLockElement === canvas;
     const actionsNow = actions();
     document.body.dataset.mode = "walk";
+    if (state === "REAL" && document.body.dataset.state !== "REAL" && el("notice311")) el("notice311").hidden = true;
     document.body.dataset.state = state;
     document.body.dataset.stage = String(stage);
     document.body.dataset.busy = busy() ? "1" : "0";

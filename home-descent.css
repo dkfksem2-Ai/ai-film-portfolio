@@ -138,3 +138,14 @@ html.in-room .about-footer, html.in-room .about-sources { opacity: 1 !important;
   /* fall-say 58 */ .fall-say { position: fixed !important; bottom: calc(92px + 2svh + env(safe-area-inset-bottom)) !important; }
   html.in-room, html.in-room body { background-color: #0b0907 !important; }
 }
+
+/* 세로 터치 화면에서 인트로와 이름을 떼고 한강 제목 자리를 비워 둔다. */
+@media (max-width: 760px) and (max-aspect-ratio: 9/10) and (pointer: coarse) {
+  :root:not(.story-document) .hx-id { padding-left: 104px; }
+  .fall-a { font-size: clamp(18px, 5vw, 22px); line-height: 1.32; }
+  .fall-b { margin-top: .5em !important; line-height: 1.5; }
+}
+@media (max-width: 760px) and (max-aspect-ratio: 9/10) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
+  .fall-pin:not(.plain) .fall-say { top: max(66px, 10svh); bottom: auto !important; }
+  .fall-pin:not(.plain) .fall-say::before { inset: -12svh -50vw -6svh; background: linear-gradient(#070a1690, #070a1660 72%, #070a1600); }
+}

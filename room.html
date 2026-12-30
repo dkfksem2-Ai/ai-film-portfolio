@@ -8,12 +8,13 @@
   <meta name="description" content="빨래할 틈이 없는 현우 대신 로봇이 밤 골목의 좁은 틈을 달립니다. 광고 「틈GO」의 하룻밤을 직접 해 보는 약 3분짜리 게임입니다.">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/games/tum.css?v=1229n">
+  <link rel="stylesheet" href="assets/games/tum.css?v=1230d">
 </head>
 <body>
   <div id="load" role="progressbar" aria-label="틈GO 여는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="lslit"><video src="assets/games/play-tum.mp4" poster="assets/games/card-tum.webp" muted loop playsinline autoplay></video></div><i class="le a"></i><i class="le b"></i><p><b id="loadT">골목에 불을 켜는 중</b><span id="loadN">0</span></p></div>
   <div id="stage" tabindex="0" role="application" aria-label="틈GO 게임 화면. 방에서는 방향키로 빛을 옮기고, 골목에서는 좌우 방향키로 길을 바꾸고 위로 뛰고 아래로 숙입니다."><canvas id="road" hidden></canvas><canvas id="room" hidden></canvas></div>
-  <img id="after" src="assets/v914/room-view-6.webp" alt="촬영 현장에서 시계를 보며 웃는 현우" hidden loading="lazy">
+  <div class="life" id="life" data-k="" hidden><div class="in"><img class="bg" alt=""><img class="pic" alt=""></div></div>
+  <i class="prog" id="prog" aria-hidden="true"></i>
 
   <section class="wash" id="wash" hidden aria-label="세탁소에서 하는 일">
     <figure><video src="assets/v910/tumgo-wash.mp4" poster="assets/v910/tumgo-wash.webp" muted loop playsinline preload="none"></video><figcaption>세탁</figcaption></figure>
@@ -24,16 +25,18 @@
   <div class="doors" id="doors" data-at="title" aria-hidden="true"><div class="door a"><i></i><b>틈</b></div><div class="door b"><i></i><b>GO</b></div></div>
 
   <header class="top">
-    <a class="chip" href="index.html#games" data-exit><span aria-hidden="true">←</span> 나가기</a>
+    <a class="chip ic" href="index.html#games" data-exit aria-label="나가기" title="나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500 4.500 12l6.500 6.500"/></svg></a>
     <div class="mid" aria-hidden="true"><p class="when"><b id="clock">00:35</b><span id="where">현우의 원룸</span></p><div class="route" id="route"><span>101호</span><i></i><span>101호</span></div></div>
-    <div class="ends"><button type="button" class="chip skip" id="skip">건너뛰기</button><button type="button" class="chip" id="sound" aria-pressed="true"><b>소리 켜짐</b></button></div>
+    <div class="ends"><button type="button" class="chip ic skip" id="skip" aria-label="건너뛰기" title="건너뛰기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 6v12l7.500-6zM12 6v12l7.500-6z"/><path d="M20.500 6v12"/></svg></button><button type="button" class="chip ic" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg><b>소리 켜짐</b></button></div>
   </header>
 
   <div class="talk" role="status" aria-live="polite"><p id="say"></p><p id="sub"></p></div>
-  <p class="mins" id="mins" hidden><span>현우의 틈</span><b>0</b><i>분</i><em class="dash" id="dash"></em><small id="dashT">시계를 모으면 질주</small></p>
+  <p class="mins" id="mins" hidden><span>토탈 점수</span><b>0</b><i>점</i><em class="dash" id="dash"></em><small id="dashT">시계를 모으면 질주</small></p>
   <div id="pops" aria-hidden="true"></div>
   <div class="cue" id="cue" aria-hidden="true"><span><svg viewBox="0 0 48 48"><path d="M24 40V10M10 23 24 9l14 14"/></svg></span><b></b></div>
   <div class="rush" aria-hidden="true"></div>
+  <div class="combo" id="combo" aria-hidden="true"><b>0</b><span>콤보</span><em></em><i><s></s></i></div>
+    <div class="rushT" id="rushT" aria-hidden="true"><svg width="0" height="0"><defs><linearGradient id="rzg" gradientUnits="userSpaceOnUse" x1="760" y1="-900" x2="860" y2="110"><stop offset=".558" stop-color="#fff"/><stop offset=".562" stop-color="#2dffa3"/></linearGradient></defs></svg><i class="slab"></i><i class="ring"></i><i class="ring q"></i><div class="fly"><div class="jit"><svg class="gh y" viewBox="-447 -873 2736 993"><path d="M334 -114H294L301 -140H793L860 -390H180L170 -355L-387 -317L142 -266H374L378 -280H643L635 -250H142L101 -95L-244 -59L77 -9L75 0H765L794 -110H332ZM600 -420 659 -530Q602 -530 575 -553Q547 -576 549 -632H670L702 -752H256L248 -721L-14 -690L228 -647L224 -632H315L322 -631H346Q318 -576 279 -553Q239 -530 182 -530L183 -420Q243 -420 301 -438Q360 -455 410 -490Q441 -455 490 -438Q540 -420 600 -420ZM959 -760H772L681 -420H868Z"/></svg><svg class="gh" viewBox="-447 -873 2736 993"><path d="M991 -506Q1194 -521 1287 -618H1044L1089 -788H1858L1812 -618H1569Q1610 -521 1805 -506L1717 -348Q1606 -357 1523 -394Q1440 -432 1394 -493Q1316 -432 1213 -394Q1111 -357 994 -348ZM885 -110 930 -279H1744L1699 -110H1398L1353 60H1140L1186 -110Z"/></svg><svg class="sy a" viewBox="-447 -873 2736 993"><path d="M334 -114H294L301 -140H793L860 -390H180L170 -355L-387 -317L142 -266H374L378 -280H643L635 -250H142L101 -95L-244 -59L77 -9L75 0H765L794 -110H332ZM600 -420 659 -530Q602 -530 575 -553Q547 -576 549 -632H670L702 -752H256L248 -721L-14 -690L228 -647L224 -632H315L322 -631H346Q318 -576 279 -553Q239 -530 182 -530L183 -420Q243 -420 301 -438Q360 -455 410 -490Q441 -455 490 -438Q540 -420 600 -420ZM959 -760H772L681 -420H868Z"/></svg><svg class="sy b" viewBox="-447 -873 2736 993"><path d="M991 -506Q1194 -521 1287 -618H1044L1089 -788H1858L1812 -618H1569Q1610 -521 1805 -506L1717 -348Q1606 -357 1523 -394Q1440 -432 1394 -493Q1316 -432 1213 -394Q1111 -357 994 -348ZM885 -110 930 -279H1744L1699 -110H1398L1353 60H1140L1186 -110Z"/></svg><svg class="sy c" viewBox="-447 -873 2736 993"><path d="M2017 -813 1888 -220H1981L2229 -813ZM1846 -126 1792 43H1928L1982 -126Z"/></svg><i class="cutl"></i><i class="cutl k"></i><i class="cutl m"></i></div><i class="fuse"></i></div></div>
   <div id="pad57" role="group" aria-label="로봇 조종" data-want=""><div><button type="button" data-a="L" aria-label="왼쪽 길로"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 9 15 24l16 15"/></svg></button><button type="button" data-a="R" aria-label="오른쪽 길로"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m17 9 16 15-16 15"/></svg></button></div><div><button type="button" data-a="U"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 29 24 14l15 15"/></svg><b>뛰기</b></button><button type="button" data-a="D"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m9 15 15 15 15-15"/></svg><b>숙이기</b></button></div></div>
   <div class="keys" id="keys" hidden><span class="p"><i><kbd>←</kbd><kbd>→</kbd></i>길 옮기기</span><span class="p"><i><kbd>↑</kbd></i>뛰기</span><span class="p"><i><kbd>↓</kbd></i>숙이기</span><span class="t"><i><kbd>←→</kbd></i>옆으로 밀면<br>길 옮기기</span><span class="t"><i><kbd>↑</kbd></i>위로 밀면<br>뛰기</span><span class="t"><i><kbd>↓</kbd></i>아래로 밀면<br>숙이기</span></div>
   <div class="bins" id="bins"><button type="button" data-to="0">세탁<small>← 왼쪽으로</small></button><button type="button" data-to="1">수선<small>오른쪽으로 →</small></button></div>
@@ -42,27 +45,23 @@
 
   <main class="gate" id="gate">
     <div><h1 class="vh">틈GO</h1><p class="lede">현우가 자는 사이, 로봇이 빨래를 들고 골목을 달립니다.</p><button type="button" class="go start49" data-start="look"><b>시작하기</b><small>약 3분</small></button></div>
-    <div><nav class="eras" aria-label="장면 골라 시작하기"><button type="button" data-start="look">00:35 방</button><button type="button" data-start="run">01:20 골목</button><button type="button" data-start="dawn">05:12 새벽</button></nav><a class="film" href="index.html?play=tumgo#tumgo" data-exit>광고 영상 보기 <small>1분</small></a></div>
+    <p class="ln"><button type="button" data-start="sprint">달리기만 하기</button><a href="index.html?play=tumgo#tumgo" data-exit>광고 영상 보기</a></p>
   </main>
 
-  <section class="finale" id="finale" aria-label="결과">
-    <p class="lab">현우에게 생긴 틈</p>
-    <p class="total" id="total"><b>0</b>분</p>
-    <p class="kind" id="kind"></p>
-    <div class="rank" id="rank"><p class="rh"><b id="rkN"></b><span id="rkP"></span><em id="rkG"></em></p><ol id="rkL" aria-label="로봇들과 견준 순위"></ol><p class="rf"><span id="rkB"></span><small>로봇 기록은 게임 속 로봇이 직접 달려 낸 값</small></p></div>
-    <div class="after">
-      <div class="do" role="group" aria-label="그 틈에 할 일 고르기"><button type="button" data-do="sleep" aria-pressed="false">한숨 더 자기</button><button type="button" data-do="eat" aria-pressed="false">아침 먹기</button><button type="button" data-do="call" aria-pressed="false">엄마한테 전화하기</button></div>
-      <p class="did" id="did" aria-live="polite"></p>
-      <div class="row"><a href="picnic.html" id="tolunch" hidden>반찬통의 왕복 하러 가기</a><a href="index.html?play=tumgo#tumgo" data-exit class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l5-2.8z" class="f"/></svg><span><b>광고 영상 보기</b><small>1분</small></span></a><button type="button" id="rerun" class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.500h5M2.500 13h5M5 8.500h4"/><path d="M11.500 5.500 18.500 12l-7 6.500"/></svg><span><b>달리기만 <span class="nw">다시 뛰기</span></b><small>약 1분</small></span></button><button type="button" id="again" class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.4 3.4v4.4H16"/></svg><span><b>처음부터 다시</b><small>약 3분</small></span></button><button type="button" data-others class="e49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 7h9.2c2.4 0 3.8 1.8 4.4 4.3l.9 4.2c.5 2.2-2.1 3.4-3.6 1.8L16 15H8l-2.300 2.300c-1.500 1.600-4.100.4-3.600-1.800l.9-4.200C3.600 8.800 5 7 7.400 7z"/><path d="M8 9.600v3.200M6.400 11.200h3.200M15.600 9.900v.01M17.600 12v.01"/></svg><span><b>다른 게임</b><small>반찬통 · 비상구</small></span></button></div>
-    </div>
+  <section class="fin60" id="finale" aria-label="결과">
+    <div class="pt"><p class="rk" id="rkN" aria-live="polite"></p><p class="tt" id="total"><b>0</b><i>점</i></p><p id="gain"></p></div>
+    <div class="cap" id="cap"><p id="lab"></p><p class="did" id="did" aria-live="polite"></p></div>
+    <ol class="strip" id="strip" aria-label="현우의 여섯 장면"></ol>
+    <div class="go62"><button type="button" id="rerun" class="again60"><b>한 판 더</b><small id="hint"></small></button><button type="button" class="nx62" data-others><img src="assets/v109/thumb-team-1224b.webp" alt=""><b>다음 게임</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <p class="ln"><a href="index.html?play=tumgo#tumgo" data-exit>광고 영상 보기</a></p>
   </section>
 
   <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i></div>
   <div class="veil" id="veil" aria-hidden="true"></div>
   <noscript><p class="nojs">이 게임은 자바스크립트가 켜져 있어야 합니다. <a href="index.html">홈으로</a></p></noscript>
   <script src="assets/games/tum/cat-voice.js?v=1228f"></script>
-  <script src="assets/games/kit.js?v=1228f"></script>
+  <script src="assets/games/kit.js?v=1230d"></script>
   <script src="assets/games/tum/relief.js?v=1228g"></script>
-  <script src="assets/games/tum.js?v=1229n"></script>
+  <script src="assets/games/tum.js?v=1230d"></script>
 </body>
 </html>

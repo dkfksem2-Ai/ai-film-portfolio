@@ -149,7 +149,8 @@ function letter(q){const g=pen.getContext('2d');pen.width=Math.round(W*D);pen.he
   g.fillText(t,x*pen.width-.022*em,y*pen.height+em*.05);}}
  q.T=tex(pen,q.T);q.tv=ver;}
 let ver=0,FX0=null;
-function size(){const nw=innerWidth,nh=$('pin').clientHeight||innerHeight;D=Math.min(devicePixelRatio||1,cap0,Math.sqrt(6e6/(nw*nh)));W=nw;H=nh;tall=W/H<.9;cv.width=Math.round(W*D);cv.height=Math.round(H*D);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pr);if(window.CineFX&&FX0)FX0.resize(nw/nh);gl.uniform2f(un('res'),cv.width,cv.height);gl.uniform1f(un('asp'),W/H);ver++;size0();}
+const phone58=matchMedia('(max-width: 700px) and (pointer: coarse) and (orientation: portrait)'),fixed58=()=>phone58.matches&&CSS.supports('-webkit-nbsp-mode','space');
+function size(){const nw=innerWidth,nh=$('pin').clientHeight||innerHeight,fix=fixed58(),keep=fix&&W===nw&&tall&&nw/nh<.9;D=Math.min(devicePixelRatio||1,fix?1.75:cap0,Math.sqrt(6e6/(nw*nh)));W=nw;H=nh;tall=W/H<.9;if(!keep){cv.width=Math.round(W*D);cv.height=Math.round(H*D);}gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pr);if(window.CineFX&&FX0)FX0.resize(nw/nh);gl.uniform2f(un('res'),cv.width,cv.height);gl.uniform1f(un('asp'),W/H);ver++;size0();}
 /* 쉬는 구도: 그림이 화면을 덮고 바깥이 보이지 않게 */
 let AF=0;
 function rest(q){const A=q.hero&&AF?AF:W/H,qa=tall&&q.t?q.ta:q.a,e=[Math.min(1,A/qa)/q.z,Math.min(1,qa/A)/q.z],c0=tall?q.pc:q.c,c=[clamp(c0[0],e[0]/2+.008,1-e[0]/2-.008),clamp(c0[1],e[1]/2+.008,1-e[1]/2-.008)];return {c,e,at:L=>[(L[0]-c[0])/e[0]+.5,(L[1]-c[1])/e[1]+.5]};}
@@ -219,7 +220,7 @@ function labels(){
 function want(){const v=Math.floor(u);if(v>=N-2)HALL.need();for(const j of [v,v+1,v+2,v-1])if(SC[j])load(SC[j]).catch(()=>{});for(const j of [v,v+1])if(FXK[j])FX.need(FXK[j]).catch(()=>{});}
 let first=false;
 function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||.016);
- if(last&&first&&!document.hidden&&now-last<200){cnt++;if(now-last>24)slow++;if(cnt>=120){if(slow>70&&D>1){cap0=Math.max(1,D-.25);size();}cnt=slow=0;}}
+ if(last&&first&&!document.hidden&&now-last<200){cnt++;if(now-last>24)slow++;if(cnt>=120){if(slow>70&&D>1&&!fixed58()){cap0=Math.max(1,D-.25);size();}cnt=slow=0;}}
  last=now;if(document.hidden){HALL.rest();return;}
  ut=clamp(IV(scrollY/(SEG*innerHeight)),0,TOP);
  if(calm)u=ut;else{const f=ut-u,i=Math.min(N,Math.floor(u)),vm=(i===4?.40:i===1?.30:i===5?.62:i>=N?1.15:.95)*(1+Math.max(0,Math.abs(f)-.8)*4);let d=f*(1-Math.exp(-dt*6.5));d=Math.sign(d)*Math.min(Math.abs(d),vm*dt);u+=d;}
