@@ -127,7 +127,7 @@
 
     let vw = 0, vh = 0, dpr = 1, q = 1, seen = 0, slow = 0;
     // 화면을 못 따라가면 이 장면만 해상도를 낮춘다(두 번까지)
-    function pace() { const t = performance.now(), d = t - seen; seen = t; if (d > 250 || document.hidden) return; slow = d > 30 ? slow + 1 : Math.max(0, slow - 1); if (slow > 5 && q > .6) { q *= .75; slow = 0; } }
+    function pace() { const t = performance.now(), d = t - seen; seen = t; if (d > 1600 || document.hidden) return; slow = d > 30 ? slow + (d > 110 ? 4 : 1) : Math.max(0, slow - 1); if (slow > 5 && q > (d > 110 ? .3 : .6)) { q = Math.max(.3, q * (d > 110 ? .6 : .75)); slow = 0; } }
     function fit() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 1.5, 2560 / w) * q; if (w === vw && h === vh && d === dpr) return; vw = w; vh = h; dpr = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     // 쉴 때 방 그림이 화면에 놓이는 자리(room_end.js와 같은 계산)
     function place() { const r = stage.getBoundingClientRect(), o = stage.dataset.depth === 'webgl' || stage.dataset.depth === 'loading' ? man.overscan : 1; return { x: r.left + r.width * (.5 - .5 * o), y: r.top + r.height * (.5 - .5 * o), w: r.width * o, h: r.height * o }; }

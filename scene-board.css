@@ -89,9 +89,9 @@ html:has(.board-detail[open]) { overflow: hidden; }
 }
 .reel-ending button { background: #dbeccb; color: #172719; border-color: #dbeccb; }
 .reel-facts { margin: 1.4em 0 0; padding: 0; max-width: 72ch; font-size: clamp(14px,1.2vw,18px); color: #ebf1e6; }
-.reel-facts > div { display: grid; grid-template-columns: 3em minmax(0,1fr); gap: 10px; padding: 6px 0; }
+.reel-facts > div { display: grid; grid-template-columns: 4.4em minmax(0,1fr); gap: 12px; padding: 7px 0; }
 .reel-facts dt { color: #b0bdb0; }
-.reel-facts dd { margin: 0; }
+.reel-facts dd { margin: 0; line-height: 1.6; } .reel-facts dd > * { display: block; width: fit-content; } .reel-facts dd > a { margin-top: 4px; padding: 5px 0; color: #fff; text-decoration: underline; text-underline-offset: .28em; }
 @media(max-width:900px) {
   .scene-board .scene-board-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; }
   .scene-board:not(.is-list):not(.is-poker) .scene-tile { transform: none !important; touch-action: pan-y; cursor: pointer !important; }

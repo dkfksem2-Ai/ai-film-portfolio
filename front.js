@@ -59,7 +59,7 @@
     if (window.PFWarp) return Promise.resolve();
     if (!arrivalScript) arrivalScript = new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = new URL('galaxy-warp.js?v=1228c', scriptURL).href;
+      script.src = new URL('galaxy-warp.js?v=1230b', scriptURL).href;
       script.dataset.arrival = '1';
       script.onload = script.onerror = () => resolve();
       document.head.append(script);
@@ -73,7 +73,7 @@
     if (!frame || e.source !== frame.contentWindow || !warpTint(e.data?.pfWarpStart)) return;
     if (location.protocol !== 'file:' && e.origin !== location.origin) return;
     const began = e.data.at - performance.timeOrigin;
-    pending = { frame, tint: e.data.pfWarpStart, began, until: performance.now() + 4600 };
+    pending = { frame, tint: e.data.pfWarpStart, began, until: performance.now() + 5200 };
     loadArrival().then(() => window.PFWarp?.preload?.(e.data.pfWarpStart));
     // 홈의 작품 창이 뜬 직후, 다음 화면을 그리기 전에 도착 빛을 놓는다.
     addEventListener('popstate', afterStory);
@@ -93,17 +93,21 @@
     } catch { return false; }
     arriving = true;
     const dest = location.hash;
+    // 도착 그림을 아직 받지 못했으면 빈 작품 창이 먼저 보이지 않게 가려 둔다 (2026-12-30)
+    if (!window.PFWarp) { root.classList.add('pf-star'); setTimeout(() => root.classList.remove('pf-star'), 3500); }
     if (root.classList.contains('front-on')) { if (box.firstChild && document.getElementById('story-panel')?.open) hold(); else reveal(true); }
     const arrive = () => {
       arriving = false;
       if (location.hash === dest && window.PFWarp) window.PFWarp.arrive(event?.began);
-      else try { sessionStorage.removeItem('pf-warp'); } catch {}
+      else { root.classList.remove('pf-star'); try { sessionStorage.removeItem('pf-warp'); } catch {} }
     };
     if (window.PFWarp && document.querySelector('dialog[open]')) arrive();
     else loadArrival().then(() => requestAnimationFrame(arrive));
     return true;
   }
   window.PortfolioFront = {
+    // 별을 눌러 들어오는 중인가. 작품 창은 이때 그림이 앉은 다음 글을 연다
+    get starred() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; if (pending && performance.now() < pending.until) return true; try { return warpTint(sessionStorage.getItem('pf-warp')); } catch { return false; } },
     open(at) {
       if (opening) return;
       history.pushState({frontOpen:true}, '', '#hx');

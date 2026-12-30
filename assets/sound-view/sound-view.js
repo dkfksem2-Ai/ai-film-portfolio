@@ -32,12 +32,12 @@ function silent(){                                                              
 }
 async function play(n,o={}){
   if(!ctx||!on||document.hidden)return;try{
-    const b=await sound(n);if(!on)return;const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain??1;p.pan.value=Math.max(-.85,Math.min(.85,(o.x||0)*.85));if(o.low){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=o.low;f.Q.value=.4;s.connect(f).connect(g);}else s.connect(g);g.connect(p).connect(fx);s.__g=g;s.start(0,Math.min(o.from||0,b.duration-.05));return s;}catch{}
+    const b=await sound(n);if(!on)return;const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain??1;p.pan.value=Math.max(-.85,Math.min(.85,(o.x||0)*.85));if(o.low){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=o.low;f.Q.value=.4;s.connect(f).connect(g);}else s.connect(g);g.connect(p).connect(fx);s.__g=g;const began=ctx.currentTime;s.start(0,Math.min(o.from||0,b.duration-.05));o.syncLift?.(()=>ctx.state==="running"?ctx.currentTime-began:null);return s;}catch{}
 }
 let nearing=null;async function hush(){const s=await nearing;nearing=null;try{const g=s?.__g;if(g){g.gain.setTargetAtTime(0,ctx.currentTime,.06);s.stop(ctx.currentTime+.4);}}catch{}}
 const vary=()=>.96+Math.random()*.08;
 function set(v){
-  on=v;if(v){start();ctx.resume().catch(()=>{});quiet=-1;glide(out.gain,1,.5);script("sfx").then(()=>["hand_burst","hand_stir","ghost_hit","ghost_near","gate_drop","gate_slam","ui_press","ui_move"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});script("sfx36").then(()=>["ghost_breath","ghost_wince","clear41","ball_grab","ball_throw","ball_hit","cut_in","sun_static","sun_rise","sun_roar","sun_breath","sun_over","sun_bang0","sun_bang1","sun_bang2","sun_step0","sun_step1","sun_step2","gate_heave","door_shut","door_open","crawl0","crawl1","crawl2"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});mix();silent();}
+  on=v;if(v){start();ctx.resume().catch(()=>{});quiet=-1;glide(out.gain,1,.5);script("sfx").then(()=>["hand_burst","hand_stir","ghost_hit","ghost_near","gate_drop","gate_lift","gate_slam","ui_press","ui_move"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});script("sfx36").then(()=>["ghost_breath","ghost_wince","clear41","ball_grab","ball_throw","ball_hit","cut_in","sun_static","sun_rise","sun_roar","sun_breath","sun_over","sun_bang0","sun_bang1","sun_bang2","sun_step0","sun_step1","sun_step2","gate_heave","door_shut","door_open","crawl0","crawl1","crawl2"].forEach(n=>sound(n).catch(()=>{}))).catch(()=>{});mix();silent();}
   else if(ctx){glide(out.gain,0,.18);setTimeout(()=>!on&&ctx.suspend().catch(()=>{}),420);}
 }
 const SFX={hand:{stir:["hand_stir",.62],burst:["hand_burst",1],grip:["hand_grip",.72],sink:["hand_sink",.6]},ghost:{flee:["ghost_breath",.74],edge:["ghost_edge",.62],near:["ghost_near",.66],hit:["ghost_hit",.95],blink:["ghost_blink",.55]},gate:{drop:["gate_drop",.8],lift:["gate_lift",.62],slam:["gate_slam",1.15]}};
@@ -51,7 +51,7 @@ document.addEventListener("walk5",e=>{
   const s=SFX[d.type]?.[d.phase];if(!s)return;
   if(d.phase==="near"){if(now-lastNear<2600)return;lastNear=now;}
   if(d.phase==="flee"||d.phase==="hit")hush();                                          // 다가오던 소리는 여기서 끊는다
-  const p=play(s[0],{gain:s[1],x:d.x,rate:d.type==="gate"?1:vary()});if(d.phase==="near")nearing=p;
+  const p=play(s[0],{gain:s[1],x:d.x,rate:d.type==="gate"?1:vary(),syncLift:d.syncLift});if(d.phase==="near")nearing=p;
   if(ctx&&on&&(d.phase==="hit"||d.phase==="burst")){music.frequency.cancelScheduledValues(ctx.currentTime);music.frequency.setValueAtTime(260,ctx.currentTime);music.frequency.setTargetAtTime(20000,ctx.currentTime+.9,1.1);}   // 맞은 뒤 귀가 먹먹해진다
 });
 /* 발소리: 어느 방에서나 로비에서 듣던 발소리 하나로 걷는다 */

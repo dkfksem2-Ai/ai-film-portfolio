@@ -69,21 +69,21 @@
   // 글자가 떨어지는 서울과 뒤로 물러나는 비행(pull-back.js). 못 쓰는 브라우저에서는 서울 그림에서 창밖 그림으로 천천히 겹쳐 바꾼다
   let pull = null, asked3 = false, pullOn = false; const pin = cityGap.querySelector('.fall-pin');
   function askPull() { if (asked3) return; asked3 = true; pull = window.PullBack?.create(box, by.hill, small, calm, ok => { if (!ok) { pull = null; pin?.classList.add('plain'); } cur = -1; kick(); }) || null; if (!pull) pin?.classList.add('plain'); pull?.size(W, H); }
-  let vp = 0, held = false, vt = 0, r0 = -9, turned = false, sPrev = 0, rate = 11;
+  let tardy = 0, vp = 0, held = false, vt = 0, r0 = -9, turned = false, sPrev = 0, rate = 11;
     let direct = 0, lag = false;
   function voyage(raw, g, t) {
-    const dt = clamp((t - vt) / 1000, 0, .1), S = g.set?.(), A = S?.[3], ok = !A || A.age > .5 && S[5].u >= 1; vt = t; const leap = direct || r0 > -9 && raw - r0 > .5 && raw > .9 || r0 === -9 && raw > .9; r0 = raw; if (leap && S) { g.jump(1, 9); held = lag = false; return vp = 1; } // 메뉴로 곧장 내려간 때는 기다리게 하지 않는다
+    const late = t - vt > 120, dt = clamp((t - vt) / 1000, 0, (tardy = late ? tardy + 1 : 0) > 2 ? .3 : .1), S = g.set?.(), A = S?.[3], ok = !A || A.age > .5 && S[5].u >= 1; vt = t; const leap = direct || r0 > -9 && raw - r0 > .5 && raw > .9 || r0 === -9 && raw > .9; r0 = raw; if (leap && S) { g.jump(1, 9); held = lag = false; return vp = 1; } // 메뉴로 곧장 내려간 때는 기다리게 하지 않는다
     if (raw > .57 && !ok) held = true; else if (ok) held = false;
-    const to = held ? Math.min(.57, clamp(raw)) : clamp(raw), top = dt * (to < vp ? .9 : vp < .54 ? .24 : .40); // 휠을 한 번에 굴려도 카메라는 이 빠르기를 넘지 않는다
+    const to = held ? Math.min(.57, clamp(raw)) : clamp(raw), top = dt * (to < vp ? .5 : vp < .12 ? .20 : vp > .27 && vp < .42 ? .095 : vp < .52 ? .13 : .26) * (1 + clamp((Math.abs(raw - vp) - .25) * 3, 0, .9)); // 한 번에 멀리 내려갔으면 그만큼 서두른다 // 휠을 한 번에 굴려도 카메라는 이 빠르기를 넘지 않는다
     vp += clamp(to - vp, -top, top); lag = held || Math.abs(clamp(raw) - vp) > .0005; if (!lag) vp = clamp(raw);
     return vp;
   }
   function flying(s, t, L, cx, px) {
     const raw = (s - P.cT) / Math.max(1, P.cE - P.cT), g = pull?.ready ? pull : null, sail = g && !calm, q = 0, p = sail ? voyage(raw, g, t) : raw, k = L.k, S = seoul.s * k, x = W / 2 + (cx - W / 2) * k, y = L.hz - YH * S, see = !!g && L.u > .30 && f < .08;
-    pin?.classList.toggle('done', sail ? raw < 1.02 && p > .46 && p < (tall ? .65 : .73) && g.set().every(L => L.u >= 1) : p > .335 && p < .545); pin?.classList.toggle('more', sail ? raw > -.15 && p < .10 : p > .70 && p < .915);
+    pin?.classList.toggle('done', sail ? raw < 1.02 && p > .50 && p < (tall ? .65 : .72) && g.set().every(L => L.u >= 1) : p > .335 && p < .545); pin?.classList.toggle('more', sail ? raw > -.15 && p < .10 : p > .70 && p < .915);
     if (sail && p > .09 !== turned) { turned = p > .09; if (turned && s > sPrev) window.SpaceSfx?.play('whoosh', .45); } sPrev = s;
     const x0 = W * (tall ? .16 : .06), y0 = -H * .56, x1 = hill.x + SUN[0] * hill.w, y1 = (SUN[1] - HY1 / N.hill[1]) * hill.h, path = a => { const b = Math.min(1, (a - .30) / .70); return b < 0 ? [x0 + (x1 - x0) * 1.5 * b, y0 + (y1 - y0) * 2.3 * b] : [mix(x0, x1, 1 - (1 - b) ** 1.5), mix(y0, y1, 1 - (1 - b) ** 2.3)]; };
-    if (g) { show(g.cv, see); if (see) g.paint(t, { x, y, s: S, p: sail ? (p - .345) / .10 : p / .46, q, fl: sail ? p : 0, hurry: raw > .56 ? 1.7 : 1.15, look: [mx, my], sky: [2022 * seoul.s / sky.s, sky.d / sky.s], hr: [hill.x, hill.y, hill.w, hill.h], mx: px, path, sa: [0, 0], tail: mix(.26, .06, ss(.45, .97, q)), tl: 1 - .55 * ss(.82, 1, q) }); }
+    if (g) { show(g.cv, see); if (see) g.paint(t, { x, y, s: S, p: sail ? (p - .462) / .078 : p / .46, q, fl: sail ? p : 0, hurry: raw > .56 ? 1.7 : 1.15, look: [mx, my], sky: [2022 * seoul.s / sky.s, sky.d / sky.s], hr: [hill.x, hill.y, hill.w, hill.h], mx: px, path, sa: [0, 0], tail: mix(.26, .06, ss(.45, .97, q)), tl: 1 - .55 * ss(.82, 1, q) }); }
     const [a, b] = see ? g.shake : [0, 0], v = a || b ? `translate3d(${a.toFixed(1)}px,${b.toFixed(1)}px,0)` : ''; if (box.style.transform !== v) box.style.transform = v; pullOn = see;
     return { p, q, see, S, x, y, hv: sail ? (!see && p > .97 ? 1 : 0) : ss(.62, .98, p) };
   }
@@ -146,12 +146,12 @@
     }
     return true;
   }
-  let seenOnce = 0;
+  let seenOnce = 0, behind = 0;
   const s0 = () => clamp(scrollY, 0, P.max), enter = s => s > P.fly + (want ? -H * .08 : 0) && (want || calm || !pull?.ready || vp > .985) ? 1 : 0; // 방으로 들어갈 때인가
   function tick(t) {
     raf = 0; const off = hidden(); if (off && seenOnce > 3 && cur === clamp(scrollY, 0, P.max)) { last = 0; return; }
     if (cur >= 0 && cur === clamp(scrollY, 0, P.max) && f === want && !lag && !direct && enter(s0()) === want && Math.abs(mx - tx) + Math.abs(my - ty) <= .003) { if (off) seenOnce++; if (alive(t)) kick(); last = 0; return; } // 멈춰 있을 때는 그림판만
-    const gap = (t - last) / 1000 || .016, dt = Math.min(.05, gap), df = Math.min(.12, gap); last = t; /* df: 느린 컴퓨터에서도 들어오는 장면이 늘어지지 않게 */ let s = clamp(scrollY, 0, P.max);
+    const gap = (t - last) / 1000 || .016, dt = Math.min(.05, gap), df = Math.min((behind = gap > .12 ? behind + 1 : 0) > 1 ? .5 : .12, gap); last = t; /* df: 느린 컴퓨터에서도 들어오는 장면이 늘어지지 않게 */ let s = clamp(scrollY, 0, P.max);
     if (entrySwipe && !landed && touchPhone.matches && s > Math.floor(P.foot - H) && P.foot - H > P.fly) {
       s = Math.floor(P.foot - H);
       scrollTo({ top: s, behavior: 'instant' });
@@ -178,10 +178,10 @@
   const comet = document.createElement('canvas'); comet.className = 'n-comet'; comet.setAttribute('aria-hidden', 'true'); comet.width = comet.height = 640;
   if (live && con) { const g = comet.getContext('2d'), d = g.createImageData(640, 640), X = Math.exp; for (let y = 0; y < 640; y++) for (let x = 0; x < 640; x++) { const u = Math.abs(x - 319.5) / 320, v = Math.abs(y - 319.5) / 320, r = Math.hypot(u, v), e = 1 - ss(.55, 1, r); if (e <= 0) continue; const w = X(-r * r * 5200) * 1.5, a = X(-r * 42) * 1.05, b = X(-r * 9) * .34, s_ = X(-v * 230) * X(-u * 5.2) * .72 * 1 + X(-u * 260) * X(-v * 17) * .42, R = (w + a + b + s_) * e, G = (w * .985 + a * .88 + b * .72 + s_ * .90) * e, B = (w * .95 + a * .64 + b * .42 + s_ * .70) * e, A = Math.min(1, Math.max(R, G, B)), i = (y * 640 + x) * 4; if (A < .003) continue; d.data[i] = Math.min(1, R / A) * 255; d.data[i + 1] = Math.min(1, G / A) * 255; d.data[i + 2] = Math.min(1, B / A) * 255; d.data[i + 3] = A * 255; } g.putImageData(d, 0, 0); con.parentElement.append(comet); }
   let shown_ = 0; const fore = () => { const v = live?.front; if (v) { const k = v[2] / 320, r = con.parentElement.getBoundingClientRect(); comet.style.transform = `translate3d(${(v[0] - r.left - 320).toFixed(1)}px,${(v[1] - r.top - 320).toFixed(1)}px,0) scale(${k.toFixed(4)})`; comet.style.opacity = v[3].toFixed(3); shown_ = 1; } else if (shown_) { shown_ = 0; comet.style.opacity = 0; } };
-  let landing_ = 0; const arrived = () => { clearTimeout(landing_); landing_ = 0; if (!root.classList.contains('n-wait')) return; root.classList.remove('n-wait'); if (stars) { stars.hold = false; stars.go(); } dispatchEvent(new Event('hero:go')); kick(); };
+  let landing_ = 0, textAt = 0; const arrived = () => { clearTimeout(landing_); landing_ = 0; if (!root.classList.contains('n-wait')) return; root.classList.remove('n-wait'); if (stars) { stars.hold = false; stars.go(); } dispatchEvent(new Event('hero:go')); kick(); };
   const early = () => { if (landing_ && live?.entering) live.leave(); else if (landing_) arrived(); };
   const greet = () => { window.__greet49 = 1; size(); if (calm || !live || !stars || !con || scrollY > H * .12 || location.hash && location.hash !== '#hx') { if (root.classList.contains('n-wait')) arrived(); else stars?.go(); return; }
-    root.classList.add('n-wait'); stars.hold = true; live.enter(() => [P.cx, P.r0 - cur], arrived); let heard = 0; const watch = () => { if (!landing_) return; if (live && live.et > .02 && !heard) { heard = 1; window.SpaceSfx?.play('comet', .8); } if (!live || live.dead || live.et < .02 && performance.now() - t0_ > 2600) arrived(); else landing_ = setTimeout(watch, 40); }, t0_ = performance.now(); landing_ = setTimeout(watch, 20); };
+    root.classList.remove('n-text', 'n-go'); root.classList.add('n-wait'); clearTimeout(textAt); textAt = setTimeout(() => { if (root.classList.contains('n-wait')) root.classList.add('n-text'); }, 1900); stars.hold = true; live.enter(() => [P.cx, P.r0 - cur], arrived); let heard = 0; const watch = () => { if (!landing_) return; if (live && live.et > .02 && !heard) { heard = 1; window.SpaceSfx?.play('comet', .8); } if (!live || live.dead || live.et < .02 && performance.now() - t0_ > 2600) arrived(); else if (performance.now() - t0_ > 6600) early(); else landing_ = setTimeout(watch, 40); }, t0_ = performance.now(); landing_ = setTimeout(watch, 20); };
   addEventListener('front:open', greet); if (root.classList.contains('n-wait')) greet(); // 인트로에서 넘어온 길: index.html 맨 위에서 n-wait를 걸어 둔다
   for (const k of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(k, early, { passive: true }); addEventListener('scroll', () => { if (landing_ && scrollY > H * .04) early(); }, { passive: true }); document.addEventListener('visibilitychange', kick); new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['class'] });
   new ResizeObserver(size).observe(hero); // 앞 층이 걷히며 스크롤 막대가 생기면 폭이 달라진다. 그때 별의 자리를 다시 잰다

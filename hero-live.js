@@ -68,8 +68,8 @@ void main(){vec2 uv=(p-B.xy)/B.zw,as=vec2(B.w/B.z,1.),k=uv/as;
     function size(W, H) { me.W = W; me.H = H; const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (W * H))) * me.q, w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } me.d = d; }
     let slow = 0, prev = 0;
     function paint(now, L) { // L: [[x, y, 세기], [x, y, 세기]] 가운데 별, 푸른 별자리
-      if (!me.ready || me.dead) return; const gap = now - prev, dt = prev ? Math.min(.05, gap / 1000) : 0; prev = now; me.clock += dt; me.drift += dt * me.H;
-      if (gap > 30 && gap < 90) { if (++slow > 45 && me.q > .5) { slow = 0; me.q *= .8; size(me.W, me.H); } } else slow = Math.max(0, slow - 1);
+      if (!me.ready || me.dead) return; const gap = now - prev; me.lag = gap > 90 ? (me.lag || 0) + 1 : 0; const dt = prev ? Math.min(me.lag > 1 ? .5 : .05, gap / 1000) : 0; prev = now; me.clock += dt; me.drift += dt * me.H;
+      if (gap > 30 && gap < 1600) { slow += gap > 90 ? 16 : 1; if (slow > 45 && me.q > (gap > 90 ? .3 : .5)) { slow = 0; me.q = Math.max(.3, me.q * (gap > 90 ? .6 : .8)); size(me.W, me.H); } } else slow = Math.max(0, slow - 1);
       const { W, H, clock: t, bank: b } = me, S = [W, H];
       let c = [0, 0, 0, 0], fl = [0, 1], it = null, dol = 0; const Q = Math.min(H, W * 1.25);
       if (E) { E.t += dt; const e = E.t, [X, Y] = E.at(), on = sm(.30, .62, e), gone = E.out ? sm(0, .85, e - E.out) : 0, p = path(e, X, Y, W, H), flash = sm(.34, .52, e) * Math.exp(-Math.max(0, e - .52) * 3.4), g = on * (1 - gone);
@@ -102,7 +102,7 @@ void main(){vec2 uv=(p-B.xy)/B.zw,as=vec2(B.w/B.z,1.),k=uv/as;
     const pal = {}, col = s => { const c = [s[5], s[6], s[7]].map(v => Math.min(255, Math.round(v / 36) * 36 + 3)).join(','); return pal[c] || (pal[c] = { h: halo(c), g: glint(c) }); };
     const st = CON.map((s, i) => ({ x: s[0], y: s[1], r: s[2], up: s[3], d: Math.hypot(s[0] - CON[0][0], s[1] - CON[0][1]), c: col(s), a: rnd(0, 6.3), b: rnd(0, 6.3), w: rnd(.55, 1.15), v: rnd(1.2, 2.1), f: -9, next: rnd(6, 26), k: 0, bead: s[2] < 9 }));
     const leaf = st.map((_, i) => i).filter(i => i && !st.some(s => s.up === i)), run = [];
-    let glow = null, t0 = -1, t = 0, prev = 0, sp = 0, k = 1, d = 1, ok = false, mx = -9e3, my = 0;
+    let glow = null, t0 = -1, t = 0, prev = 0, lag = 0, sp = 0, k = 1, d = 1, ok = false, mx = -9e3, my = 0;
     const me = { cv, light: 0, hold: false, size, paint, go() { t0 = -1; }, at: [0, 0], cool: [0, 0] };
     addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / k - M; my = (e.clientY - r.top) / k - M; }, { passive: true });
     const begin = () => { // 선과 별이 번지는 옅은 빛: 작게 줄였다가 키워 만든다
@@ -113,7 +113,7 @@ void main(){vec2 uv=(p-B.xy)/B.zw,as=vec2(B.w/B.z,1.),k=uv/as;
     function size() { if (!ok) return; const w = img.offsetWidth; if (!w) return; k = w / IW; const cw = (IW + 2 * M) * k, ch = (IH + 2 * M) * k; d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3e6 / (cw * ch))); cv.style.cssText = `left:${img.offsetLeft - M * k}px;top:${img.offsetTop - M * k}px;width:${cw}px;height:${ch}px`; const bw = Math.round(cw * d), bh = Math.round(ch * d); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; } }
     const dot = (s, px, py, r, a) => { if (a <= .004) return; x.globalAlpha = a > 1 ? 1 : a; x.drawImage(s, px - r, py - r, r * 2, r * 2); };
     function paint(now) {
-      if (!ok) return; const dt = prev ? Math.min(.05, (now - prev) / 1000) : 0; prev = now; t += dt; if (me.hold) { t0 = -1; me.light = 0; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); return; } if (t0 < 0) t0 = t; const age = t - t0, front = age < 6.4 ? Math.pow(age / 5, 1.35) * 1500 : 9e3;
+      if (!ok) return; const gap = now - prev; lag = gap > 90 ? lag + 1 : 0; const dt = prev ? Math.min(lag > 1 ? .5 : .05, gap / 1000) : 0; prev = now; t += dt; if (me.hold) { t0 = -1; me.light = 0; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); return; } if (t0 < 0) t0 = t; const age = t - t0, front = age < 6.4 ? Math.pow(age / 5, 1.35) * 1500 : 9e3;
       x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, cv.width, cv.height); x.setTransform(k * d, 0, 0, k * d, M * k * d, M * k * d);
       const O = st[0]; if (front < 60) { me.light = 0; }
       x.drawImage(img, 0, 0, IW, IH);

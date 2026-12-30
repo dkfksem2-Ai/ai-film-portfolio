@@ -128,7 +128,7 @@ window.PFEarth = async function (canvas, still, rush) {
   let gp = 0, warm = 0; const GU = {}; build(GV, GF).then(p => { for (const n of ['R', 'C', 'K', 't', 'a', 'P']) GU[n] = gl.getUniformLocation(p, n); gp = p; }).catch(e => console.warn(e));
   const cl = x => Math.max(0, Math.min(1, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, D = Math.PI / 180;
   let big = null, bw = 0, W = 0, H = 0, px = 0, py = 0, hv = 0, dpr = 1, seoul = [0, 0, 0], q = 1, seen = 0, slow = 0;
-  const pace = () => { const n = performance.now(), d = n - seen; seen = n; if (d > 250 || document.hidden) return; slow = d > 37 ? slow + 1 : Math.max(0, slow - 1); if (slow > 7 && q > .55) { q *= .78; slow = 0; big = null; } };
+  const pace = () => { const n = performance.now(), d = n - seen; seen = n; if (d > 1600 || document.hidden) return; slow = d > 37 ? slow + (d > 110 ? 4 : 1) : Math.max(0, slow - 1); if (slow > 7 && q > (d > 110 ? .3 : .55)) { q = Math.max(.3, q * (d > 110 ? .6 : .78)); slow = 0; big = null; } };
   /* at: 은하가 놓일 자리 [x, y](화면 비율) · k: 다가간 정도(0..1) · size: 멀리 있을 때의 크기 배수 · hot: 0 없음, 1 클래식, 2 콘텐츠를 가리킴 */
   function draw(now, k, at, mx = 0, my = 0, size = 1, hot = 0, v = 0, day = 0) {
     if (lost) return; const full = k > 0, w = innerWidth, h = innerHeight, tall = w / h < .88, bx = Math.round(Math.min(w * .9, Math.max(150, h * .27) * size)), by = Math.round(bx * .70);

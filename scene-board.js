@@ -50,13 +50,21 @@
     const credits = node('dl', 'reel-facts');
     const groups = [...new Set(items.map(item => item.work))];
     for (const [key, value] of [
-      ['참여작', groups.join(' · ')],
-      ['역할', '라이팅 · 렌더링 · 합성 (Final·Rendering 파트)'],
-      ['공정', '라이팅 → 렌더링 → 합성 → 최종 검수'],
+      ['릴 순서', 'B패밀리 → 메카드볼 → 피닉스맨 → 김소연 〈덤벼〉 MV → 김연자 〈쑥덕쿵 Remix〉 MV'],
+      ['맡은 일', ['B패밀리 · 메카드볼: 라이팅, 렌더링, 합성', '피닉스맨: Nuke 합성', '덤벼: 렌더링, 라이팅, 최종 에러 검수와 파이널 영상', '쑥덕쿵 Remix: 무대 조명 · 합성 수정']],
+      ['직책', 'Final·Rendering 파트, 그중 4년은 파이널팀 팀장'],
+      ['극장판', ['헬로카봇 수상한 마술단의 비밀 (2022): 렌더 · 라이팅 · 합성 팀장', '헬로카봇 달나라를 구해줘! (2019): 렌더 · 라이팅 · 합성', '헬로카봇 옴파로스 섬의 비밀 (2018): 이펙트 · 합성 · 렌더링', '헬로카봇 백악기 시대 (2018): 이펙트 · 합성 · 렌더링', {href: 'https://www.kobis.or.kr/kobis/business/mast/peop/searchPeopleList.do?dtTp=people&dtCd=20339589', text: '영화진흥위원회 공식 크레딧 ↗'}, {href: 'https://www.kobis.or.kr/kobis/business/mast/mvie/searchMovieList.do?dtTp=movie&dtCd=20186501', text: '백악기 시대 제작진 명단 ↗'}]],
+      ['그 밖에', groups.filter(name => !/B패밀리|옴파로스|달나라|마술단|백악기/.test(name)).join(' · ')],
       ['도구', 'Maya · Redshift · Nuke · Deadline']
     ]) {
       const row = node('div');
-      row.append(node('dt', '', key), node('dd', '', value));
+      const box = node('dd');
+      for (const line of [].concat(value)) {
+        const part = node(line.href ? 'a' : 'span', '', line.text || line);
+        if (line.href) { part.href = line.href; part.target = '_blank'; part.rel = 'noopener'; }
+        box.append(part);
+      }
+      row.append(node('dt', '', key), box);
       credits.append(row);
     }
     anchor.append(credits);

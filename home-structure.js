@@ -36,7 +36,7 @@
   }
 
   function frameAction(type, detail) {
-    if (window.frameElement) window.frameElement.dispatchEvent(new CustomEvent(type, {bubbles: true, detail}));
+    if (window.frameElement) window.frameElement.dispatchEvent(new window.frameElement.ownerDocument.defaultView.CustomEvent(type, {bubbles: true, detail}));
     else window.parent.postMessage({pfStory: type, detail}, '*');
   }
 
@@ -185,6 +185,50 @@
     }, true);
   }
 
+  // 이 작품의 첫 표지가 실제로 그려졌을 때, 그림이 놓인 자리를 바깥 창에 알린다 (2026-12-30)
+  function announceCover(work) {
+    const root = document.documentElement, star = url.searchParams.has('star');
+    const open = () => root.classList.remove('is-arriving');
+    if (star) {
+      addEventListener('message', e => { if (e.source === window.parent && e.data?.pfSeated) open(); });
+      setTimeout(open, 9000);
+    }
+    const contain = (el, src) => {
+      const r = el.getBoundingClientRect(), k = Math.min(r.width / src.naturalWidth, r.height / src.naturalHeight);
+      const w = src.naturalWidth * k, h = src.naturalHeight * k, box = [r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h];
+      return {img: box, clip: box};
+    };
+    const draw = src => { const i = new Image(); i.src = src; return i.decode().then(() => i, () => i); };
+    const covers = {
+      reel: async () => { const v = document.querySelector('.story-reel video'), i = await draw(v.poster); return () => contain(v.nextElementSibling?.offsetWidth ? v.nextElementSibling : v, i); },
+      team: async () => { const v = document.querySelector('.story-film video'), i = await draw(v.poster); return () => contain(v, i); },
+      tumgo: async () => {
+        const i = document.querySelector('.tgn-bg-off');
+        await Promise.all([...document.querySelectorAll('.tgn-bg img')].map(x => { x.loading = 'eager'; return x.decode().catch(() => {}); }));
+        return () => { const r = i.getBoundingClientRect(); return {img: [r.left, r.top, r.width, r.height], clip: [0, 0, innerWidth, innerHeight], full: 1}; };
+      },
+      // 손에 든 통이 표지의 통 위에 겹친다. 그림 속 통의 자리는 galaxy-warp.js의 PLACE.box에 있다
+      memory: async () => {
+        const i = document.querySelector('.lunchbox-aura img, .memory-drop img') || await new Promise(ok => { const t = setInterval(() => { const x = document.querySelector('.lunchbox-aura img, .memory-drop img'); if (x) { clearInterval(t); ok(x); } }, 40); setTimeout(() => { clearInterval(t); ok(null); }, 2500); });
+        if (!i) return () => null;
+        i.loading = 'eager'; await i.decode().catch(() => {});
+        return () => {
+          const r = i.getBoundingClientRect(), bw = r.width * .86, cx = r.left + r.width / 2, cy = r.top + r.height * .56;
+          return {img: [cx - bw / 2, cy - bw / 4, bw, bw / 2], clip: [cx - bw / 2, cy - bw / 4, bw, bw / 2], melt: 1};
+        };
+      }
+    };
+    if (!covers[work]) return;
+    const frames = () => new Promise(ok => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 300); });
+    (async () => {
+      const at = await covers[work]();
+      await Promise.race([document.fonts?.ready, new Promise(ok => setTimeout(ok, 900))]);
+      await frames();
+      const say = () => { if (scrollY < 2 || work === 'tumgo') frameAction('story-cover', {work, ...at()}); };
+      say(); addEventListener('resize', say);
+    })().catch(() => frameAction('story-cover', {work}));
+  }
+
   const frameWork = url.searchParams.get('story');
   // A bookmarked iframe URL opens the normal page, with the same shareable fragment.
   if (Object.hasOwn(works, frameWork) && !embedded) {
@@ -194,11 +238,12 @@
   if (embedded && Object.hasOwn(works, frameWork)) {
     document.documentElement.classList.add('story-document');
     document.documentElement.dataset.work = frameWork;
+    if (url.searchParams.has('star')) document.documentElement.classList.add('is-arriving');
     document.title = works[frameWork];
     if (frameWork === 'game') mountGame();
     else mountStory(frameWork);
     panel.remove();
-    document.addEventListener('DOMContentLoaded', () => frameAction('story-ready'), {once: true});
+    document.addEventListener('DOMContentLoaded', () => { frameAction('story-ready'); announceCover(frameWork); }, {once: true});
     if (!window.frameElement) window.addEventListener('message', e => {
       if (e.source !== window.parent || !e.data?.pfGoto) return;
       const section = document.getElementById(e.data.pfGoto);
@@ -277,6 +322,7 @@
     frame.title = title;
     const address = new URL(location.pathname, location.origin);
     address.searchParams.set('story', work);
+    if (!window.PFWarpOff && window.PortfolioFront?.starred) address.searchParams.set('star', '1');
     if (returningGame && work === 'game') {
       address.searchParams.set('return', '1');
       returningGame = false;
@@ -287,10 +333,20 @@
     // 261204: 새 창이 제 내용을 다 붙이기 전에는 숨겨 둔다(메인 제목이 잠깐 비치던 문제).
     frame.classList.add('is-booting');
     const reveal = () => frame.classList.remove('is-booting');
+    // 표지가 그려졌다: 별에서 온 그림(galaxy-warp.js)이 그 자리로 들어간다
+    frame.addEventListener('story-cover', e => {
+      const d = e.detail || {}, f = frame.getBoundingClientRect(), p = panel.getBoundingClientRect(), at = r => [r[0] + f.left, r[1] + f.top, r[2], r[3]];
+      reveal(); viewport.removeAttribute('data-boot');
+      dispatchEvent(new CustomEvent('story:cover', {detail: d.img ? {...d, img: at(d.img), clip: d.full ? [f.left, f.top, f.width, p.bottom - f.top] : at(d.clip)} : {work}}));
+    });
+    frame.addEventListener('load', () => setTimeout(() => { if (currentWork === work && !frame.dataset.cover) dispatchEvent(new CustomEvent('story:cover', {detail: {work}})); }, 2600), {once: true});
+    frame.addEventListener('story-cover', () => { frame.dataset.cover = '1'; });
     frame.addEventListener('story-ready', reveal, {once: true});
     frame.addEventListener('load', reveal, {once: true});
     setTimeout(reveal, 4000);
     clearFrame();
+    dispatchEvent(new Event('story:gone'));
+    viewport.dataset.boot = work;
     viewport.append(frame);
     closeButton.focus({preventScroll: true});
     window.scrollTo({top: originY, behavior: 'instant'});
@@ -302,6 +358,7 @@
     currentWork = null;
     panel.close();
     clearFrame();
+    dispatchEvent(new Event('story:gone'));
     opener?.focus({preventScroll: true});
     window.scrollTo({top: originY, behavior: 'instant'});
     const y = originY, stay = () => { if (!panel.open) window.scrollTo({top: y, behavior: 'instant'}); };
@@ -421,7 +478,7 @@
   }, true);
   window.addEventListener('message', e => {
     const frame = viewport.querySelector('iframe'), type = e.data?.pfStory;
-    if (!frame || e.source !== frame.contentWindow || !['story-ready', 'story-navigate', 'story-skip', 'story-close'].includes(type)) return;
+    if (!frame || e.source !== frame.contentWindow || !['story-ready', 'story-cover', 'story-navigate', 'story-skip', 'story-close'].includes(type)) return;
     frame.dispatchEvent(new CustomEvent(type, {bubbles: true, detail: e.data.detail}));
   });
   panel.addEventListener('story-navigate', e => navigate(e.detail, null));
@@ -437,6 +494,7 @@
   let pressedOutside = false;
   panel.addEventListener('pointerdown', e => { pressedOutside = outside(e); });
   panel.addEventListener('click', e => { if (pressedOutside && outside(e)) requestClose(); pressedOutside = false; });
+  window.addEventListener('warp:seated', () => viewport.querySelector('iframe')?.contentWindow?.postMessage({pfSeated: 1}, '*'));
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
   // The two original game experiences can return via browser Back or their own exit link.

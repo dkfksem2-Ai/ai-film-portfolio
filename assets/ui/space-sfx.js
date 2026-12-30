@@ -17,22 +17,27 @@ const game=k=>{const r=ac.sampleRate,N={gsel:[[0,784,.055,.5],[.042,1175,.10,.62
  for(let c=0;c<2;c++){const o=b.getChannelData(c);for(const[a,f,l,g]of N){const i0=Math.round((a+c*.0007)*r);let lp=0;for(let i=i0;i<n;i++){const t=(i-i0)/r,e=(1-Math.exp(-t/.0016))*Math.exp(-t/l)*(t<l?1:Math.exp(-(t-l)/.03)),p=f*t,s=Math.tanh(2.2*Math.sin(6.28318*p)+.5*Math.sin(12.5664*p));lp+=(s-lp)*.30;o[i]+=g*e*lp}}
   if(k!=='gsel')for(let i=0;i<n;i++){const t=i/r;o[i]+=.38*Math.sin(6.28318*(118*t-90*t*t))*Math.exp(-t*24)}
   const D=Math.round(r*(.061+c*.012));for(let i=D;i<n;i++)o[i]+=o[i-D]*.20;for(let i=0;i<n;i++)o[i]*=.34*Math.min(1,(n-i)/(.03*r))}return b};
-const boot=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=on()?.55:0;const lm=ac.createDynamicsCompressor();lm.threshold.value=-7;lm.knee.value=5;lm.ratio.value=10;lm.attack.value=.003;lm.release.value=.16;const pg=ac.createGain();pg.gain.value=.723;out.connect(lm).connect(pg).connect(ac.destination);
+const boot=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=state;setTimeout(state,0);out=ac.createGain();out.gain.value=on()?.55:0;const lm=ac.createDynamicsCompressor();lm.threshold.value=-7;lm.knee.value=5;lm.ratio.value=10;lm.attack.value=.003;lm.release.value=.16;const pg=ac.createGain();pg.gain.value=.723;out.connect(lm).connect(pg).connect(ac.destination);
  Object.assign(raw,D);for(const k in raw)dec(k)}if(ac.state==='suspended')ac.resume()}catch{}};
+const state=()=>{if(ac&&ac.state==='running')try{sessionStorage.setItem('sfx-live','1')}catch{}dispatchEvent(new CustomEvent('sfx:state'))};
 for(const t of['pointerdown','keydown','touchend'])addEventListener(t,boot,{passive:true,capture:true});
-if(navigator.userActivation?.hasBeenActive)(window.requestIdleCallback||setTimeout)(boot,{timeout:1200});
+/* 이 탭에서 이미 소리가 났으면(인트로를 눌렀거나, 앞 화면에서 넘어왔거나) 처음부터 준비한다. 브라우저가 막으면 첫 클릭에 켜진다 (2026-12-30) */
+let was=false;try{was=sessionStorage.getItem('sfx-live')==='1'}catch{}
+if(navigator.userActivation?.hasBeenActive||was&&on())(window.requestIdleCallback||(f=>setTimeout(f,60)))(boot,{timeout:1200});
 const play=(k,v=1,rate=1)=>{if(!on())return null;if(!ac&&navigator.userActivation?.hasBeenActive)boot();if(!ac)return null;if(k==='click')k='tick';if(k==='light'&&!buf.light)buf.light=light();if(!buf[k]&&/^g(sel|open|start)$/.test(k))buf[k]=game(k);
  const h={g:null,s:null,dead:false},go=late=>{if(h.dead||!buf[k])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[k];s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(out);s.start(0,late>.03?late:0);h.s=s;h.g=g};
  if(ac.state==='running'&&buf[k]){go(0);return h}if(k==='tick'||k==='near'||!buf[k]&&!pend[k])return null;const t0=performance.now();Promise.all([pend[k],ac.state==='running'?0:ac.resume()]).then(()=>{const l=(performance.now()-t0)/1000;if(l<1.4)go(l)},()=>{});return h};
 const fade=(h,ms=400)=>{if(!h||h.dead)return;h.dead=true;if(!h.g)return;const n=ac.currentTime;h.g.gain.setValueAtTime(h.g.gain.value,n);h.g.gain.linearRampToValueAtTime(0,n+ms/1000);try{h.s.stop(n+ms/1000+.05)}catch{}};
 const hover=()=>{const n=performance.now();if(n-last<90)return;last=n;if(!buf.near&&buf.tick)buf.near=near();play('near',.24)};
-/* data-sfx="번호"가 붙은 것에 잠깐 머물면 '톡' 한 번 난다. 스쳐 지나가는 것에는 나지 않는다 */
-document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const a=e.target.closest?.('[data-sfx]');if(a===cur)return;cur=a;clearTimeout(wait);if(a)wait=setTimeout(()=>{if(cur===a)hover(+a.dataset.sfx,a.closest('[data-fx]')?.dataset.fx)},45)},{passive:true});
+/* data-sfx="번호"가 붙은 것에 잠깐 머물면 '톡' 한 번 난다. 스쳐 지나가는 것에는 나지 않는다.
+   <html data-sfx-all>이면 누를 수 있는 것 모두에 난다. 작품 카드처럼 data-sfx가 붙은 상자 안의 단추는 상자와 한 덩어리라 또 나지 않는다 */
+const all=document.documentElement.hasAttribute('data-sfx-all'),hit=t=>t.closest?.('[data-sfx]')||(all?t.closest?.('a[href],button:not([disabled]),summary,[role="button"],[role="tab"]'):null)||null;
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const a=hit(e.target);if(a===cur)return;cur=a;clearTimeout(wait);if(a)wait=setTimeout(()=>{if(cur===a)hover(+a.dataset.sfx,a.closest('[data-fx]')?.dataset.fx)},45)},{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>{cur=null;clearTimeout(wait)});
-document.addEventListener('focusin',e=>{const a=e.target.closest?.('[data-sfx]');if(a&&e.target.matches(':focus-visible'))hover(+a.dataset.sfx,a.closest('[data-fx]')?.dataset.fx)});
+document.addEventListener('focusin',e=>{const a=hit(e.target);if(a&&e.target.matches(':focus-visible'))hover(+a.dataset.sfx,a.closest('[data-fx]')?.dataset.fx)});
 /* 끄고 켜기는 한 곳에서: 인트로 · 제작 과정 · 게임 · 비상구가 같은 값을 본다. 나고 있던 소리도 바로 멎는다 (2026-12-28) */
 const KEYS=['about-sfx','game-sound','walk5sound'],apply=()=>{if(ac&&out){const n=ac.currentTime;out.gain.cancelScheduledValues(n);out.gain.setTargetAtTime(on()?.55:0,n,.035)}dispatchEvent(new CustomEvent('sfx:mute',{detail:!on()}))};
 const mute=v=>{const was=on();try{for(const k of KEYS)localStorage.setItem(k,v?'off':'on')}catch{}if(was===!!v)apply()};
 addEventListener('storage',e=>{if(e.key==='about-sfx')apply()});
-window.SpaceSfx={play,hover,boot,add,fade,mute,get on(){return on()}};
+window.SpaceSfx={play,hover,boot,add,fade,mute,get on(){return on()},get live(){return !!ac&&ac.state==='running'}};
 })();

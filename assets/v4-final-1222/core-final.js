@@ -359,6 +359,23 @@ function doll303(T,world,root,put,raw,name,key){
   const o=put(r,meshName,g,m);
 
   o.userData.doll303=id;
+  // Same world-height cut as the moving puppet. Both stay opaque.
+  if(id==='sunflower'&&key==='A'){
+    const compile=m.onBeforeCompile;
+    const band=world.sunBand={value:-1};
+    m.onBeforeCompile=function(shader,r){
+      compile.call(this,shader,r);
+      shader.uniforms.sunBand=band;
+      shader.fragmentShader='uniform float sunBand;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        if(sunBand>0.){
+          vec3 wp=cameraPosition-vViewPosition*mat3(viewMatrix);
+          float edge=wp.y+.032*sin(32.*wp.x+19.*wp.z)+.016*sin(61.*wp.z-37.*wp.x);
+          if(edge>sunBand)discard;
+          outgoingLight*=.11+.89*smoothstep(.0,.34,sunBand-edge);
+        }
+        #include <opaque_fragment>`);
+    };
+  }
   triangles+=S.triangles
  }
 
@@ -7729,7 +7746,7 @@ function trimLobby295(T,world){
     o.getMatrixAt(i,matrix);
     transform.multiplyMatrices(o.matrixWorld,matrix);
     point.setFromMatrixPosition(transform);
-    if(point.x<L||point.x>R)continue;
+    if((point.x<L||point.x>R) && !(point.x>7.18 && point.x<20.55 && point.z>-13.58 && point.z<-5.57))continue;
     const p=new T.Vector3().setFromMatrixPosition(matrix);
     matrix.makeScale(0,0,0);
     matrix.setPosition(p);
@@ -10309,7 +10326,7 @@ at.corridor={color:new T.Color(0xffe2b0),intensity:CORRIDOR265,distance:3.5,posi
   if(roomKey237!==roomLast237){
    roomFrom237=roomLevel237;
    roomStart237=now236;
-   roomTarget237=roomKey237==='L'?1:roomKey237==='R'?1.22:0;
+   roomTarget237=roomKey237==='L'?1:roomKey237==='R'?0.3:0;
    roomLast237=roomKey237
   }
 
@@ -11012,7 +11029,7 @@ function shell319(T,world,tex){
  facade('north',W,E,0,(W+E)/2,N+.091,[[18.30,20.20,2.65]]);
  facade('south',W,E,Math.PI,(W+E)/2,S-.091,[]);
  facade('east',N,S,-Math.PI/2,E-.091,(N+S)/2,[]);
- facade('west',N,S,Math.PI/2,W+.091,(N+S)/2,
+ facade('west',N,S,Math.PI/2,W+.164,(N+S)/2,
   [[N+S+8.09,N+S+11.06,2.80]]);
 
  const ceiling=new T.PlaneGeometry(E-W,S-N);
@@ -16389,14 +16406,40 @@ function effects() {
         float fall40=spot40*lit40*(1.-smoothstep(4.5,10.,q40.w))*smoothstep(.076,.21,-local.z);
         return shade40*(1.+fall40*(.15-.93*bar40));
       }
+      vec3 galleryLight(vec3 p,vec3 light){
+        if(p.x<7.23||p.x>20.61||p.z< -13.59||p.z> -5.55||p.y>5.09)return light;
+        float depth=20.49-p.x, below=2.53-p.y;
+        float dz=min(min(abs(p.z+12.301),abs(p.z+10.52)),min(abs(p.z+8.793),abs(p.z+6.806)));
+        float pool=1.-smoothstep(.27+.24*max(0.,below),.62+.40*max(0.,below),dz);
+        float lit=pool*(1.-smoothstep(.52,1.18,depth))*
+          smoothstep(-.18,.16,below)*(1.-smoothstep(1.62,2.72,below));
+        float spill=pool*exp(-.85*max(.0,depth))*(1.-smoothstep(.0,.4,abs(p.y)));
+        float trim=1.-smoothstep(.035,.19,abs(below-.05));
+        float strip=trim*(1.-smoothstep(.37,.66,dz))*(1.-smoothstep(.48,.60,depth));
+        float weight=smoothstep(7.23,7.56,p.x);
+        vec3 base=1.35*mix(vec3(.29,.365,.39),vec3(.18,.23,.26),smoothstep(2.42,4.45,p.y));
+        vec3 c=light*(base+vec3(.85,.72,.54)*max(lit,strip)+vec3(.42,.31,.18)*spill);
+        c+=vec3(.012,.008,.004)*lit;
+        // 왼쪽 벽 그림 네 점의 그림등
+        float side=p.z+13.575, drop=2.68-p.y;
+        float sx=min(min(max(0.,abs(p.x-8.60)-.06),max(0.,abs(p.x-11.265)-.38)),min(max(0.,abs(p.x-13.935)-.26),max(0.,abs(p.x-16.6)-.28)));
+        float fan=1.-smoothstep(.22+.20*max(0.,drop),.62+.42*max(0.,drop),sx);
+        float wash=fan*(1.-smoothstep(.42,1.05,side))*smoothstep(-.16,.12,drop)*(1.-smoothstep(1.10,2.75,drop));
+        float foot=fan*exp(-1.05*max(0.,side))*(1.-smoothstep(.0,.4,abs(p.y)));
+        c+=light*(vec3(.95,.80,.58)*2.1*wash+vec3(.52,.40,.26)*foot)+vec3(.0036,.0027,.0016)*wash;
+        return mix(light,c,weight);
+      }
       void main(){
         gl_FragColor=texture2D(src,v);
         if(iron40.z>.5){
           float z40=texture2D(scene40,v).r;
           vec4 pw40=toWorld40*vec4(2.*vec3(v,z40)-1.,1.);
           vec3 sceneP41=pw40.xyz/pw40.w;
-          gl_FragColor.rgb*=gateLight40(sceneP41);
-          if(bulbs41.z>.001)gl_FragColor.rgb+=beams41(sceneP41);
+          if(iron40.z<1.5){
+            gl_FragColor.rgb*=gateLight40(sceneP41);
+            if(bulbs41.z>.001)gl_FragColor.rgb+=beams41(sceneP41);
+          }
+          gl_FragColor.rgb=galleryLight(sceneP41,gl_FragColor.rgb);
         }
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -16628,9 +16671,9 @@ function updateLight(dt) {
     lightMix236(a236.gain,targetGain236,dt,.105);
   const gain=Math.min(a236.gain,targetGain236*1.12);
 
-  const targetPower236=state==="E"?11.5:state==="OPEN"?10:state==="R"?6.6:state==="L"?7.15:state==="S1"?20.4:state==="S2"?13.8:10.2;
+  const targetPower236=state==="E"?11.5:state==="OPEN"?10:state==="R"?4.30:state==="L"?7.15:state==="S1"?20.4:state==="S2"?13.8:10.2;
   const targetFog236=state==="E"?.08:state==="OPEN"?.22:
-    (state==="L"||state==="R")?.22:.21;
+    state==="R"?.099:state==="L"?.22:.21;
   const targetMask236=state==="L"?1:0;
   a236.power=reset236?targetPower236:
     lightMix236(a236.power,targetPower236,dt,.24);
@@ -16701,8 +16744,8 @@ function draw() {
   const gu40=post.material.uniforms;
   if(gu40.iron40){
     const g=data.gate,active=/^S[012]$/.test(state)&&sideIron40;
-    gu40.iron40.value.set(sideIron40?.position.y??0,g.height,active?1:0);
-    if(active){
+    gu40.iron40.value.set(sideIron40?.position.y??0,g.height,active?1:state==="R"||state==="OPEN"?2:0);
+    if(gu40.iron40.value.z){
       gu40.gate40.value.set(g.closed[0]+gateGroup.position.x,gateGroup.position.y,g.closed[2],(g.opening_x[1]-g.opening_x[0])*.5);
       gu40.toWorld40.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
       gu40.source40.value=lamp.shadow.map?.texture??null;
@@ -18044,7 +18087,7 @@ function gate289(T,world){
     #include <opaque_fragment>
    `);
  };
- function build(group,width,h,count,seed){
+ function build(group,width,h,count,seed,casing=false){
   const bits=[];let serial=seed;
   const pitch=(width-.20)/(count+1),rail=h*.329;
   function part(g,type=0){
@@ -18077,8 +18120,9 @@ function gate289(T,world){
    }
    part(g,kind);
   }
-  for(const sign of [-1,1])tube(sign*(width*.5-.057),h/2,0,.114,h,.14,.006,2);
+  if(!casing){for(const sign of [-1,1])tube(sign*(width*.5-.057),h/2,0,.114,h,.14,.006,2);
   for(const y of [.072,rail,h-.072])tube(0,y,0,y===rail?.116:.144,width-.225,.132,.006,1);
+  }
   const washer7=new T.CylinderGeometry(.029,.030,.007,16).rotateX(Math.PI/2);
   const nut7=new T.CylinderGeometry(.016,.020,.017,6).rotateX(Math.PI/2);
   const weld7=new T.TorusGeometry(.037,.0075,5,12).rotateX(Math.PI/2);
@@ -18086,6 +18130,23 @@ function gate289(T,world){
    part(new T.BufferGeometry().copy(washer7).translate(x,y,z),4);
    part(new T.BufferGeometry().copy(nut7).rotateZ(x*53).translate(x,y,z+.011),5);
   };
+  if(casing){
+   // The centre slot stays clear for the moving shutter. Reinforced shoes at floor level.
+   for(const side of [-1,1]){
+    const x=side*1.531;
+    tube(x,1.40,-.067,.144,2.8,.296,.011,2);
+    tube(x,.115,-.067,.181,.23,.322,.008,2);
+    for(const [z,sign] of [[.108,1],[-.243,-1]]){
+     tube(x,1.39,z,.079,2.78,.062,.005,2);
+     for(const y of [.115,.34,1.44,2.51,2.68])bolt(x,y,z+sign*.042);
+    }
+   }
+   for(const z of [.128,-.235]){
+    tube(0,2.844,z,.20,3.29,.105,.011,1);
+    tube(0,2.956,z,.032,3.32,.141,.005,1);
+    for(const x of [-1.52,-1.39,-.7,0,.7,1.39,1.52])bolt(x,2.841,z+(z>0?.063:-.071));
+   }
+  }else{
   for(let i=1;i<=count;i++){
    const x=(i-(count+1)*.5)*pitch;
    tube(x,h*.5,0,.057,h-.288,.070,.004,0,i);
@@ -18098,13 +18159,16 @@ function gate289(T,world){
    if(i%3===1){bolt(x,h-.072,.069);bolt(x,.072,.069)}
   }
   for(const x of [-1,1])for(const y of [.1,rail,h-.1])bolt(x*(width*.5-.057),y,.074);
+  }
   const mesh=new T.Mesh(merge265(T,bits),mat);mesh.castShadow=mesh.receiveShadow=true;
-  mesh.name='iron6';mesh.userData.noscan=true;group.add(mesh);
+  mesh.name=casing?"ironFrameR":"iron6";mesh.userData.noscan=true;group.add(mesh);
  }
  const main=new T.Group();main.position.set(data.gate.closed[0],0,data.gate.closed[2]);
  build(main,data.gate.opening_x[1]-data.gate.opening_x[0],data.gate.height,18,1);gateGroup.add(main);
  const root=new T.Group();root.name='gate289';build(root,2.95,2.80,14,123);
  root.rotation.y=-Math.PI/2;root.position.set(7.09,0,-9.575);scene.add(root);
+ const jamb=new T.Group();jamb.rotation.copy(root.rotation);jamb.position.copy(root.position);
+ build(jamb,2.95,2.80,14,213,true);scene.add(jamb);
  world.trackIron40(root);
  return root;
 }
@@ -18255,7 +18319,7 @@ async function main() {
   }
   const capture289 = location.search === "?capture";
   let returned289 = false;
-  let lift289 = null, liftNotified6=false, hint289 = "";
+  let lift289 = null, liftClock=null, liftNotified6=false, hint289 = "";
   let exhibits236 = null;
   let printsReady236 = false;
   let rightReady236 = false;
@@ -18279,9 +18343,18 @@ async function main() {
         right289.position.y = 0;
         return;
       }
-      if(!liftNotified6){walkSignal6("gate","lift");liftNotified6=true;}
-      const t = reduced.matches ? 1 : clamp((now-lift289)/950,0,1);
-      right289.position.y = Math.max(2.8,data.gate.raised[1])*smooth(t);
+      if(!liftNotified6){
+        liftNotified6=true;lift289=now;
+        walkSignal6("gate","lift",{syncLift:clock=>{liftClock=clock}});
+        if(!window.SoundView)world.cue("lift");
+      }
+      // Gate motor, latch at 2.12s and top stop at 2.74s. The rest is reverberation.
+      const elapsed=(now-lift289)*.001, audioTime=liftClock?.();
+      const sec=audioTime!=null&&Math.abs(audioTime-elapsed)<.45?audioTime:elapsed;
+      const t = reduced.matches ? 1 : clamp(sec/2.84,0,1);
+      const lift=.83*smooth(clamp(sec/2.14,0,1))+.17*smooth(clamp((sec-2.08)/.66,0,1));
+      const settle=sec>2.74?.021*Math.sin(Math.PI*clamp((sec-2.74)/.10,0,1)):0;
+      right289.position.y=2.815*(reduced.matches?1:lift)-settle;
       world.rightOpen319 = right289.position.y >= 1.75;
       if (t === 1) lift289 = null;
     }
@@ -18448,7 +18521,7 @@ async function main() {
           if (!ready) rightWait236 = -1e9;
         });
       }
-      if (dest === "S2" && !window.SoundView) world.cue("lift");
+
     }
     hint289 = "";
     if (dest === order[stage + 1]) stage++;

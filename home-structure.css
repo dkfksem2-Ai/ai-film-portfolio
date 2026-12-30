@@ -222,3 +222,52 @@ html:has(.home-panel[open]) { overflow: hidden; }
   .sc-chap { min-height: 52px; gap: 5px; grid-template-columns: minmax(0, 1fr); }
   .sc-chap .sc-chap-time { white-space: nowrap; }
 }
+
+.is-arriving :is(.story-reel > :is(h1, p), .story-film-play, .story-reel video + div span, .cl-memory :is(.cl-title, .cl-sub, .cl-cta, .cl-label, .memory-drop > :not(.aura-art)), .tgn-copy, .tumgo-bag, .tgn-scroll), .is-arriving:not([data-work=memory]) .story-content > :not(:first-child), .is-arriving .cl-disclosure { opacity: 0 !important; }
+.story-document[data-work=reel] body, .story-document[data-work=team] body { background: #101714 !important; }
+.story-document[data-work=tumgo] body { background: #05070d !important; }
+.story-document :is(.story-reel > :is(h1, p), .story-film-play, .story-reel video + div span, .cl-memory :is(.cl-sub, .cl-cta, .cl-label), .tgn-copy, .tumgo-bag, .tgn-scroll), .story-content > :not(:first-child) { transition: opacity .42s ease; }
+/* 홈의 카드에서 열 때도 내용이 붙기 전에 까맣게 비지 않게 그 작품의 그림을 먼저 깐다 */
+.story-viewport { background: center/cover no-repeat; }
+.story-viewport[data-boot=reel] { background-image: linear-gradient(#101714b0, #101714), url("start/assets/warp/reel-m.webp?v=1230t"); }
+.story-viewport[data-boot=team] { background-image: linear-gradient(#101714b0, #101714), url("start/assets/warp/team-m.webp?v=1230t"); }
+.story-viewport[data-boot=tumgo] { background: #0a1224 top/cover no-repeat url("start/assets/warp/tumgo-m.webp?v=1230t"); }
+.story-viewport[data-boot=memory] { background: linear-gradient(180deg, #f5e6cb, #ecd3ab); }
+
+/* ---------- 작품 창 첫 화면 (12/30). 본편과 맡은 일이 한눈에, 재생 단추는 얼굴과 로고를 가리지 않는 오른쪽 아래 ---------- */
+.story-document .story-film-play { place-items: end; padding: clamp(12px, 1.8vw, 24px); }
+.story-document .story-reel video + div button > span { position: absolute; right: clamp(12px, 1.8vw, 24px); bottom: clamp(12px, 1.8vw, 24px); }
+@media (min-width: 860px) and (min-aspect-ratio: 13/10) {
+  .story-document .story-reel { display: grid; grid-template-columns: min(65vw, calc(65svh * 16 / 9), 1140px) minmax(0, 1fr); column-gap: clamp(24px, 3vw, 48px); align-items: end; align-content: start; padding: clamp(24px, 6svh, 56px) clamp(32px, 5vw, 96px) 40px; }
+  .story-document .story-reel > :is(.story-film, .reel-player) { grid-column: 1; width: 100%; min-width: 0; grid-row: 1 / 4; }
+  .story-document .story-reel > .story-film video { width: 100%; max-height: none; }
+  .story-document .reel-player > div { max-height: none !important; }
+  .story-document .story-reel > h1 { grid-column: 2; grid-row: 2; margin: 0 0 12px; font-size: clamp(32px, 3.6vw, 64px); }
+  .story-document .story-reel > p { grid-column: 2; grid-row: 3; font-size: clamp(16px, 1.25vw, 21px); line-height: 1.55; }
+  .story-document .story-reel { grid-template-rows: 1fr auto auto; }
+  /* 데모릴은 오른쪽에 맡은 일까지: 스크롤하지 않아도 작품과 역할이 같이 읽힌다 */
+  .story-document[data-work=reel] .story-reel { grid-template-rows: auto auto 1fr; align-items: start; }
+  .story-document[data-work=reel] .reel-facts { font-size: clamp(14px, 1.02vw, 17px); grid-column: 2; grid-row: 3; margin-top: clamp(14px, 2.6svh, 28px); }
+  .story-document[data-work=reel] .story-reel > h1 { grid-row: 1; margin-bottom: 8px; font-size: clamp(30px, 2.9vw, 54px); }
+  .story-document[data-work=reel] .story-reel > p { grid-row: 2; font-size: clamp(15px, 1.05vw, 18px); }
+  /* 반찬통: 통 · 제목 · 설명 · 단추를 가운데 한 줄로. 낮은 화면에서도 단추가 잘리지 않는다 */
+  .story-document .cl #cl-memory[data-click-story] { padding: 0 !important; }
+  .story-document #cl-memory[data-click-story] .cl-collage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.2svh, 24px); width: auto !important; height: auto !important; min-height: 100svh; padding: 24px; box-sizing: border-box; }
+  .story-document #cl-memory[data-click-story] .cl-ph { display: none !important; }
+  .story-document #cl-memory[data-click-story] :is(#memory-drop, .cl-title, .cl-sub, .cl-cta) { position: relative; inset: auto !important; margin: 0 !important; }
+  .story-document #cl-memory[data-click-story] #memory-drop { order: -1; width: clamp(130px, 27svh, 230px); height: clamp(130px, 27svh, 230px); }
+  .story-document #cl-memory[data-click-story] .cl-title { font-size: clamp(48px, 13.4svh, 128px) !important; text-align: center; }
+  .story-document #cl-memory[data-click-story] .cl-title .row { justify-content: center; margin-inline: 0; padding-inline: 0; }
+  .story-document #cl-memory[data-click-story] .cl-sub { width: auto; max-width: none; text-align: center; font-size: clamp(16px, 1.3vw, 21px) !important; }
+}
+/* ---------- 누르는 곳: 손가락 44px(Fluent · Apple), 마우스 32px ---------- */
+.shelf-skip, .pv-source, .pr-case-go, .er-go, .scene-board-switch, .pr-ev-link { display: inline-flex !important; align-items: center; min-height: 32px; }
+.pv-arrow, .pv-shortcut { min-height: 40px; }
+@media (pointer: coarse) {
+  .shelf-skip, .pv-source, .pr-case-go, .er-go, .scene-board-switch, .er-w dd a, .process-credits dd a, #process dd a, .reel-facts dd > a, .pr-ev-link { display: inline-flex !important; align-items: center; min-height: 44px !important; padding-block: 0 !important; margin-top: 0 !important; }
+  .reel-facts dd > a { display: flex !important; }
+  .tgn-copy .tgn-skip { min-height: 44px; }
+  .pv-arrow, .pv-shortcut, .pv-controls button { min-width: 44px; min-height: 44px !important; }
+  .pv-thumbs .pv-thumbnail { min-height: 46px; }
+  .shelf-object.aura-object::before { content: ""; position: absolute; inset: -8px -2px; }
+}

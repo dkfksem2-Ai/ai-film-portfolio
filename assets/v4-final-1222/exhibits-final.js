@@ -11,7 +11,7 @@ const plan = D.process.find(item => item.kind === "plan");
 const items = [
   {media: boards.items[0], title: boards.title,
    caption: "팀 기획안", note: "SC001부터 SC010까지 열 장 가운데 첫 장입니다. 해바라기 놀이학교에 들어와 첫 번째 규칙을 듣는 장면을 그렸습니다."},
-  {media: person.body, title: "등장인물", names:[["윤서아",person.tag],["김도윤",D.cast.people[0].tag]],
+  {media: person.body, title: "등장인물", names:[["윤서아",person.tag],["한도윤",D.cast.people[0].tag]],
    caption: [person.tag, ...person.meta].join(" · "), note: person.persona},
   {media: villain.sheet, title: villain.name + " 빌런",
    caption: villain.credit, note: villain.concept},
@@ -253,6 +253,31 @@ function install(T, scene, camera, keys, next, world) {
     add(new T.PlaneGeometry(width*1.42,.21),glow,.365,-.047);
   }
 
+  // 왼쪽 벽 그림 네 점의 그림등. 그리기 두 번으로 끝나게 한 덩어리로 만든다
+  function sideLamps69(){
+    const N=-13.575,body=[],lens=[];
+    for(const [x,w] of [[8.60,1.08],[11.265,1.83],[13.935,1.55],[16.6,1.62]]){
+      const L=Math.min(.87,w*.62);
+      body.push(new T.BoxGeometry(.135,.10,.03).translate(x,2.705,N+.10),
+        new T.CylinderGeometry(.013,.013,.24,10).rotateX(Math.PI/2).translate(x,2.705,N+.20),
+        new T.CylinderGeometry(.045,.045,L,14).rotateZ(Math.PI/2).translate(x,2.70,N+.33));
+      lens.push(new T.BoxGeometry(L-.04,.018,.044).rotateX(.72).translate(x,2.656,N+.348));
+    }
+    const join=list=>{
+      const g=new T.BufferGeometry(),q=list.map(a=>a.toNonIndexed());
+      for(const [k,n] of [['position',3],['normal',3],['uv',2]]){
+        const a=new Float32Array(q.reduce((s,b)=>s+b.attributes[k].array.length,0));let o=0;
+        for(const b of q){a.set(b.attributes[k].array,o);o+=b.attributes[k].array.length}
+        g.setAttribute(k,new T.BufferAttribute(a,n));
+      }
+      return g};
+    const put=(name,list,material)=>{const m=new T.Mesh(join(list),material);m.name=name;m.raycast=()=>{};m.userData.noscan=true;scene.add(m)};
+    put('R_sideLamp_body',body,new T.MeshLambertMaterial({color:0x3a2c20,emissive:0x100b07}));
+    put('R_sideLamp_lens',lens,new T.ShaderMaterial({
+      vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'void main(){gl_FragColor=vec4(vec3(1.,.795,.506)*1.18,1.);}'}));
+  }
+
   async function mount(i) {
     await W4.nextSlice();
     const texture = await loader.loadAsync(await W4.image(items[i].media.img + "-800.webp"));
@@ -310,6 +335,7 @@ function install(T, scene, camera, keys, next, world) {
       world?.renderer?.initTexture(texture);
       await world?.prepareLate295?.(mesh);
       pictureLight1222(mesh,position,size,i);
+      if(!i)sideLamps69();
       scene.add(mesh);
       mesh.updateMatrixWorld(true);
       const w311 = width*scale;

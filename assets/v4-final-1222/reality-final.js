@@ -4975,6 +4975,40 @@ async function buildHall(T, world) {
   mirror.add(entry.clone());
   buildSlideExitLR();
   installBelts40();
+  // Floor inlay follows the actual aisle around the left end of the display.
+  {
+    const path=new T.CatmullRomCurve3([
+      [.32,1.04],[-.73,1.04],[-1.64,.85],[-1.99,.27],[-1.98,-.91],
+      [-1.53,-2.60],[-1.20,-4.37],[-1.20,-6.35],[-1.20,-7.62]
+    ].map(([x,z])=>new T.Vector3(x,.009,z)));
+    const pos=[],tex=[],idx=[];
+    for(const [i,t] of [.055,.153,.252,.365,.495,.635,.777,.906,.967].entries()){
+      const p=path.getPointAt(t),f=path.getTangentAt(t),r=new T.Vector3(-f.z,0,f.x);
+      const size=i<4?.335:i<6?.42:.47;
+      for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+        const a=p.clone().addScaledVector(r,x*size).addScaledVector(f,z*size);
+        pos.push(a.x,a.y,a.z);tex.push(x,z);
+      }
+      const k=i*4;idx.push(k,k+1,k+2,k,k+2,k+3);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+    g.setAttribute("uv",new T.Float32BufferAttribute(tex,2));g.setIndex(idx);
+    const route=new T.Mesh(g,new T.ShaderMaterial({
+      side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,
+      vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 v;
+      void main(){
+        vec2 p=vec2(abs(v.x),v.y)-vec2(0.,.33),axis=vec2(.56,-.61);
+        float d=length(p-axis*clamp(dot(p,axis)/dot(axis,axis),0.,1.));
+        float blur=max(.008,fwidth(d)*.68);
+        float line=1.-smoothstep(.088-blur,.088+blur,d);
+        gl_FragColor=vec4(mix(vec3(.055,.57,.43),vec3(.41,.97,.77),line),line*.84+.15*exp(-d*d*13.));
+        #include <colorspace_fragment>
+      }`
+    }));
+    route.name="hallExitPath";route.renderOrder=6;route.raycast=()=>{};group.add(route);
+  }
 
   // The old inverted hall is kept detached from drawing for the Quest installer.
   mirror.visible=false;
