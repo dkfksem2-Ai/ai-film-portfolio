@@ -59,7 +59,7 @@
     if (window.PFWarp) return Promise.resolve();
     if (!arrivalScript) arrivalScript = new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = new URL('galaxy-warp.js?v=1230b', scriptURL).href;
+      script.src = new URL('galaxy-warp.js?v=1231', scriptURL).href;
       script.dataset.arrival = '1';
       script.onload = script.onerror = () => resolve();
       document.head.append(script);

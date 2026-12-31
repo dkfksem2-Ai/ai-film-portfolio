@@ -37,7 +37,7 @@
       C=mix(S0,vec2(0.),ss(.10,1.35,s));vec2 p=g-C;float r=length(p),a=atan(p.y,p.x);vec2 d=p/max(r,1e-5);
       float u=clamp((s-.16)/1.46,0.,1.);                                      // 1.62초에 입구가 화면을 넘어선다
       rho=s<1.62?.012*ss(.02,.18,s)+.030*(exp(3.62*pow(u,1.12))-1.)*hd/1.09:hd*(1.+pow((s-1.62)/.32,1.6)*2.6);
-      q=ss(.35,1.45,s)*(1.-ss(1.62,1.95,s));Z=1.+.10*ss(0.,.4,s)+2.1*pow(u,2.6);
+      q=max(.55*ss(.03,.45,s),ss(.35,1.35,s))*(1.-ss(1.62,1.95,s));Z=1.+.42*ss(0.,.62,s)+3.4*pow(u,2.3); // 12/31 04:21 "뒷배경은 그대로 있는게 너무 어색함": 누르는 순간부터 하늘이 함께 끌려간다
       float px=1.5/R.y,soft=max(px*1.5,rho*.012);vec3 c=vec3(0.);float ins=1.-smoothstep(rho-soft,rho+soft,r);
       float j=h2(gl_FragCoord.xy+fract(s*7.)*91.);
       if(ins<1.){ // 바깥: 구멍 둘레로 빛이 휜다. 가까울수록 반대쪽 하늘까지 끌려온다
