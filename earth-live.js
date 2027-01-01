@@ -16,12 +16,20 @@ window.PFLive = (() => {
   // 지금 해가 바로 위에 떠 있는 곳(지구 좌표)
   const sun = t => { const d = (t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5, la = -23.44 * Math.cos(2 * Math.PI * (d + 10) / 365.25) * D, lo = (180 - (t.getUTCHours() + t.getUTCMinutes() / 60) * 15) * D; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
   const hm = t => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(t);
+  /* 구름이 흐른 길: 한 시간 전과 지금의 적외선 사진을 5도 간격 247곳에서 맞춰 본다. 자료가 뚜렷하지 않은 곳은 둘레의 값을 따른다. 값은 한 시간에 움직인 경도 · 위도(도) */
+  const flow = async (a, b) => { const W = 720, H = 480, L = i => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, o = new Float32Array(W * H); for (let k = 0; k < o.length; k++) o[k] = (d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2]) / 3; return o; }, A = L(a), B = L(b), V = [];
+    for (let y = 0; y < 13; y++) { for (let x = 0; x < 19; x++) { const cx = Math.min(W - 34, Math.max(33, x * 40)), cy = Math.min(H - 34, Math.max(33, y * 40)), R = 20; let m = 0, v = 0, n = 0, best = 1e9, bx = 0, by = 0, zero = 0; for (let j = -R; j <= R; j += 2) for (let i = -R; i <= R; i += 2) { const p = B[(cy + j) * W + cx + i]; m += p; v += p * p; n++; } v = v / n - (m / n) ** 2;
+        for (let dy = -10; dy <= 10; dy++) for (let dx = -12; dx <= 12; dx++) { let e = 0; for (let j = -R; j <= R && e < best; j += 2) { const q = (cy + j) * W + cx, r = (cy + j - dy) * W + cx - dx; for (let i = -R; i <= R; i += 2) { const d = B[q + i] - A[r + i]; e += d * d; } } if (!dx && !dy) zero = e; if (e < best) { best = e; bx = dx; by = dy; } }
+        V.push([bx / 8, by / 8, v > 60 && best < zero * .8 ? Math.min(1, v / 500) : 0]); } await new Promise(r => setTimeout(r)); }
+    let F = V.map(q => q.slice()); for (let k = 0; k < 14; k++) F = F.map((q, i) => { const x = i % 19, y = i / 19 | 0; let sx = 0, sy = 0, w = 0; for (const [a_, c_] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a_, Y = y + c_; if (X < 0 || X > 18 || Y < 0 || Y > 12) continue; const f = F[Y * 19 + X]; sx += f[0]; sy += f[1]; w++; } const k_ = V[i][2] * .55; return [V[i][0] * k_ + sx / w * (1 - k_), V[i][1] * k_ + sy / w * (1 - k_), 0]; });
+    const o = new Uint8Array(19 * 13 * 4), e = v => Math.max(0, Math.min(255, Math.round(128 + 127 * v / 2))); F.forEach((f, i) => { o[i * 4] = e(f[0]); o[i * 4 + 1] = e(f[1]); o[i * 4 + 3] = 255; }); run.wind = F.map(f => Math.hypot(f[0], f[1])).reduce((a, b) => a + b) / F.length; return o; };
   let at = 0, last = null, fine = 0;
   /* st: PFEarth, say(정보): 글자를 바꾼다. 10분 안에는 다시 받지 않는다 */
   const run = async (st, say) => { if (last && Date.now() - at < 6e5) { say(last); return last; } const w = Math.min(devicePixelRatio || 1, 2) * Math.max(innerWidth, innerHeight) < 1700 ? 1024 : 2048;
     const a = await air(15); at = Date.now(); last = { temp: a.temp, sky: a.sky, wind: a.wind, time: '' }; say(last); let k = null; try { k = await sky(w); } catch (e) { console.info('위성 구름을 받지 못해 원래 그림으로 둡니다', e.message); }
     let vis = null; if (k) { const s = sun(k.t), n = [Math.cos(37 * D) * Math.sin(127 * D), Math.sin(37 * D), Math.cos(37 * D) * Math.cos(127 * D)]; k.s = s; if (s[0] * n[0] + s[1] * n[1] + s[2] * n[2] > .22) vis = await pic('Himawari_AHI_Band3_Red_Visible_1km', k.t, w).then(i => filled(i) ? i : null, () => null); }
-    await st.weather({ grid: a.grid, ir: k && k.ir, vis, sun: k ? k.s : [0, 0, 1] }); last.wx = 1; fine = 0; if (k && st.live) last.time = hm(k.t); say(last); return last; };
+    await st.weather({ grid: a.grid, ir: k && k.ir, vis, sun: k ? k.s : [0, 0, 1] }); last.wx = 1; fine = 0; if (k && st.live) last.time = hm(k.t); say(last);
+    if (k) (async () => { const p = new Date(k.t - 36e5), [a_, b_] = await Promise.all([pic('Himawari_AHI_Band13_Clean_Infrared', p, 720), pic('Himawari_AHI_Band13_Clean_Infrared', k.t, 720)]); if (filled(a_)) await st.weather({ flow: await flow(a_, b_) }); })().catch(e => console.info('구름의 흐름을 재지 못해 멈춘 사진으로 둡니다', e.message)); return last; };
   run.fine = async st => { if (fine) return; fine = 1; try { await st.weather({ grid: (await air(5)).grid }); } catch (e) { fine = 0; } };
   return run;
 })();

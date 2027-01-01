@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 사용과 제작 크레딧 · 정재환</title><meta name="description" content="정재환의 AI 영상과 홈페이지에 쓴 AI, 프로그램, 사진과 소리의 출처"><meta name="theme-color" content="#0a0b10">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=933"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Hahmlet:wght@300;500;700;900&amp;family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Orbit&amp;family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&amp;display=swap" rel="stylesheet"/><link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet"/>
+<style>*{box-sizing:border-box}html{background:#0a0b10;color-scheme:dark;scrollbar-color:#3a3f4b #0a0b10}body{margin:0;font-family:"Pretendard Variable",Pretendard,sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-underline-offset:.28em}a:focus-visible,summary:focus-visible{outline:2px solid #f2dfad;outline-offset:4px;border-radius:4px}
+.top{position:fixed;z-index:2;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) max(16px,2vw) 34px;background:linear-gradient(#0a0b10 38%,#0a0b1000);pointer-events:none}.top a{pointer-events:auto;display:inline-flex;align-items:center;gap:.5em;min-height:44px;padding:0 18px;border:1px solid #ffffff33;border-radius:99px;background:#0a0b10cc;color:#f3f4f7;font-size:15px;font-weight:600;text-decoration:none}.top a:hover{border-color:#ffffff80}
+.endroll { position: relative; z-index: 1; min-height:100svh; padding: clamp(120px,19svh,210px) max(24px,5.6vw) clamp(70px,12svh,130px); background: #0a0b10; color: #e9ecf2; text-align: center; scroll-margin-top: 0; font-family: "Pretendard Variable", Pretendard, sans-serif; }
+.endroll h2 { margin: 0 auto clamp(70px,12svh,130px); max-width: 17em; font-size: clamp(24px,2.3vw,44px); font-weight: 600; line-height: 1.42; letter-spacing: -.03em; word-break: keep-all; text-wrap: balance; color: #f6f3ec; }
+.er-w { max-width: 860px; margin: 0 auto clamp(58px,9svh,104px); }
+.er-w :is(h3,p) { max-width: none; } .er-w h3 { margin: 0; font-size: clamp(19px,1.35vw,26px); font-weight: 600; letter-spacing: -.02em; color: #f2dfad; }
+.er-w p { margin: 6px 0 0; font-size: clamp(14px,.95vw,17px); color: #9fa8b8; }
+.er-w dl { margin: 22px 0 0; display: grid; gap: 11px; }
+.er-w dl > div { display: flex; align-items: baseline; gap: 14px; font-size: clamp(15.5px,1.08vw,20px); line-height: 1.55; }
+.er-w dl > div::before { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; height: 0; border-bottom: 2px dotted #ffffff30; translate: 0 -.28em; }
+.er-w dt { order: 0; flex: none; color: #9fa8b8; }
+.er-w dd { order: 2; margin: 0; max-width: 74%; text-align: right; font-weight: 500; color: #f3f4f7; word-break: keep-all; } .er-w dd span { white-space: nowrap; }
+.er-end { margin: clamp(80px,14svh,150px) auto 0 !important; max-width: 40em; font-size: clamp(15px,1.02vw,19px); line-height: 1.75; color: #b9c1cf; word-break: keep-all; }
+.endroll .about-sources { max-width: 860px; margin: 34px auto 0; text-align: left; opacity: 1; color: #9fa8b8; } .endroll .about-sources summary { margin-inline: auto; min-height: 32px; display: flex; align-items: center; }
+.endroll .about-sources summary::before { content: "+"; margin-right: .5em; } .endroll .about-sources[open] summary::before { content: "−"; }
+.endroll ~ .about-marquee { margin-top: 0; background: #0a0b10; width: 100vw; margin-left: calc(50% - 50vw); }
+@media (max-width: 640px) { .er-w dl > div { gap: 10px; } .er-w dl > div::before { flex-basis: 14px; min-width: 14px; } .er-w dd { max-width: 70%; } }
+.er-w dd a{text-decoration:underline;display:inline-flex;align-items:center;min-height:32px}@media(pointer:coarse){.er-w dd a{min-height:44px}}.about-sources summary{cursor:pointer;width:fit-content;font-size:15.5px}.about-sources{font-size:15px;line-height:1.75;word-break:keep-all}.about-sources dl{margin:18px 0}.about-sources dt{margin-top:16px;color:#e9ecf2;font-weight:600}.about-sources dt span{color:#9fa8b8;font-weight:400;margin-right:.6em}.about-sources dd{margin:4px 0 0}.about-sources i{font-style:normal}
+/* 78 · 목차와 본문. 항목의 구분점은 줄 앞뒤로 넘어가지 않게 한다. */
+.endroll{padding:clamp(100px,14vh,164px) 5vw 100px}
+.endroll h2{max-width:20em;margin-bottom:clamp(52px,8vh,104px);font-weight:700;text-wrap:balance}
+.er-layout{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:start;gap:clamp(46px,7vw,120px);max-width:1140px;margin:auto;text-align:left}
+.er-layout aside{position:sticky;top:90px}
+.er-links{border-top:1px solid #777569}
+.er-links a{display:flex;align-items:center;gap:14px;min-height:48px;color:#ccd2df;font-weight:560;font-size:16px;text-decoration:none;border-bottom:1px solid #2d3039}
+.er-links a span{color:#a6afc1;font-size:13px;font-variant-numeric:tabular-nums}
+.er-links a:is(:hover,:focus-visible,[aria-current]),.er-links [aria-current] span{color:#ffda91}
+#er-object{height:146px;max-width:190px;pointer-events:none;margin:22px auto 0}
+#er-object canvas{width:100%;height:100%;display:block}
+.er-w{margin:0 auto 80px;scroll-margin-top:96px}
+.er-w:last-child{margin-bottom:0}
+.er-w h3{font-size:clamp(23px,2.1vw,32px);letter-spacing:-.04em;line-height:1.35;word-break:keep-all}
+.er-w p,.er-w dt,.endroll .about-sources,.about-sources dt span{color:#c2cbd9}
+.er-w dl{gap:0}
+.er-w dl>div{display:grid;grid-template-columns:minmax(135px,22%) 1fr;align-items:baseline;padding:13px 0;border-bottom:1px solid #262b35;gap:18px;font-size:clamp(16px,1.15vw,20px)}
+.er-w dl>div:first-child{border-top:1px solid #575862}
+.er-w dl>div:before{content:none}
+.er-w dd{text-align:left;max-width:none;min-width:0;line-height:1.72;overflow-wrap:anywhere}
+.er-w dd span{display:inline-block;white-space:normal;max-width:100%;text-wrap:balance}
+.er-w dd a{color:#ffe2a7;text-underline-offset:5px}
+#er-tools dd{display:flex;flex-wrap:wrap;gap:4px .67em}
+.endroll .about-sources summary{min-height:44px;color:#faf1dc}
+@media(max-width:840px),(max-height:565px){
+ .er-layout{display:block}
+ .er-layout aside{position:static}
+ .er-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:46px;column-gap:16px}
+ .er-links a{gap:8px;font-size:15px;letter-spacing:-.035em;word-break:keep-all}
+ #er-object{position:fixed;top:max(5px,env(safe-area-inset-top));right:4vw;z-index:3;margin:0;width:84px;height:64px}
+ .endroll{z-index:auto;padding-inline:5.4vw}
+ .endroll h2{font-size:clamp(21px,5.9vw,30px);margin-bottom:36px}
+ .er-w{margin-bottom:60px}
+ .er-w dl>div{grid-template-columns:28% 1fr;gap:12px;font-size:15.5px;padding:11px 0}
+ .er-w dt{word-break:keep-all}
+ .er-w dd{max-width:none}
+ .er-w dd span{display:inline}
+ #er-tools dd{gap:2px .34em}
+}
+@media(max-height:595px) and (min-width:841px){#er-object{display:none}}
+</style><link rel="stylesheet" href="story-3d.css?v=0101d"></head>
+<body><nav class="top" aria-label="이동"><a href="index.html#games">← 홈페이지로</a></nav><main>
+  <section class="endroll" id="credits" aria-labelledby="er-t">
+    <h2 id="er-t">이 작품들에는 AI로 만든 이미지, 영상, 목소리, 음악이 들어 있습니다</h2>
+    
+<div class="er-layout"><aside><nav class="er-links" aria-label="작품별 목차"><a href="#er-tools" data-credit-link><span aria-hidden="true">00</span>쓰는 도구</a><a href="#er-memory" data-credit-link><span aria-hidden="true">01</span>반찬통의 왕복</a><a href="#er-tumgo" data-credit-link><span aria-hidden="true">02</span>틈GO</a><a href="#er-team" data-credit-link><span aria-hidden="true">03</span>비상구</a><a href="#er-reel" data-credit-link><span aria-hidden="true">04</span>CG Demo Reel</a><a href="#er-site" data-credit-link><span aria-hidden="true">05</span>홈페이지와 게임</a></nav><div id="er-object" aria-hidden="true"></div></aside><div class="er-list"><section class="er-w" id="er-tools" data-credit="tools" tabindex="-1"><h3>쓰는 도구</h3><dl><div><dt>3D · 합성</dt><dd><span>Maya ·</span> <span>Redshift ·</span> <span>Nuke</span></dd></div><div><dt>편집 · 모션</dt><dd><span>Premiere Pro ·</span> <span>After Effects ·</span> <span>Photoshop</span></dd></div><div><dt>생성 AI</dt><dd><span>GPT Image ·</span> <span>Google Flow ·</span> <span>Nano Banana ·</span> <span>Kling ·</span> <span>Seedance ·</span> <span>Runway ·</span> <span>Higgsfield ·</span> <span>지크(ZCRE) ·</span> <span>ComfyUI</span></dd></div><div><dt>소리</dt><dd><span>ElevenLabs ·</span> <span>Suno ·</span> <span>Mirelo</span></dd></div></dl></section>
+<section class="er-w" id="er-memory" data-credit="memory" tabindex="-1"><h3>반찬통의 왕복</h3><p>락앤락 비공식 브랜드 필름, 개인 작업</p><dl><div><dt>보기</dt><dd><a href="https://youtu.be/GIKLVsdMQig" target="_blank" rel="noopener">본편 1분 23초 ↗</a></dd></div><div><dt>맡은 일</dt><dd><span>기획 ·</span> <span>연출 ·</span> <span>편집 전부</span></dd></div><div><dt>이미지</dt><dd><span>GPT Image</span></dd></div><div><dt>영상</dt><dd><span>Seedance 2.5</span></dd></div><div><dt>목소리</dt><dd><span>ElevenLabs v3</span></dd></div><div><dt>음악</dt><dd><span>Suno</span></dd></div><div><dt>효과음</dt><dd><span>Mirelo</span></dd></div><div><dt>합성 · 편집</dt><dd><span>After Effects ·</span> <span>Photoshop ·</span> <span>Premiere Pro</span></dd></div></dl></section>
+<section class="er-w" id="er-tumgo" data-credit="tumgo" tabindex="-1"><h3>틈GO</h3><p>가상 서비스 광고, 개인 작업</p><dl><div><dt>보기</dt><dd><a href="https://youtu.be/dZDJ5g2Nf7o" target="_blank" rel="noopener">본편 1분 6초 ↗</a></dd></div><div><dt>맡은 일</dt><dd><span>기획 ·</span> <span>연출 ·</span> <span>편집 전부</span></dd></div><div><dt>기획</dt><dd><span>GPT</span></dd></div><div><dt>영상</dt><dd><span>Google Flow(Veo 3.1) ·</span> <span>Kling ·</span> <span>Seedance ·</span> <span>Runway</span></dd></div><div><dt>내레이션</dt><dd><span>ElevenLabs</span></dd></div><div><dt>편집</dt><dd><span>Premiere Pro</span></dd></div></dl></section>
+<section class="er-w" id="er-team" data-credit="team" tabindex="-1"><h3>비상구, 해바라기 놀이학교</h3><p>Meta Quest 3·3S 비공식 콘셉트 광고, 3인 팀</p><dl><div><dt>보기</dt><dd><a href="team.html#film">본편 1분 34초</a></dd></div><div><dt>맡은 일</dt><dd><span>총괄 감독 ·</span> <span>기획 스케줄 ·</span> <span>스토리보드 ·</span> <span>제품·엔딩·쿠키 기획 ·</span> <span>엔딩 연출</span></dd></div><div><dt>이미지</dt><dd><span>Nano Banana 2.1</span></dd></div><div><dt>영상</dt><dd><span>지크(ZCRE) ·</span> <span>Seedance 2.5 ·</span> <span>Higgsfield</span></dd></div><div><dt>편집</dt><dd><span>지크Cut ·</span> <span>Premiere Pro ·</span> <span>After Effects</span></dd></div><div><dt>함께 만든 사람</dt><dd><span>박소망 ·</span> <span>정가송</span></dd></div></dl></section>
+<section class="er-w" id="er-reel" data-credit="reel" tabindex="-1"><h3>CG Demo Reel</h3><p>스튜디오더블유바바 참여작, AI로 만든 장면 없음</p><dl><div><dt>보기</dt><dd><a href="https://youtu.be/TNNZWtf6qZk" target="_blank" rel="noopener">데모릴 1분 48초 ↗</a></dd></div><div><dt>맡은 일</dt><dd><span>라이팅 ·</span> <span>렌더링 ·</span> <span>합성</span></dd></div><div><dt>릴에 나오는 작품</dt><dd><span>B패밀리 ·</span> <span>메카드볼 ·</span> <span>피닉스맨 ·</span> <span>덤벼 MV ·</span> <span>쑥덕쿵 Remix MV</span></dd></div><div><dt>극장판 〈헬로카봇〉</dt><dd><span>백악기 시대 ·</span> <span>옴파로스 섬의 비밀 ·</span> <span>달나라를 구해줘! ·</span> <span>수상한 마술단의 비밀(팀장)</span></dd></div><div><dt>3D · 합성</dt><dd><span>Maya ·</span> <span>Redshift ·</span> <span>Nuke ·</span> <span>Deadline</span></dd></div><div><dt>음악</dt><dd><span>Flow Music ·</span> <span>Suno</span></dd></div><div><dt>편집</dt><dd><span>Premiere Pro</span></dd></div><div><dt>편집 보조</dt><dd><span>Claude ·</span> <span>Codex</span></dd></div></dl></section>
+<section class="er-w" id="er-site" data-credit="site" tabindex="-1"><h3>이 홈페이지와 게임</h3><dl><div><dt>코드</dt><dd><span>Claude ·</span> <span>Codex</span></dd></div><div><dt>그림</dt><dd><span>Google Flow(Nano Banana 3)</span></dd></div><div><dt>인트로 영상</dt><dd><span>지크(ZCRE) ·</span> <span>Seedance 2.5</span></dd></div><div><dt>3D</dt><dd><span>three.js ·</span> <span>Blender</span></dd></div><div><dt>지구 사진</dt><dd><span>NASA Blue Marble ·</span> <span>Black Marble ·</span> <span>VIIRS</span></dd></div><div><dt>성운</dt><dd>NGC 602, ESA/Webb, NASA &amp; CSA, P. Zeidler, E. Sabbi, A. Nota (CC BY 4.0)</dd></div>
+<div><dt>우리은하의 모습</dt><dd>나선은하 M101 사진으로 만듦 · ESA/Hubble &amp; NASA, K.D. Kuntz, F. Bresolin, J. Trauger, J. Mould, Y.-H. Chu, Davide De Martin, CFHT, NOAO (CC BY 4.0)</dd></div><div><dt>지금 구름 · 기온</dt><dd><span>히마와리(JMA) ·</span> <span>NASA GIBS ·</span> <span>Open-Meteo</span></dd></div><div><dt>지도 자료</dt><dd><span>Natural Earth ·</span> <span>통계청 행정동 경계(2013)</span></dd></div><div><dt>음악</dt><dd><span>Suno</span></dd></div><div><dt>소리</dt><dd><span>직접 합성, Kenney ·</span> <span>VSCO 2 CE ·</span> <span>FSD50K 녹음(CC0)</span></dd></div></dl></section>
+    </div></div>
+    <p class="er-end">영상 속 인물과 장면은 실제가 아닙니다.<br>광고 세 편은 모두 브랜드와 관계없이 만든 비공식 콘셉트 광고이고, 틈GO는 없는 서비스입니다.</p>
+    <details class="about-sources" open>
+      <summary>제작 정보·출처</summary>
+      <p>정재환 <i>AI 광고 필름</i></p>
+      <dl class="about-intros">
+        <div><dt><span>개인작 1</span>반찬통의 왕복</dt><dd>락앤락 비공식 브랜드 필름으로, 1999년 도트 그래픽과 2007년 3D 그래픽을 같은 구도로 맞추고 After Effects에서 도트를 픽셀 단위로 흩었다가 3D로 모으는 시대 전환 연출을 기획·연출·편집한 개인 과제 프로젝트입니다.</dd></div>
+        <div><dt><span>개인작 2</span>틈GO</dt><dd>가상 의류 수거 및 세탁 서비스 브랜드 광고로, Google Flow·Kling·Seedance·Runway로 만든 영상에 Premiere Pro의 수동 자막 마스킹과 매뉴얼 트래킹을 더해 제작한 개인 과제 프로젝트입니다.</dd></div>
+        <div><dt><span>팀 프로젝트</span>비상구, 해바라기 놀이학교</dt><dd>Meta Quest 3·3S 기반의 혼합현실(MR) 공포 컨셉 프로젝트로, 3인 팀 과제에서 조장이자 총괄 감독을 맡았습니다. 제출 이틀 전 강사님 피드백을 받은 뒤 최종본의 대부분을 다시 작업했고, 엔딩 연출과 오프닝 편집도 직접 했습니다.</dd></div>
+      </dl>
+      <p>CG Demo Reel은 스튜디오더블유바바 재직 중 참여한 작품을 다시 편집한 것으로, 수록된 애니메이션은 AI로 만든 것이 아닙니다. 「반찬통의 왕복」과 「틈GO」는 수업 과제로 혼자 만들었고, 「비상구, 해바라기 놀이학교」는 3인 팀 수업 과제입니다. 「반찬통의 왕복」은 락앤락과 관계없이 만들었고, 「틈GO」는 실제로 없는 서비스입니다.<br/>화면 구성은 <a href="https://www.awwwards.com/" rel="noopener" target="_blank">Awwwards</a>에 소개된 사이트들을 참고했습니다.</p>
+    </details>
+  </section>
+</main><script src="story-3d.js?v=0101d" defer></script></body></html>

@@ -6,28 +6,27 @@ const WaterRun = (()=>{
   function setup(pchip,tall,A,hy,zb){
     const b=anchor,wide=tall?.664:.590;
     const track=[
-      [0,0,448,0,0,0,0,.883],
-      [.49,0,437,0,4,tall?-25:-21,0,.846],
-      [1.02,7,391,-17,37,tall?-39:-33,-1.2,.753],
-      [1.5,39,324,-70,77,tall?-37:-29,-2,.717],
-      [1.88,122,222,-162,93,tall?-24:-20,-1.6,.665],
-      [2.23,262,106,-265,95,-12,-.2,.573],
-      [2.57,452,20,-334,95,-4.2,1.1,.518],
-      [2.90,640,5.4,-366,95,-1.6,1.7,.500],
-      [3.17,782,3.7,-382,94,-1.7,.9,.488],
-      [3.51,966,4.4,-387,94,-2.6,-.9,.490],
-      [3.86,1150,9.5,-352,99,-2.4,-2.3,.508],
-      [4.28,1334,62,-215,138,-8,-3.4,.54],
-      [4.77,1435,146,-101,176,-11,-.4,.584],
+      // 77차: 도심 2,500m 위에서 한 방향만 보며 떨어진다. 구름 두 층(1,700m · 1,240m)을 뚫고, 건물 위에서 몸을 일으켜 강으로 미끄러진다
+      [0,b,2500,1350,180,-58,0,.42],
+      [.7,b,2080,1290,180,-66,1.2,.415],
+      [1.3,b,1560,1210,180,-70,-1.6,.41],
+      [1.9,b,1060,1095,180,-69,-2.2,.41],
+      [2.5,b,700,925,180,-62,1.4,.415],
+      [3.1,b,470,690,180,-50,2.4,.43],
+      [3.7,b,335,430,180,-36,.8,.46],
+      [4.3,b,tall?275:245,190,180,tall?-27:-23,-.8,.50],
+      [4.8,b,tall?238:190,10,180,tall?-20:-14.5,-.3,.55],
       [5.23,b,tall?222:167,-82,180,tall?-17.5:-10.5,0,wide],
       [6.48,b,tall?211:152,-96,180,tall?-17.5:-9.6,0,wide],
       [7.08,b+(A.X-b)*.14,tall?188:139,-112,180,tall?-14.5:-8.6,0,tall?.65:.607],
-      [7.83,A.X*.92+b*.08,hy+(tall?33:23),-324,180,-4.6,0,.679],
-      [8.75,A.X,hy+1.4,-499,180,-.68,0,.70],
+      [7.83,A.X*.92+b*.08,hy+(tall?33:23),tall?-345:-324,180,-4.6,0,.679],
+      [8.75,A.X,hy+1.4,tall?-482:-499,180,-.68,0,.70],
       [9.6,A.X,hy,zb-6,180,0,0,.70]
     ];
     const q=[1,2,3,4,5,6,7].map(col=>pchip(track,col));
     return function camera(t,wide){
+      const CF=window.CityFlight;
+      if(WaterRun.city&&CF&&t<CF.END){const v=CF.pull(t,tall,tall?.664:.590),r=Math.PI/180;return {pos:[v[0],v[1],v[2]],rot:[v[3]*r,v[4]*r,v[5]*r],f:v[6]*wide};}
       const rad=Math.PI/180;
       return {pos:[q[0](t),q[1](t),q[2](t)],rot:[q[3](t)*rad,q[4](t)*rad,q[5](t)*rad],f:q[6](t)*wide}
     }
@@ -50,7 +49,8 @@ void main(){
   float plane=eye.y/max(.0001,-ray.y);
   vec2 hit=eye.xz+ray.xz*plane;
   float wet=(1.-smoothstep(-221.,-163.,hit.y))*smoothstep(-1025.,-934.,hit.y)*step(ray.y,0.);
-  float dist=mix(980.,min(plane,980.),wet);
+  float away=ray.y<-.12?clamp(plane,120.,7000.):980.;
+  float dist=mix(away,min(plane,980.),wet);
   float span=(784.5-eye.x)/max(.0001,ray.x);
   vec3 at=eye+span*ray;
   if(span>0. && span<dist && at.y>10. && at.y<95. && abs(at.z+587.)<410.) {
@@ -81,13 +81,15 @@ void main(){
   o=mix(ref,vec4(col,a/w),smoothstep(.4,3.0,lenPx)*mix(.64,.834,drop));
 }`;
   const line=(rows,a,b)=>x=>{let i=0;while(i<rows.length-2&&rows[i+1][a]<x)i++;const p=rows[i],q=rows[i+1],u=Math.min(1,Math.max(0,(x-p[a])/(q[a]-p[a])));return p[b]+(q[b]-p[b])*u;};
-  const keys=[[0,0],[.65,.103],[1.34,.21],[2.20,.314],[3.2,.353],[4.91,.475],[6.48,.545],[7.02,.62],[7.83,.775],[8.75,.928],[9.6,1]];
-  const road=[[0,0],[.10,.70],[.19,1.50],[.245,2.08],[.295,2.62],[.35,3.05],[.405,3.46],[.435,3.82],[.465,4.30],[.51,4.98],[.57,6.48],[.64,7.02],[.78,7.83],[.92,8.75],[1,9.6]];
+  const keys=[[0,.17],[4.91,.475],[6.48,.545],[7.02,.62],[7.83,.775],[8.75,.928],[9.6,1]];
+  const road=[[0,0],[.07,.62],[.15,1.30],[.225,1.95],[.30,2.60],[.37,3.22],[.43,3.82],[.475,4.42],[.51,4.98],[.57,6.48],[.64,7.02],[.78,7.83],[.92,8.75],[1,9.6]];
   const ease=line(road,0,1),flight=line(keys,0,1);
   // 꺾이는 자리에서 속도가 튀지 않게 앞뒤를 조금 섞는다
   const time=p=>{const e=.018,c=x=>Math.min(1,Math.max(0,x));return p<=0?0:p>=1?length:(ease(c(p-e))+ease(c(p+e))+2*ease(p))/4+(p<e||p>1-e?0:0);};
-  const scan=t=>{const m=(a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};return .92*m(.76,1.39)*(1-m(1.81,2.45));};
-  return {anchor,length,setup,frag,time,flight,scan}
+  const scan=t=>{const m=(a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};return 0;};
+  // 액션캠 렌즈: 떨어지는 동안 화면 둘레가 둥글게 휜다. 글자 앞에서 풀린다
+  const fish=t=>{if(WaterRun.city)return 0;const m=(a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};return 1-.60*m(3.4,5.2)-.40*m(5.6,7.0);};
+  return {anchor,length,setup,frag,time,flight,scan,fish,city:false}
 })();
 /* 한강의 점군을 본편의 입체 위에 직접 올린다. 측량선 단위는 미터. */
 window.RiverScan = (() => {

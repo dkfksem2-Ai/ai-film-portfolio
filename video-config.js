@@ -115,6 +115,7 @@ window.PORTFOLIO_VIDEO_URLS = {
     let errorText = "";
     let loadTimer = 0;
     let outside = "";
+    let slow = false;
 
     function clock(sec) {
       const s = Math.floor(sec);
@@ -189,7 +190,7 @@ window.PORTFOLIO_VIDEO_URLS = {
 
       if (mode === "youtube" || (mode === "native" && screening)) {
         host.style.display = "block";
-        if (outside) showCover("유튜브에서 보기 ↗");
+        if (outside) showCover(mode === "youtube" ? "유튜브에서 보기 ↗" : "새 창에서 열기 ↗");
         else showCover(text, false);
       }
 
@@ -293,6 +294,8 @@ window.PORTFOLIO_VIDEO_URLS = {
           });
         };
 
+        // 파일이 안 열릴 때 갈 길: 같은 영상을 새 창에서
+        outside = new URL(source, document.baseURI).href;
         native.hidden = false;
         native.style.display = "";
         native.preload = "metadata";
@@ -357,6 +360,13 @@ window.PORTFOLIO_VIDEO_URLS = {
         return true;
       }
       showCover("영상을 불러오는 중입니다", false);
+      // 회사망처럼 유튜브가 대답하지 않는 곳에서는 4초 뒤에 바로 갈 길을 연다. 늦게라도 열리면 ▶ 재생으로 돌아온다
+      slow = false;
+      loadTimer = setTimeout(() => {
+        if (token !== serial || ready || errorText) return;
+        slow = true;
+        showCover("유튜브에서 보기 ↗");
+      }, 4000);
 
       const mount = document.createElement("div");
       host.prepend(mount);
@@ -385,6 +395,8 @@ window.PORTFOLIO_VIDEO_URLS = {
 
               player = event.target;
               ready = true;
+              slow = false;
+              clearTimeout(loadTimer);
               frame = player.getIframe();
 
               frame.style.cssText =
@@ -564,9 +576,9 @@ window.PORTFOLIO_VIDEO_URLS = {
     };
 
     cover.addEventListener("click", () => {
-      if (errorText && outside) {
+      if ((errorText || slow) && outside) {
         const t = Math.floor(target || 0);
-        window.open(outside + (t > 0 ? "&t=" + t + "s" : ""), "_blank", "noopener");
+        window.open(outside + (t > 0 ? (mode === "youtube" ? "&t=" + t + "s" : "#t=" + t) : ""), "_blank", "noopener");
         return;
       }
       media.play().catch(() => {});

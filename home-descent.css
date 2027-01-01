@@ -4,6 +4,7 @@
 :root:not(.story-document) .ds { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #0a1026; pointer-events: none; contain: strict; }
 .ds img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; visibility: hidden; opacity: 0; transition: opacity .5s; }
 .ds img.on { visibility: visible; opacity: 1; }
+.ds-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; } .ds-sky.on { opacity: 1; }
 .ds-live { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s; } .ds-live.on { opacity: 1; }
 .n-con.live { visibility: hidden; } .n-con-live { position: absolute; z-index: 2; display: block; max-width: none; }
 .ds-room { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; background: #0a0c12; transform-origin: 0 0; will-change: transform; color-scheme: normal; }
@@ -21,7 +22,7 @@ html.in-room body > main.portfolio-home :is(a, button, summary, details, dialog,
 :root:not(.story-document) .about-bg img.is-on { opacity: 0; }
 /* 첫 화면: 하늘 그림은 .ds로 옮기고 별자리만 남긴다 */
 .n-sky { overflow: visible; -webkit-mask-image: none; mask-image: none; }
-.n-sky::before { inset: 0; background: linear-gradient(14deg, rgba(7,12,30,.74) 2%, rgba(7,12,30,.42) 34%, rgba(7,12,30,0) 62%), linear-gradient(180deg, rgba(7,12,28,.5) 0, rgba(7,12,28,0) 16%); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.n-sky::before { inset: 0; background: linear-gradient(14deg, rgba(5,9,20,.50) 2%, rgba(5,9,20,.24) 30%, rgba(5,9,20,0) 56%), linear-gradient(180deg, rgba(5,9,18,.4) 0, rgba(5,9,18,0) 14%); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
 :root:not(.story-document) .portfolio-home .hx:not(.is-playing) .cl-hero-in { overflow: visible; }
 
 :root:not(.story-document) .hx:not(.is-playing) .n-sky { z-index: 1; }
@@ -61,6 +62,9 @@ html.in-room body > main.portfolio-home :is(a, button, summary, details, dialog,
 /* 제목: 별을 담은 ㅇ, 마침표 별. 색은 하늘과 별빛에서 가져온 한 줄기 빛 */
 .portfolio-home .hx-gate h1.n-title { line-height: 0; letter-spacing: 0 !important; }
 .n-title .n-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* 글자 테두리 1px (2027-01-01) */
+.n-title .tt :is(path, use, text):not(.st *) { stroke: #060b18; stroke-width: 2px; vector-effect: non-scaling-stroke; paint-order: stroke; stroke-linejoin: round; }
+@media (min-width: 761px) and (hover: hover) { :root:not(.story-document) .hx-id { padding-right: 168px !important; } }
 .n-title .tt { display: block; width: min(43vw, 88svh, 1120px); height: auto; overflow: visible; margin-left: -.01em; filter: drop-shadow(0 3px 26px #0a102680); }
 .tt .st { transform-origin: var(--o); animation: tt-st 4.6s ease-in-out infinite; } .tt .s2 { animation-delay: -2.1s; }
 @keyframes tt-st { 0%, 100% { transform: scale(.86); opacity: .86; } 50% { transform: scale(1.14) rotate(8deg); opacity: 1; } }
@@ -82,9 +86,9 @@ html:is(.n-go, .n-text) .n-title .tt .st { animation: tt-pop 1s 1.05s cubic-bezi
 @media (prefers-reduced-motion: reduce) { .hx-spark, .ray-d::after { animation: none; } }
 
 /* 서울 하늘에서 떨어지는 글자 '혼자, AI로' (pull-back.js). 글자는 배경 그림판에 그리고, 여기에는 뒤에 뜨는 짧은 글만 둔다 */
-.fall { position: relative; height: 290svh; } :root.story-document .fall { display: none; }
+.fall { position: relative; height: 380svh; } :root.story-document .fall { display: none; }
 .fall-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
-.ds-pull { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.ds-pull { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .ds-town { z-index: 2; pointer-events: none; }
 .fall-t { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fall-pin.plain .fall-t { left: max(28px, 5.6vw); top: 20svh; width: auto; height: auto; clip-path: none; white-space: normal; color: #f4f1ea; font: 900 clamp(64px, 12vw, 260px)/1.02 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: -.05em; } .fall-pin.plain .fall-t span { display: none; }
 .fall-say { position: absolute; left: max(28px, 5.6vw); right: max(28px, 5.6vw); bottom: 6.2svh; color: #fff; opacity: 0; transform: translateY(22px); transition: opacity .7s, transform .9s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
@@ -93,7 +97,7 @@ html:is(.n-go, .n-text) .n-title .tt .st { animation: tt-pop 1s 1.05s cubic-bezi
 .fall-more p { max-width: 36em; font-size: clamp(17px, 1.3vw, 26px); font-weight: 500; line-height: 1.66; color: #e6ebf5; }
 .fall-say p { margin: 0; font-family: "Pretendard Variable", Pretendard, sans-serif; word-break: keep-all; text-shadow: 0 1px 3px #060a18cc, 0 2px 22px #060a18; }
 .fall-a { font-size: clamp(23px, 2.15vw, 43px); font-weight: 600; letter-spacing: -.03em; line-height: 1.38; } .fall-b { margin-top: .75em !important; max-width: 46em; font-size: clamp(16px, 1.12vw, 22px); font-weight: 400; line-height: 1.62; letter-spacing: -.012em; color: #dfe4ef; text-wrap: pretty; }
-@media (max-width: 760px) { .fall { height: 285svh; } .fall-say { left: 20px; right: 20px; bottom: calc(82px + 2svh); } }
+@media (max-width: 760px) { .fall { height: 285svh; } .fall-say { left: 20px; right: 20px; bottom: calc(82px + 2svh); } } @media (max-width: 760px) and (orientation: portrait) { .fall-say { transition-duration: .32s, .5s; } .fall-say::before { inset: -15svh -50vw calc(-110px - 4svh); background: linear-gradient(#060a1600, #060a16a8 26%, #060a16d9 52%, #060a16e6); } .fall-more p { color: #f6f8fc; font-weight: 560; } .fall-b { color: #eef1f8; } }
 @media (prefers-reduced-motion: reduce) { .fall { height: 160svh; } .fall-say { transition: none; } }
 
 /* 창문으로 날아드는 구간 */
@@ -149,3 +153,11 @@ html.in-room .about-footer, html.in-room .about-sources { opacity: 1 !important;
   .fall-pin:not(.plain) .fall-say { top: max(66px, 10svh); bottom: auto !important; }
   .fall-pin:not(.plain) .fall-say::before { inset: -12svh -50vw -6svh; background: linear-gradient(#070a1690, #070a1660 72%, #070a1600); }
 }
+
+/* 크레딧을 따로 떼어 낸 뒤 맨 아래: 흐르는 글자에서 바로 끝난다 (2027-01-01) */
+:root:not(.story-document) #about .about-marquee { background: #0a0b10; }
+@media (max-width: 760px) { :root:not(.story-document) #about.home-contact { padding-bottom: 0; } :root:not(.story-document) #about .about-marquee { padding-bottom: calc(18px + env(safe-area-inset-bottom)); border-bottom: 0; } }
+/* 가로로 든 휴대폰 (80차): 영상 창에서 영상이 먼저, 화면 높이를 다 쓴다 */
+@media (max-height: 480px) and (orientation: landscape) { #screening-dialog .sc-bar { height: 50px; } #screening-dialog .sc-stage { padding-top: 8px; } #screening-dialog .sc-player { max-width: min(100%, calc((100dvh - 78px) * 16 / 9)); } #screening-dialog .sc-chapters { max-width: none; } }
+@media (max-height: 480px) and (orientation: landscape) { .fall-say { left: max(20px, env(safe-area-inset-left)); right: 20px; bottom: 12px; max-width: 76vw; } .fall-say::before { inset: -9svh -50vw -30px; background: linear-gradient(#060a1600, #060a16b8 34%, #060a16e0); } .fall-more p { font-size: 15px; line-height: 1.55; font-weight: 560; color: #f6f8fc; } }
+@media (max-width: 760px) and (max-height: 480px) and (orientation: landscape) { .fall-pin:not(.plain) .fall-say { top: 56px; bottom: auto !important; max-width: 66vw; } .fall-pin:not(.plain) .fall-say::before { inset: -70px -50vw -34px; background: linear-gradient(#070a16c8, #070a1688 68%, #070a1600); } }

@@ -46,6 +46,38 @@
     ];
   }
 
+  /* 맡은 일이 확인되는 세 컷 (80차): 공식 크레딧이나 작업 화면이 남아 있는 것만. 확인되지 않은 공정은 적지 않는다 */
+  function proofCuts() {
+    const sec = node('section', 'proof-cuts'), head = node('header');
+    head.append(node('h2', '', '맡은 일을 확인할 수 있는 세 컷'), node('p', '', '회사 작업 한 컷은 공식 크레딧으로, 혼자 만든 광고 두 컷은 작업 화면으로 확인됩니다.'));
+    const list = node('ol'); sec.append(head, list);
+    const film = (src, poster, label) => { const v = node('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'none'; v.poster = poster; v.dataset.src = src; v.setAttribute('aria-label', label); return v; };
+    const compare = () => {
+      const box = node('div', 'proof-ab'), a = node('img'), b = node('img'), r = node('input');
+      Object.assign(a, {src: 'assets/v1206/tumgo-mask/wash-clock-crop.webp', alt: '고친 뒤: 시각만 또렷하게 보이는 세탁기 표시창', loading: 'lazy', decoding: 'async'});
+      Object.assign(b, {src: 'assets/v1206/tumgo-mask/wash-ai-crop.webp', alt: 'AI가 만든 그대로: 글자가 뭉개진 세탁기 표시창', loading: 'lazy', decoding: 'async'}); b.className = 'proof-b';
+      Object.assign(r, {type: 'range', min: 0, max: 100, value: 50}); r.setAttribute('aria-label', 'AI가 만든 그대로와 고친 뒤 비교');
+      r.addEventListener('input', () => box.style.setProperty('--x', r.value + '%'));
+      box.append(a, b, node('span', 'proof-l', 'AI가 만든 그대로'), node('span', 'proof-r', '고친 뒤'), r); return box;
+    };
+    for (const it of [
+      {m: film(base + 'clips/carbot_magician_01.mp4', base + 'posters/carbot_magician_01.webp', '극장판 헬로카봇 수상한 마술단의 비밀 장면'), t: '극장판 헬로카봇 수상한 마술단의 비밀', y: '2022, 회사 작업 (크레딧은 작품 단위)',
+        d: [['담당', '렌더 · 라이팅 · 합성 팀장'], ['한 일', '파이널팀 팀장으로 최종 공정을 맡고, 팀이 만든 컷을 납품 전에 검수'], ['확인', {href: 'https://www.kobis.or.kr/kobis/business/mast/peop/searchPeopleList.do?dtTp=people&dtCd=20339589', text: '영화진흥위원회 공식 크레딧 ↗'}]]},
+      {m: compare(), t: '틈GO, 세탁기 표시창', y: '2026, 수업 과제로 혼자 만든 광고',
+        d: [['담당', '합성 · 편집'], ['한 일', 'AI가 뭉갠 글자를 검은 레이어로 덮어 지우고, 그 자리에 전자시계 숫자를 새로 놓음'], ['도구', 'Premiere Pro'], ['확인', {story: 'tumgo', text: '틈GO 제작 이야기 →'}]]},
+      {m: film('assets/v1206/locklock-ae/ae-rig-sc002.mp4', 'assets/v1206/locklock-ae/ae-rig-sc002-poster.webp', 'After Effects 작업 화면'), t: '반찬통의 왕복, 1999년 도마 컷', y: '2026, 수업 과제로 혼자 만든 광고',
+        d: [['담당', '도트 애니메이션 · 합성'], ['한 일', '손 포즈 교체, 손과 물건의 접촉, 놓는 타이밍, 패런팅, 뚜껑 원근을 직접 작업'], ['도구', 'After Effects'], ['확인', {story: 'memory', text: '반찬통 제작 이야기 →'}]]}
+    ]) {
+      const li = node('li'), dl = node('dl'), art = node('div', 'proof-art'), h = node('h3', '', it.t); art.append(it.m);
+      for (const [k, v] of it.d) { const row = node('div'), dd = node('dd'); if (typeof v === 'string') dd.textContent = v; else { const a = node('a', '', v.text); if (v.story) { a.href = './index.html#' + {tumgo: '틈GO', memory: '반찬통의 왕복'}[v.story]; a.target = '_top'; a.dataset.story = v.story; } else { a.href = v.href; a.target = '_blank'; a.rel = 'noopener'; } dd.append(a); } row.append(node('dt', '', k), dd); dl.append(row); }
+      li.append(art, h, node('p', '', it.y), dl); list.append(li);
+    }
+    // 화면에 들어온 것만 소리 없이 돈다. 움직임 줄이기면 멈춘 그림
+    if (!reduced.matches && 'IntersectionObserver' in window) { const o = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.hasAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }), {threshold: .35}); sec.querySelectorAll('video').forEach(v => o.observe(v)); }
+    return sec;
+  }
+  const proof = work === 'reel' ? proofCuts() : null; if (proof) anchor.after(proof);
+
   function reelDetails(items) {
     const credits = node('dl', 'reel-facts');
     const groups = [...new Set(items.map(item => item.work))];
@@ -129,7 +161,7 @@
   status.setAttribute('role','status');
   heading.append(title,switcher);
   root.append(heading, canvas, status);
-  anchor.after(root);
+  (proof || anchor).after(root);
   let list = false, request = 0, gesture = null, suppressClick = null;
   const tiles = []; // back to front; source order in the DOM is stable for keyboard/list use
   // 261208: 빨간 무늬는 극장판 카드에만. 극장판은 ♦·♥, 나머지는 ♠·♣를 번갈아 쓴다.
@@ -444,7 +476,7 @@
         let data;
         if (location.protocol === 'file:') { await script(base+'works.data.js'); data = window.PF_WORKS; }
         else {
-          const response = await fetch(base+'works.json?v=1208');
+          const response = await fetch(base+'works.json?v=0101e');
           if (!response.ok) throw Error('작품 목록');
           data = await response.json();
         }
@@ -453,7 +485,7 @@
         const works = new Set(cuts.map(cut => cut.work)).size;
         title.append(node('small', 'scene-board-count', works + '개 작품 · ' + cuts.length + '컷'));
         items = cuts.map(cut => ({
-          id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초', desc:cut.note,
+          id:cut.id, number:cut.id.split('_').pop(), title:cut.work, time:cut.duration.toFixed(2)+'초', desc:cut.credit || cut.note, note:cut.credit || '',
           label:[cut.work,cut.note].filter(Boolean).join(' · '),
           clip:base+cut.clip, poster:base+cut.poster, resolution:cut.resolution
         }));

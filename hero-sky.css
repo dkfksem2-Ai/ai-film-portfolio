@@ -15,6 +15,10 @@
 html.n-go .n-con { animation: n-con 2.4s .1s cubic-bezier(.3, .1, .2, 1) both; }
 html:is(.n-go, .n-text) .n-title span { animation: n-up .9s .25s cubic-bezier(.2, .7, .2, 1) both; }
 html:is(.n-go, .n-text) .n-title span + span { animation-delay: .4s; }
+.hero-reel { position: relative; z-index: 5; display: inline-flex; align-items: center; gap: .62em; min-height: 46px; margin: clamp(14px, 2.4svh, 26px) 0 0; padding: 0 20px 0 17px; border: 1px solid #f2d9a866; border-radius: 99px; background: #0b1124b8; color: #fff; font: 600 16px/1 "PT Hero", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; cursor: pointer; transition: background .2s, border-color .2s; }
+.hero-reel i { width: 0; height: 0; border: solid transparent; border-width: 5.5px 0 5.5px 9px; border-left-color: #ffdfa6; } .hero-reel small { color: #cfd6e4; font-size: 14px; font-weight: 500; }
+.hero-reel:hover { background: #16203dd9; border-color: #f2d9a8b8; } .hero-reel:focus-visible { outline: 2px solid #ffdfa6; outline-offset: 3px; }
+html:is(.n-go, .n-text) .hero-reel { animation: n-up .9s .85s cubic-bezier(.2, .7, .2, 1) both; }
 html:is(.n-go, .n-text) .hero-who { animation: n-up .9s .65s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes n-con { from { --con: 0%; } to { --con: 130%; } }
 @keyframes n-up { from { opacity: 0; transform: translateY(18px); } }
@@ -26,10 +30,10 @@ html:is(.n-go, .n-text) .hero-who { animation: n-up .9s .65s cubic-bezier(.2, .7
   .hx-gate .hx-cue { right: auto; left: 50%; bottom: 22px; transform: translateX(-50%); }
   .hx-gate .hx-cue i { height: 30px; }
 }
-@media (prefers-reduced-motion: reduce) { html.n-go :is(.n-con, .n-title span, .hero-who) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.n-go :is(.n-con, .n-title span, .hero-who, .hero-reel) { animation: none; } }
 .portfolio-home .hx:not(.is-playing) .hx-id { z-index: 11; }
 /* 빛이 날아와 별의 자리에 앉기 전까지는 제목 · 노란 선 · 별자리를 비워 둔다 (2026-12-28) */
-html.n-wait :is(.hx-cue, .ray, .n-con, .n-con-live), html.n-wait:not(.n-text) :is(.n-title, .hero-who) { opacity: 0 !important; animation: none !important; }
+html.n-wait :is(.hx-cue, .ray, .n-con, .n-con-live), html.n-wait:not(.n-text) :is(.n-title, .hero-who, .hero-reel) { opacity: 0 !important; animation: none !important; }
 .n-comet { position: absolute; left: 0; top: 0; z-index: 5; width: 640px; height: 640px; opacity: 0; pointer-events: none; mix-blend-mode: screen; will-change: transform, opacity; }
 html.n-go .ray-l { animation: ray-in 1.5s .15s cubic-bezier(.3, .1, .2, 1) backwards; }
 html.n-go .ray-d { animation: ray-dot .5s 1.3s backwards; }

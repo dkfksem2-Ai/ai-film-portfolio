@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><script src="motion.js?v=1229p"></script>
+  <meta charset="utf-8"><script>if(/[?&]live/.test(location.search))document.documentElement.classList.add("live")</script><style>.live body>*:not(#stage){display:none!important}.live #stage{pointer-events:none}</style><script src="motion.js?v=1229p"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070b15">
   <title>틈GO: 현우가 자는 사이 골목을 달리는 게임</title>
@@ -63,5 +63,6 @@
   <script src="assets/games/kit.js?v=1230d"></script>
   <script src="assets/games/tum/relief.js?v=1228g"></script>
   <script src="assets/games/tum.js?v=1230d"></script>
+<script>if(document.documentElement.classList.contains("live")){const n=setInterval(()=>{const r=window.__g&&__g.road;if(r&&r.S.it>.6){clearInterval(n);document.documentElement.classList.add("live-on")}},150)}</script>
 </body>
 </html>

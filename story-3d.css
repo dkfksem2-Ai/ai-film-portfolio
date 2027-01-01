@@ -1,0 +1,36 @@
+/* 78 · 작품 이야기 속 Three.js 장면 */
+.s3{position:relative;color:#fff3dc;word-break:keep-all;text-align:left}
+.s3 h2{font-size:clamp(27px,3.1vw,58px);font-weight:760;line-height:1.24;letter-spacing:-.045em;margin:0;color:inherit;text-wrap:balance}
+.s3 .s3-p{font-size:clamp(16px,1.15vw,21px);line-height:1.7;margin:0;color:#e9dcc6;max-width:25em;text-wrap:pretty}
+.s3 button,.s3 .s3-a{font:inherit;cursor:pointer;min-height:46px}
+.s3 :is(button,a):focus-visible{outline:3px solid #ffd58a;outline-offset:3px}
+.s3-era{height:330vh;height:330svh;background:#17110c}
+.s3-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(270px,.52fr) 1fr;align-items:center;gap:4vw;padding:0 4vw 0 6vw;box-sizing:border-box;background:radial-gradient(90% 90% at 72% 46%,#4a3320,#21170f 62%,#17110c)}
+.s3-pin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.s3-era .s3-copy{position:relative;z-index:2;display:grid;gap:20px;text-shadow:0 0 14px #17110c,0 0 30px #17110c}
+.s3-now{margin:0;display:flex;align-items:baseline;gap:14px;font-size:clamp(17px,1.3vw,24px);font-weight:650;color:#ffd58a}
+.s3-now b{font-size:clamp(50px,6.6vw,124px);font-weight:800;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:#fff7e6}
+.s3-go{display:flex;gap:6px;margin-left:-14px}
+.s3-go button{background:none;border:0;padding:0 14px;color:#cdbb9f;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;border-radius:10px;position:relative}
+.s3-go button::after{content:"";position:absolute;left:14px;right:14px;bottom:7px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s}
+.s3-go button[aria-pressed=true]{color:#ffd58a}.s3-go button[aria-pressed=true]::after{transform:none}
+.s3-box{aspect-ratio:1.6;width:min(100%,calc((100vh - 90px)*1.6));width:min(100%,calc((100svh - 90px)*1.6));justify-self:end;background:url(assets/story/era-a.webp) center/cover;border-radius:3px}
+.s3-era.on .s3-box{background:none}.s3-era.flat .s3-box{transition:background-image .5s}
+.s3-run{min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;background:#060a14;overflow:hidden;isolation:isolate}
+.s3-live{position:absolute;inset:0;z-index:-1}
+.s3-live :is(img,iframe){position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;pointer-events:none}
+.s3-live iframe{opacity:0;transition:opacity .8s}.s3-live iframe.on{opacity:1}
+.s3-live::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,16,.86),rgba(4,8,16,.45) 38%,transparent 62%),linear-gradient(0deg,rgba(4,8,16,.7),transparent 46%)}
+.s3-run .s3-copy{padding:0 5vw clamp(36px,8vh,90px) 7vw;display:grid;gap:18px;justify-items:start}
+.s3-run .s3-p{color:#d8e2ea}
+.s3-run .s3-a{display:inline-flex;align-items:center;padding:0 24px;border-radius:12px;background:#22c55e;color:#04140a;font-weight:720;font-size:17px;text-decoration:none}
+#er-object{overflow:visible}@media(min-width:841px) and (min-height:566px){#er-object{position:relative}}
+#er-object canvas{position:absolute;left:-30%;top:-30%;width:160%!important;height:160%!important;opacity:0}
+@media(prefers-reduced-motion:reduce){.s3-era{height:auto}.s3-pin{position:relative}}
+@media(max-width:760px),(orientation:portrait){
+.s3-pin{grid-template-columns:100%;grid-template-rows:auto 1fr;align-content:center;align-items:start;gap:26px;padding:26px 6vw}
+.s3-box{order:-1;width:100%;justify-self:stretch}
+.s3-era .s3-copy{gap:12px}.s3-now b{font-size:58px}
+.s3-live::after{background:linear-gradient(0deg,rgba(4,8,16,.94) 8%,rgba(4,8,16,.62) 34%,transparent 66%)}
+.s3-run .s3-copy{padding:0 6vw 40px}
+}

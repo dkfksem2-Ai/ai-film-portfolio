@@ -489,9 +489,8 @@ window.WORKS = [
 
   video.addEventListener('error', () => {
     if (!video.isNative) return;
-    screenPoster.hidden = false;
-    statusEl.textContent =
-      video.errorText || '영상을 재생할 수 없습니다';
+    screenPoster.hidden = true; // 그림과 '새 창에서 열기'는 video-config.js가 그 자리에 띄운다
+    statusEl.textContent = '';
   });
   function openFilm(key, tab = 'watch', cut = 0, startTime = null) {
     if (!projectData[key] || !filmInfo[key]) return;

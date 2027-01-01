@@ -64,11 +64,32 @@ $('x').onclick=()=>dlg.close();dlg.onclose=()=>{VB.innerHTML='';};dlg.addEventLi
 /* ---------- 그림 ---------- */
 function src(k,e){return window.CINE?.[k+e]||`assets/cine/${k}${e}.webp`;}
 const cv=$('gl'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,depth:true,powerPreference:'high-performance'});
-if(!gl){location.replace('index.html#classic');return;}
+if(!gl){
+ // Keep the direct file usable here. The legacy #classic URL points back to this document.
+ const film=$('film'),again=$('again'),mail=$('foot').querySelector('a[href^="mailto:"]').cloneNode(true);
+ $('bar').classList.remove('dark');$('contact').href='#contact-end';
+ film.className='cine-stills';
+ const opening=document.createElement('div');opening.className='still-title';
+ opening.innerHTML='<img src="assets/cine/attic.webp" alt="다락방 문틈의 빛과 소년"><h2>CG Lighting<br>&amp; AI Filmmaking</h2><a href="#still-reel">작품 보기 ↓</a>';
+ film.replaceChildren(opening);
+ const posters=['../assets/v109/film-reel.webp','assets/cine/real.webp','assets/cine/tg.webp','../assets/v109/film-team.webp'];
+ caps.forEach((card,i)=>{
+   const part=document.createElement('section'),img=new Image();
+   part.id='still-'+WORKS[i].k;img.src=posters[i];img.alt='';img.loading='lazy';
+   part.append(img,card);film.append(part);
+ });
+ const end=document.createElement('footer');end.id='contact-end';
+ end.append('정재환',mail,again);film.append(end);
+ if(location.hash==='#contact')end.scrollIntoView();
+ return;
+}
 const VS=`#version 300 es
 in vec2 p;out vec2 s;void main(){s=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS=`#version 300 es
 precision highp float;in vec2 s;out vec4 o;
+// The attic mask is the foreground depth layer. The sloped roof, wall and floor
+// meet at the original vanishing lines; the projection is idle outside the first cue.
+uniform vec4 atticNear,atticFar;
 uniform sampler2D aC,aM,aT,bC,bM,bT,sH,aF,bF;
 struct S{vec2 c,e,L,l;float Z,lock,dim;vec3 ink;float ta;vec3 ts;};   // 가운데, 보이는 폭, 기준점(그림), 기준점(화면), 확대
 uniform S a,b;uniform vec2 res,m;uniform vec3 circ;uniform vec2 crk[16];uniform vec4 slt;uniform float tint,asp,time,hol;uniform vec3 sun;uniform vec4 shr;uniform float shn;uniform float bOn;uniform vec4 fr;uniform vec3 pz;
@@ -91,6 +112,26 @@ vec3 shade(vec2 u,vec3 pic){vec2 e=(u-shr.xy)/(shr.zw-shr.xy);if(e.x<=0.||e.y<=0
   vec3 c=mix(a,b,m);c=mix(c,min(a,b),k*.55*smoothstep(.0,.5,m*(1.-m)*4.));return mix(pic,c,smoothstep(0.,.02,e.x)*smoothstep(0.,.10,1.-e.x)*smoothstep(0.,.03,e.y));}
 vec3 look(S k,sampler2D C,sampler2D M,sampler2D X,sampler2D F,vec2 q,float paper,float H){
   vec2 r=k.c+(q-.5)*k.e,g=m*k.e*.0055,u=k.L+(r-k.L)/k.Z+g;                              // 그림은 통째로만 움직인다: 늘리거나 뭉개지 않는다
+  if(atticNear.z>0.){
+    vec2 f=u*atticNear.zw+atticNear.xy;
+    float floorD=smoothstep(.70,.975,u.y);
+    float roofD=1.-smoothstep(.04,.45,u.x+.29*u.y);
+    float d=max(floorD,roofD*.83);
+    vec2 wall=u*atticFar.zw+atticFar.xy;
+    vec2 back=mix(wall,f,d);
+    float person=textureLod(M,f,0.).r;
+    vec3 room=texture(C,back,-.55).rgb;
+    // Fill only the narrow strip uncovered at the moving silhouette.
+    if(person<.98&&textureLod(M,back,0.).r>.025){
+      vec2 b=back;vec2 delta=(f-back)*.5;
+      for(int i=0;i<5;i++){b+=delta;if(textureLod(M,b,0.).r<.035)break;}
+      room=texture(C,b,-.35).rgb;
+    }
+    vec2 tx=paper>.5?.5+(s-.5)/pz.y:q;
+    float textAlpha=texture(X,tx).r*k.ta;
+    vec3 figure=mix(texture(F,f).rgb,texture(C,f,-.55).rgb,smoothstep(.82,1.,person));
+    return mix(mix(room*k.dim,k.ink,textAlpha),figure*mix(k.dim,1.,.6),person);
+  }
   vec3 pic=texture(C,u,-.65).rgb;if(shr.z>0.)pic=shade(u,pic);vec3 bg=pic*k.dim;if(H>0.)bg=bg*mix(1.,.80,H)+holo(u);
   vec2 q2=k.l+(q-k.l)/k.Z,tq=k.lock>.5?q2+g/k.e:paper>.5?.5+(s-.5)/pz.y+m*.003:(k.l+(q-k.l)/pow(k.Z,1.08)-m*.0045-.5-k.ts.xy)/k.ts.z+.5;
   float t=texture(X,tq).r*k.ta;if(any(lessThan(tq,vec2(0.)))||any(greaterThan(tq,vec2(1.))))t=0.;
@@ -150,10 +191,10 @@ function letter(q){const g=pen.getContext('2d');pen.width=Math.round(W*D);pen.he
  q.T=tex(pen,q.T);q.tv=ver;}
 let ver=0,FX0=null;
 const phone58=matchMedia('(max-width: 700px) and (pointer: coarse) and (orientation: portrait)'),fixed58=()=>phone58.matches&&CSS.supports('-webkit-nbsp-mode','space');
-function size(){const nw=innerWidth,nh=$('pin').clientHeight||innerHeight,fix=fixed58(),keep=fix&&W===nw&&tall&&nw/nh<.9;D=Math.min(devicePixelRatio||1,fix?1.75:cap0,Math.sqrt(6e6/(nw*nh)));W=nw;H=nh;tall=W/H<.9;if(!keep){cv.width=Math.round(W*D);cv.height=Math.round(H*D);}gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pr);if(window.CineFX&&FX0)FX0.resize(nw/nh);gl.uniform2f(un('res'),cv.width,cv.height);gl.uniform1f(un('asp'),W/H);ver++;size0();}
+function size(){const nw=innerWidth,nh=$('pin').clientHeight||innerHeight,fix=fixed58(),keep=fix&&W===nw&&tall&&nw/nh<.9;D=Math.min(devicePixelRatio||1,nw<760||matchMedia("(pointer:coarse)").matches?1.25:1.5,fix?1.75:cap0,Math.sqrt(6e6/(nw*nh)));W=nw;H=nh;tall=W/H<.9;if(!keep){cv.width=Math.round(W*D);cv.height=Math.round(H*D);}gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pr);if(window.CineFX&&FX0)FX0.resize(nw/nh);gl.uniform2f(un('res'),cv.width,cv.height);gl.uniform1f(un('asp'),W/H);ver++;size0();}
 /* 쉬는 구도: 그림이 화면을 덮고 바깥이 보이지 않게 */
 let AF=0;
-function rest(q){const A=q.hero&&AF?AF:W/H,qa=tall&&q.t?q.ta:q.a,e=[Math.min(1,A/qa)/q.z,Math.min(1,qa/A)/q.z],c0=tall?q.pc:q.c,c=[clamp(c0[0],e[0]/2+.008,1-e[0]/2-.008),clamp(c0[1],e[1]/2+.008,1-e[1]/2-.008)];return {c,e,at:L=>[(L[0]-c[0])/e[0]+.5,(L[1]-c[1])/e[1]+.5]};}
+function rest(q){const A=q.hero&&AF?AF:W/H,qa=tall&&q.t?q.ta:q.a,e=[Math.min(1,A/qa)/q.z,Math.min(1,qa/A)/q.z],c0=tall&&q.hero?[.509-.039*ss(.45,.60,u),.5]:tall?q.pc:q.c,c=[clamp(c0[0],e[0]/2+.008,1-e[0]/2-.008),clamp(c0[1],e[1]/2+.008,1-e[1]/2-.008)];return {c,e,at:L=>[(L[0]-c[0])/e[0]+.5,(L[1]-c[1])/e[1]+.5]};}
 function set(n,q,L,Z,ta=1,ts){const R=rest(q),l=R.at(L);gl.uniform2f(un(n+'.c'),...R.c);gl.uniform2f(un(n+'.e'),...R.e);gl.uniform2f(un(n+'.L'),...L);gl.uniform2f(un(n+'.l'),...l);gl.uniform1f(un(n+'.Z'),Z);gl.uniform1f(un(n+'.lock'),q.door?1:0);gl.uniform1f(un(n+'.dim'),dimOf(q));gl.uniform3f(un(n+'.ink'),...(q.s==='attic'||q.s==='phx'?[1,.973,.91]:[1,1,1]));gl.uniform1f(un(n+'.ta'),ta);gl.uniform3f(un(n+'.ts'),...(ts||[0,0,1]));
  if(q.tv!==ver)letter(q);const o=n==='a'?0:3;[q.C,q.M,q.T].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+o+i);gl.bindTexture(gl.TEXTURE_2D,t);});gl.activeTexture(gl.TEXTURE0+(o?9:7));gl.bindTexture(gl.TEXTURE_2D,q.F);gl.activeTexture(gl.TEXTURE0+8);return l;}
 /* 그림 속 한 점이 지금 화면의 어디에 있나 */
@@ -186,18 +227,36 @@ function draw(time){clock=time;
  FX.draw(k,g,{A_:W/H,tall,box,TX:n?.T,off:[mx*.0055,my*.0055],hy:n?.door?scr(n,[.5,tall?n.ht:n.hy],Li(n),1)[1]:0,A:RT[0].t,B:RT[1].t,qa:q,qb:n,Ra:rest(q),Rb:n&&rest(n),La:Lo(q),dA:q.A,dB:n?.A,ZA:drift,ZB,m:[mx,my],time,L0:rest(q).at(Lo(q)),paper:SUN,dimA:dimOf(q),dimB:n?dimOf(n):1,lite:cap0<1.5||tall,
   ph:ph&&(()=>{const c=scr(q,PH.c,Lo(q),drift),e=scr(q,PH.e,Lo(q),drift),h=PH.h*drift/rest(q).e[1];return{c,h,e:[(e[0]-c[0])*W/H/h,(e[1]-c[1])/h]};})()});
  return true;}
+// Three.js projects two planes into the existing compositor, using the same WebGL context.
+const atticRig=window.THREE&&!calm?new THREE.PerspectiveCamera(46,16/9,.1,100):null;
+const corner=atticRig?new THREE.Vector3():null;
+function atticView(t){
+ if(!atticRig||t<=0||t>=.71){gl.uniform4f(un('atticNear'),0,0,0,0);return}
+ const push=ss(0,.46,t)*(1-ss(.54,.71,t));
+ atticRig.position.set((tall?.032:.083)*push,.023*push,-.167*push);
+ atticRig.updateMatrixWorld();
+ function plane(name,z){
+   const half=z*Math.tan(23*Math.PI/180);
+   corner.set(-half*16/9,half,-z).project(atticRig);
+   const x=.5+.5*corner.x,y=.5-.5*corner.y;
+   corner.set(half*16/9,-half,-z).project(atticRig);
+   const sx=1/(.5+.5*corner.x-x),sy=1/(.5-.5*corner.y-y);
+   gl.uniform4f(un(name),-x*sx,-y*sy,sx,sy);
+ }
+ plane('atticNear',2.85);plane('atticFar',8.6);
+}
 function first0(t,q,n){ // 종이 위 액자 → 화면 → 문틈에서 새어 나온 빛이 방을 훑고 지나간다
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pr);const L=q.o;gl.uniform1f(un('hol'),0);gl.uniform4f(un('shr'),0,0,0,0);
- gl.uniform2f(un('m'),mx,my);gl.uniform1f(un('time'),clock);
+ atticView(t);gl.uniform2f(un('m'),0,0);gl.uniform1f(un('time'),clock);
  const f=calm?ss(.45,.55,t):ss(.02,.50,t),x0=tall?.11:.2,y0=tall?.21:.11,x1=tall?.89:.8,y1=tall?.78:.87,F=[lerp(x0,0,f),lerp(y0,0,f),lerp(x1,1,f),lerp(y1,1,f)];
  F[2]-=F[0];F[3]-=F[1];AF=F[2]*W/(F[3]*H);gl.uniform4f(un('fr'),...F);gl.uniform3f(un('pz'),f<1?1:0,1+f*.8+f*f*3.4,1-ss(.08,.42,t));
- const g=clamp((t-.52)/.45),za=calm?1:Math.exp(.80*Math.pow(ss(0,.75,g),1.2)),la=set('a',q,L,za,(1-ss(.30,.44,t))*(calm?1:ss(0,1,intro)));
+ const g=clamp((t-.52)/.45),za=calm?1:Math.exp(.80*Math.pow(ss(0,.75,g),1.2)),la=set('a',q,L,za,(1-ss(.22,.34,t))*(calm?1:ss(0,1,intro)));
  const A=W/H,far=Math.hypot(Math.max(la[0],1-la[0])*A,Math.max(la[1],1-la[1]))*1.05;let r=-1,ti=0,lo=CC,hi=CC,tp=1,sw=0;
  gl.uniform2fv(un('crk'),new Float32Array(CRK.flatMap(p=>{const c=scr(q,p,L,za);return[c[0]*A,c[1]];})));
  if(n.ok&&g>0){const o=ss(.0,.30,g);lo=CC-CC*o;hi=CC+(15-CC)*o;tp=1-ss(.34,.62,g);sw=calm?0:ss(.20,.50,g)*(1-ss(.80,.97,g));
   r=calm?0:.0012*ss(0,.06,g)+.0040*ss(.10,.30,g)+.020*ss(.28,.46,g)+.15*ss(.38,.62,g)+Math.pow(clamp((g-.50)/.29),2.3)*far;
   const b=clamp((g-.64)/.36);ti=calm?(t>.75?9:0):b*(far+.95);if(calm&&t>.75)r=9;set('b',n,Li(n),calm?1:1+.42*Math.pow(1-b,2.4),ss(.45,.95,b),glide(n,0));}
- gl.uniform4f(un('slt'),lo,hi,tp,sw);gl.uniform1f(un('tint'),ti);gl.uniform3f(un('circ'),la[0],la[1],r);gl.drawArrays(gl.TRIANGLES,0,3);AF=0;return true;}
+ gl.uniform4f(un('slt'),lo,hi,tp,sw);gl.uniform1f(un('tint'),ti);gl.uniform3f(un('circ'),la[0],la[1],r);gl.drawArrays(gl.TRIANGLES,0,3);gl.uniform4f(un('atticNear'),0,0,0,0);AF=0;return true;}
 let intro=calm?1:0,t0=0;
 let yrs=0;
 /* 마지막: 상영관 화면이 그대로 줄어들어 종이 위 액자가 된다 */
@@ -218,7 +277,7 @@ function labels(){
  let s=0;STOP.forEach((x,j)=>{if(u>=x-.35)s=j;});if(s!==shown){shown=s;btn.forEach((b,j)=>j===s?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));}
 }
 function want(){const v=Math.floor(u);if(v>=N-2)HALL.need();for(const j of [v,v+1,v+2,v-1])if(SC[j])load(SC[j]).catch(()=>{});for(const j of [v,v+1])if(FXK[j])FX.need(FXK[j]).catch(()=>{});}
-let first=false;
+let first=false,atticStill=-1,stillVersion=-1;
 function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||.016);
  if(last&&first&&!document.hidden&&now-last<200){cnt++;if(now-last>24)slow++;if(cnt>=120){if(slow>70&&D>1&&!fixed58()){cap0=Math.max(1,D-.25);size();}cnt=slow=0;}}
  last=now;if(document.hidden){HALL.rest();return;}
@@ -227,7 +286,11 @@ function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/
  if(Math.abs(u-ut)<.0004)u=ut;if(u<N-1)HALL.rest();
  mx=lerp(mx,tx+Math.sin(now*.00031)*.25,1-Math.exp(-dt*3.5));my=lerp(my,ty+Math.cos(now*.00023)*.2,1-Math.exp(-dt*3.5));
  if(first&&intro<1)intro=Math.min(1,intro+dt/.9);
- want();if(draw(now/1000))first=true;labels();}
+ if(u<=.52){
+   mx=my=0;
+   if(first&&intro===1&&atticStill===u&&stillVersion===ver)return;
+ } 
+ want();if(draw(now/1000)){first=true;atticStill=u<=.52&&intro===1?u:-1;stillVersion=ver;}labels();}
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'||calm)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
 addEventListener('resize',()=>{if(innerWidth===W&&Math.abs(innerHeight-H)<120&&tall)return;const keep=u;size();if(keep>0&&keep<=TOP)scrollTo(0,V(keep)*SEG*innerHeight);});
 addEventListener('keydown',e=>{if(dlg.open||e.ctrlKey||e.metaKey||e.altKey)return;const f=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!f)return;e.preventDefault();const K=[...Array(N).keys(),...window.CineHall.AT.map(x=>N+x)],j=f>0?K.find(x=>x>ut+.06):K.filter(x=>x<ut-.06).pop();if(j!==undefined)go(j);});

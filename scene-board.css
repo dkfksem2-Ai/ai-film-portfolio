@@ -216,3 +216,17 @@ html:has(.board-detail[open]) { overflow: hidden; }
   .scene-board.is-poker:not(.is-list) .poker-note { display: block !important; overflow: visible !important; -webkit-line-clamp: none !important; max-height: none !important; }
   .scene-board.is-poker:not(.is-list) .poker-corner.br { display: none; }
 }
+.board-detail :is(header, .board-detail-head) button, .board-detail-close { flex: none; white-space: nowrap; }
+/* 맡은 일이 확인되는 세 컷 (80차) */
+.proof-cuts { box-sizing: border-box; max-width: 1520px; margin: clamp(30px, 5svh, 64px) auto 0; padding: 0 clamp(16px, 4vw, 64px); color: #ebf1e6; word-break: keep-all; }
+.story-document .proof-cuts :is(h2, h3), .proof-cuts :is(h2, h3) { color: #fff !important; } .proof-cuts h2 { margin: 0; font-size: clamp(22px, 2.1vw, 34px); line-height: 1.3; } .proof-cuts header p { margin: .5em 0 0; color: #b6c3b6; font-size: clamp(14px, 1.05vw, 17px); line-height: 1.6; }
+.proof-cuts ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 36px); margin: clamp(18px, 3svh, 32px) 0 0; padding: 0; list-style: none; }
+.proof-art { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: #05080a; } .proof-art > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.proof-cuts h3 { margin: 16px 0 0; font-weight: 700; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.4; } .proof-cuts li > p { margin: 4px 0 0; color: #b6c3b6; font-size: 14px; }
+.proof-cuts dl { margin: 12px 0 0; font-size: clamp(14px, 1.02vw, 17px); line-height: 1.6; } .proof-cuts dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 10px; padding: 4px 0; } .proof-cuts dt { color: #a3b1a3; } .proof-cuts dd { margin: 0; } .proof-cuts dd a { display: inline-flex; align-items: center; min-height: 32px; color: #fff; text-decoration: underline; text-underline-offset: .28em; }
+.proof-ab { --x: 50%; position: absolute; inset: 0; } .proof-ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .proof-ab .proof-b { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.proof-ab::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px #0006; pointer-events: none; }
+.proof-ab span { position: absolute; top: 10px; padding: 5px 10px; border-radius: 99px; background: #0009; color: #fff; font-size: 13px; line-height: 1.3; pointer-events: none; } .proof-l { left: 10px; } .proof-r { right: 10px; }
+.proof-ab input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; } .proof-ab:focus-within { outline: 2px solid #fff; outline-offset: -2px; }
+@media (max-width: 900px) { .proof-cuts ol { grid-template-columns: 1fr; gap: 34px; } .proof-cuts dd a { min-height: 44px; } }
+@media (max-width: 900px) and (orientation: landscape) { .proof-cuts li { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); column-gap: 20px; align-content: start; } .proof-cuts li > .proof-art { grid-row: 1 / 5; } .proof-cuts h3 { margin-top: 0; } }

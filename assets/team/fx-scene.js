@@ -263,7 +263,7 @@
     let lastT = performance.now(), dtS = 0;
     function setReal(on, x, y) { st.disT = on ? 1 : 0; if (x != null) { st.disX = x; st.disY = y; } }
     const st = { dis: 0, disT: 0, disX: .5, disY: .5, real: false, mx: .62, my: .45, tx: .62, ty: .45, lr: 0, tlr: 0, lcx: 0, lcy: 0, down: false, inside: false, touch: false, on: 0, t0: performance.now(), auto: false, visible: true, running: false, ready: false };
-    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5), raf = 0, imgSize = [1920, 1080];
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse),(max-width:760px)').matches ? 1.25 : 1.5), raf = 0, imgSize = [1920, 1080];
     const host = cfg.host || canvas.parentElement;
 
     let cw0 = 0, ch0 = 0, cdirty = true;   // v9: 크기는 바뀔 때만 잰다(매 장면 강제 레이아웃 방지)
@@ -325,7 +325,7 @@
       if (swT >= 0) { const k = (now - swT) / 1000; if (k < .2) stat = k / .2; else { if (!swapped) { swapped = true; loaded[want].then(bindCam); cur = want; if (cfg.onSwitch) cfg.onSwitch(cur); } stat = Math.max(0, 1 - (k - .2) / .4); if (k > .6) swT = -1; } }
       else if (!cfg.pov && Math.random() < .003) stat = .18;
       gl.uniform1f(U.uStatic, stat);
-      gl.uniform1f(U.uBeamR, Math.max(260, Math.min(W, H) * .42) * (W > H ? 1 : 1.2));
+      gl.uniform1f(U.uBeamR, cfg.beam ? Math.max(150*dpr, Math.min(W,H)*cfg.beam) : Math.max(260, Math.min(W, H) * .42) * (W > H ? 1 : 1.2));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (cfg.onFrame) cfg.onFrame(st);
       raf = requestAnimationFrame(frame);
